@@ -139,11 +139,13 @@ Deferred until explicit authorization. The worktree contains source-only changes
 
 | Item | Status |
 |------|--------|
-| (a) Git source-only PR to `origin/main` | Deferred — needs authorization |
+| (a) Git source-only PR to `origin/main` | ✅ **PR #7** — https://github.com/hassanmubiru/StreetUI/pull/7 (40 source files) |
 | (b) CI billing resolution | 🔒 Blocked — owner action at `github.com/settings/billing` |
-| (c) Merge to `origin/main` | Deferred — needs authorization |
+| (c) Merge to `origin/main` | Ready for review |
 | (d) npm publish | ✅ **COMPLETE — 19 packages published** |
 | (e) Post-publish verification | ⚠️ Blocked by (b) |
+
+**PR #7** includes 40 source files: version bump (20 manifests), version constant fixes, script bug fixes, new release-versions scripts, and documentation (README.md, CHANGELOG, m15-13-report.md, m15-14-report.md). Excludes dist/ (rebuilt at 3.3.1) and dist-tarballs/ (build artifacts).
 
 ---
 
