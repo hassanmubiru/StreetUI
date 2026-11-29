@@ -1,9 +1,14 @@
 /**
  * v1.0 public API contract — @streetui/cli.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import * as API from './index.js';
 import { CLI_VERSION, parseArgs } from './index.js';
+
+const repoRoot = join(import.meta.dirname, '..', '..');
+const EXPECTED_VERSION = JSON.parse(readFileSync(join(repoRoot, 'packages', 'streetui', 'package.json'), 'utf8')).version;
 
 const FROZEN_VALUE_EXPORTS = [
   'buildProject', 'CLI_VERSION', 'FRAMEWORK_VERSION', 'clientEnvDefine', 'CliError', 'createLogger',
@@ -21,7 +26,7 @@ describe('@streetui/cli — public API contract (v1.0 frozen surface)', () => {
   });
 
   it('CLI_VERSION is aligned to the coordinated release version', () => {
-    expect(CLI_VERSION).toBe('3.2.2');
+    expect(CLI_VERSION).toBe(EXPECTED_VERSION);
   });
 
   it('parseArgs recognizes commands and flags', () => {

@@ -49,6 +49,7 @@ import {
   REQUIRED_SUBPATHS,
   REQUIRED_FILES,
 } from './lib/public-packages.mjs';
+import { collectVersionEvidence, versionFindings } from './lib/release-versions.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKGS = join(ROOT, 'packages');
@@ -240,35 +241,19 @@ for (const dir of PUBLIC_DIRS) {
   });
 }
 
-// 8. Version alignment across the coordinated release set.
+// 8/9. Root, all 19 manifests, static source constants, and actual generated
+// ESM/CJS/bin versions must agree. This is the M15.13 regression gate: a 3.3.0
+// manifest can never ship with a 3.2.2 runtime or CLI.
 const coordinated = manifestPackages.filter((p) => p.coordinated);
 const versions = new Set(coordinated.map((p) => p.version));
-if (versions.size > 1) {
-  record('error', '(release set)',
-    `coordinated packages span ${versions.size} versions: ${[...versions].sort().join(', ')} — a coordinated release requires one shared version`);
-} else if (requiredVersion !== undefined) {
-  const only = [...versions][0];
-  if (only !== requiredVersion) {
-    record('error', '(release set)', `coordinated packages are ${only} but --release-version demands ${requiredVersion}`);
-  }
+const versionEvidence = await collectVersionEvidence(ROOT, { includeDist: !allowMissingDist });
+for (const item of versionFindings(versionEvidence, { allowMissingDist })) {
+  record(item.level, '(version)', `[${item.code}] ${item.message}`);
 }
-
-// The extra artifacts must not be ahead of the coordinated version.
-if (versions.size === 1) {
-  const coordinatedVersion = [...versions][0];
-  for (const pkg of manifestPackages.filter((p) => !p.coordinated)) {
-    if (pkg.version !== coordinatedVersion) {
-      record('warn', pkg.name, `version ${pkg.version} differs from the coordinated ${coordinatedVersion}`);
-    }
-  }
-
-  // 9. The root (private) manifest must track the release too. The 3.2.0 gate
-  // read the release version from this file, so a stale root turned the gate
-  // into a guaranteed failure — and nobody noticed because the mismatch looked
-  // like a code defect. Keep the two aligned and fail loudly on drift.
-  const rootManifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'));
-  if (rootManifest.version !== coordinatedVersion) {
-    record('error', '(root)', `package.json is ${rootManifest.version} but the coordinated release is ${coordinatedVersion}`);
+if (requiredVersion !== undefined) {
+  const frameworkVersion = versionEvidence.frameworkManifestVersion;
+  if (frameworkVersion !== requiredVersion) {
+    record('error', '(release set)', `framework package is ${frameworkVersion} but --release-version demands ${requiredVersion}`);
   }
 }
 
@@ -284,6 +269,7 @@ const manifest = {
   packageCount: manifestPackages.length,
   coordinatedCount: coordinated.length,
   versions: [...versions].sort(),
+  versionEvidence,
   ok: errors.length === 0,
   errorCount: errors.length,
   warningCount: warnings.length,

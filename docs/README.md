@@ -5,9 +5,9 @@ framework with its own DSL, compiler, reactive runtime, direct DOM renderer,
 SSR, and agent-native development toolchain. Every example in these docs is
 checked against the actual implementation (no hypothetical APIs).
 
-The published npm release is **3.2.2**. Features explicitly marked **Unreleased**
-(including `streetui/diagnostics` and the dashboard's server-only HTTP helpers)
-exist only in this source checkout until a later coordinated release is approved
+The published npm release is **3.3.0**. Features explicitly marked **Unreleased**
+(including `streetui/diagnostics` entry point and source-constant correction to 3.3.1)
+exist only in this source checkout until the 3.3.1 coordinated release is approved
 and published.
 
 ## Getting started

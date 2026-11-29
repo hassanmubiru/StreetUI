@@ -26,9 +26,10 @@ import { execFileSync } from 'node:child_process';
 import { PUBLIC_DIRS, COORDINATED_DIRS, packageName } from './lib/public-packages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const TARBALL_DIR = join(ROOT, 'dist-tarballs');
-
 const args = process.argv.slice(2);
+const tarballsIdx = args.indexOf('--tarballs');
+const DEFAULT_TARBALL_DIR = join(ROOT, 'dist-tarballs');
+const TARBALL_DIR = tarballsIdx >= 0 && args[tarballsIdx + 1] ? args[tarballsIdx + 1] : DEFAULT_TARBALL_DIR;
 const DRY_RUN = args.includes('--dry-run');
 const tagIdx = args.indexOf('--tag');
 const DIST_TAG = tagIdx >= 0 && args[tagIdx + 1] ? args[tagIdx + 1] : 'latest';
@@ -99,6 +100,21 @@ try {
   console.log('');
 } catch {
   console.error('❌ Release check failed. Fix errors before publishing.');
+  process.exit(1);
+}
+
+// A caller cannot bypass artifact or consumer verification by invoking this
+// script directly. These gates run for dry-run and real publication alike.
+console.log('🔍 Verifying packed tarballs...');
+try {
+  execFileSync('node', ['scripts/verify-tarballs.mjs', TARBALL_DIR], { cwd: ROOT, stdio: 'inherit' });
+  console.log('\n🔍 Running the packed external consumer...');
+  execFileSync('node', ['scripts/consumer-smoke.mjs', TARBALL_DIR, '--target', 'packed', '--version', version], {
+    cwd: ROOT,
+    stdio: 'inherit',
+  });
+} catch {
+  console.error('❌ Tarball or consumer verification failed. Fix errors before publishing.');
   process.exit(1);
 }
 

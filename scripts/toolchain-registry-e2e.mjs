@@ -30,10 +30,19 @@ const repo = path.resolve(here, '..');
 const REGISTRY = 'https://registry.npmjs.org/';
 const PUBLISHED_CLI = '@streetui/cli';
 
-/** The version under test is the workspace version, never a hardcoded pin. */
+/** The version under test — workspace version with --version override. */
+function parseVersionArg() {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--version' && i + 1 < args.length) return args[++i];
+  }
+  return null;
+}
 const WORKSPACE_VERSION = JSON.parse(
   fs.readFileSync(path.join(repo, 'packages', 'streetui', 'package.json'), 'utf8'),
 ).version;
+const OVERRIDE_VERSION = parseVersionArg();
+const EXPECTED_VERSION = OVERRIDE_VERSION ?? WORKSPACE_VERSION;
 
 assertNoUnknownSelectionFlags();
 const enginesArg = enginesFromArgv();

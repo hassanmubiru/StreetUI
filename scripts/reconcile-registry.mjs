@@ -1,60 +1,303 @@
 #!/usr/bin/env node
 /**
- * M8.2.1 — Registry reconciliation (v2).
- * Queries the LIVE npm registry. `versions` is an array of manifests; the
- * top-level `dist`/`time` reflect the latest. Emits repo-vs-registry.json.
+ * M15.13 — Registry reconciliation.
  *
- * The package set comes from the shared release list, so this cannot drift from
- * what is actually packed and published.
+ * Compares the LIVE npm registry state against a local candidate directory.
+ * Produces a detailed per-package classification:
+ *   MATCH                    — tarball content matches baseline
+ *   VERSION_MISMATCH         — registry version differs from baseline
+ *   INTEGRITY_MISMATCH       — same version but different tarball hash
+ *   PACKAGE_CONTENT_MISMATCH — version matches but files differ
+ *   MISSING_EXPORT           — exported subpath absent in registry tarball
+ *   MISSING_DECLARATION      — .d.ts entry absent for a subpath
+ *   MISSING_FILE             — file listed in baseline not in registry tarball
+ *   REGISTRY_UNAVAILABLE     — could not fetch registry metadata
+ *
+ * Usage:
+ *   node scripts/reconcile-registry.mjs --version <v> --candidate <dir> [--output <path>]
+ *   node scripts/reconcile-registry.mjs --version 3.3.0 --candidate /tmp/kilo/m15-13-baseline-3.3.0
+ *
+ * The --candidate directory should contain the baseline tarballs (as produced by
+ * pack-tarballs.mjs). The --version selects which version to query from the registry.
  */
 
-import { existsSync } from 'node:fs';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync, cpSync } from 'node:fs';
+import { join, resolve, dirname } from 'node:path';
+import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
+import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
 import { PUBLIC_DIRS, packageName } from './lib/public-packages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const PKGS = join(ROOT, 'packages');
-const PUBLIC = PUBLIC_DIRS.map(packageName);
+const REGISTRY = 'https://registry.npmjs.org/';
 
-const repoVersions = new Map();
-for (const dir of PUBLIC_DIRS) {
-  const p = join(PKGS, dir, 'package.json');
-  if (existsSync(p)) {
-    const j = JSON.parse(readFileSync(p, 'utf8'));
-    repoVersions.set(j.name, j.version);
+const PKG_NAMES = PUBLIC_DIRS.map(packageName);
+
+function parseArgs() {
+  const args = process.argv.slice(2);
+  const opts = { version: null, candidate: null, output: null };
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--version' && i + 1 < args.length) opts.version = args[++i];
+    else if (args[i] === '--candidate' && i + 1 < args.length) opts.candidate = resolve(args[++i]);
+    else if (args[i] === '--output' && i + 1 < args.length) opts.output = args[++i];
   }
+  if (!opts.version) throw new Error('--version <v> is required');
+  if (!opts.candidate) throw new Error('--candidate <dir> is required');
+  return opts;
 }
 
-const report = { created: new Date().toISOString(), packages: {} };
-for (const pkg of PUBLIC) {
-  let meta;
+const { version: targetVersion, candidate: baselineDir, output: outputPath } = parseArgs();
+
+function sha512(buffer) {
+  return createHash('sha512').update(buffer).digest('base64');
+}
+
+async function fetchJson(url) {
   try {
-    meta = JSON.parse(execFileSync('npm', ['view', pkg, '--json'], { encoding: 'utf8' }));
+    const res = await fetch(url);
+    return res.ok ? await res.json() : null;
   } catch {
-    report.packages[pkg] = { package: pkg, repoVersion: repoVersions.get(pkg), published: false, error: '404-or-unavailable' };
-    continue;
+    return null;
   }
-  const versions = Array.isArray(meta.versions) ? meta.versions.map((v) => v.version) : [];
-  const latest = meta['dist-tags']?.latest;
-  const tarball = meta.dist?.tarball;
-  const integrity = meta.dist?.integrity;
-  const publishedAt = meta.time?.[latest];
-  report.packages[pkg] = {
-    package: pkg,
-    repoVersion: repoVersions.get(pkg),
-    published: true,
-    latestDistTag: latest,
-    publishedVersions: versions,
-    tarball,
-    integrity,
-    publishedAt,
-    deps: meta.dependencies,
-    isRepoLatest: repoVersions.get(pkg) === latest,
-  };
 }
 
-writeFileSync(join(ROOT, 'benchmarks', 'results', 'toolchain', 'repo-vs-registry.json'), `${JSON.stringify(report, null, 2)}\n`);
-console.log('written');
+async function fetchTarball(tarballUrl, destPath) {
+  try {
+    const res = await fetch(tarballUrl);
+    if (!res.ok) return false;
+    const buffer = await res.arrayBuffer();
+    writeFileSync(destPath, Buffer.from(buffer));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function extractTarball(tgzPath, destDir) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('tar', ['xzf', tgzPath, '-C', destDir, '--strip-components=1'], {
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let err = '';
+    child.stderr.on('data', (c) => { err += c; });
+    child.on('close', (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`tar extraction failed: ${err || code}`));
+    });
+    child.on('error', reject);
+  });
+}
+
+function getFileManifest(dir, prefix = '') {
+  const files = [];
+  const entries = readdirSync(dir, { withFileTypes: true });
+  for (const entry of entries) {
+    if (entry.name === 'node_modules') continue;
+    const full = prefix ? `${prefix}/${entry.name}` : entry.name;
+    if (entry.isDirectory()) {
+      files.push(...getFileManifest(join(dir, entry.name), full));
+    } else {
+      files.push(full);
+    }
+  }
+  return files.sort();
+}
+
+function getExportsField(pkgDir) {
+  const pkgPath = join(pkgDir, 'package.json');
+  if (!existsSync(pkgPath)) return {};
+  return JSON.parse(readFileSync(pkgPath, 'utf8')).exports ?? {};
+}
+
+function compareManifests(baselineFiles, registryFiles) {
+  const missing = baselineFiles.filter((f) => !registryFiles.includes(f));
+  const extra = registryFiles.filter((f) => !baselineFiles.includes(f));
+  return { missing, extra };
+}
+
+const report = {
+  schema: 'streetui-registry-reconcile/v1',
+  created: new Date().toISOString(),
+  targetVersion,
+  baselineDir,
+  evidenceTarget: 'npm-registry',
+  packages: {},
+  summary: { total: 0, match: 0, mismatch: 0, unavailable: 0 },
+};
+
+const tempDir = mkdtempSync(join(tmpdir(), 'streetui-registry-reconcile-'));
+
+async function reconcilePackage(pkgName) {
+  const result = {
+    package: pkgName,
+    baselineVersion: null,
+    registryVersion: null,
+    status: 'UNKNOWN',
+    problems: [],
+    baselineFiles: null,
+    registryFiles: null,
+    baselineIntegrity: null,
+    registryIntegrity: null,
+  };
+
+  const baselineTgzs = readdirSync(baselineDir).filter((f) => f.endsWith('.tgz') && f.includes(pkgName));
+  if (baselineTgzs.length === 0) {
+    result.status = 'BASELINE_MISSING';
+    result.problems.push(`no baseline tarball found for ${pkgName}`);
+    return result;
+  }
+
+  const baselineTgz = join(baselineDir, baselineTgzs[0]);
+  const baselineVersionMatch = baselineTgzs[0].match(/-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/);
+  result.baselineVersion = baselineVersionMatch?.[1] ?? null;
+
+  const meta = await fetchJson(`${REGISTRY}${pkgName}`);
+  if (!meta) {
+    result.status = 'REGISTRY_UNAVAILABLE';
+    result.problems.push('could not fetch registry metadata');
+    report.summary.unavailable++;
+    return result;
+  }
+
+  const distEntry = meta.dist?.tarball;
+  result.registryIntegrity = meta.dist?.integrity ?? null;
+
+  if (!distEntry) {
+    result.status = 'REGISTRY_NO_DIST';
+    result.problems.push('no dist.tarball in registry metadata');
+    report.summary.mismatch++;
+    return result;
+  }
+
+  const registryVersion = meta.version;
+  result.registryVersion = registryVersion;
+
+  if (registryVersion !== targetVersion) {
+    result.status = 'VERSION_MISMATCH';
+    result.problems.push(`registry has ${registryVersion} but baseline is ${targetVersion}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  if (result.baselineVersion !== targetVersion) {
+    result.status = 'BASELINE_VERSION_MISMATCH';
+    result.problems.push(`baseline tarball is ${result.baselineVersion} but expected ${targetVersion}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  const extractDir = join(tempDir, pkgName);
+  mkdirSync(extractDir, { recursive: true });
+
+  const downloaded = await fetchTarball(distEntry, join(tempDir, `${pkgName}.tgz`));
+  if (!downloaded) {
+    result.status = 'REGISTRY_UNAVAILABLE';
+    result.problems.push('could not download tarball');
+    report.summary.unavailable++;
+    return result;
+  }
+
+  const registryTgz = join(tempDir, `${pkgName}.tgz`);
+  const registryBuf = readFileSync(registryTgz);
+  const registryFileSha = sha512(registryBuf);
+
+  await extractTarball(baselineTgz, join(tempDir, 'baseline', pkgName));
+  await extractTarball(registryTgz, join(tempDir, 'registry', pkgName));
+
+  const baselinePkgDir = join(tempDir, 'baseline', pkgName);
+  const registryPkgDir = join(tempDir, 'registry', pkgName);
+
+  result.baselineFiles = getFileManifest(baselinePkgDir);
+  result.registryFiles = getFileManifest(registryPkgDir);
+
+  const { missing, extra } = compareManifests(result.baselineFiles, result.registryFiles);
+
+  const baselineBuf = readFileSync(baselineTgz);
+  const baselineFileSha = sha512(baselineBuf);
+
+  if (result.registryIntegrity && result.registryIntegrity !== registryFileSha) {
+    result.status = 'INTEGRITY_MISMATCH';
+    result.problems.push(`integrity hash differs: registry=${result.registryIntegrity} computed=${registryFileSha}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  if (result.baselineIntegrity && result.baselineIntegrity !== baselineFileSha) {
+    result.problems.push(`baseline integrity self-check failed: expected=${result.baselineIntegrity} computed=${baselineFileSha}`);
+  }
+
+  if (missing.length > 0) {
+    result.status = 'PACKAGE_CONTENT_MISMATCH';
+    result.problems.push(`files in baseline but missing from registry: ${missing.slice(0, 10).join(', ')}${missing.length > 10 ? ` (+${missing.length - 10} more)` : ''}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  if (extra.length > 0) {
+    result.status = 'PACKAGE_CONTENT_MISMATCH';
+    result.problems.push(`files in registry not in baseline: ${extra.slice(0, 10).join(', ')}${extra.length > 10 ? ` (+${extra.length - 10} more)` : ''}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  const baselineExports = getExportsField(baselinePkgDir);
+  const registryExports = getExportsField(registryPkgDir);
+  const baselineSubpaths = Object.keys(baselineExports).filter((k) => k.startsWith('./'));
+  const registrySubpaths = Object.keys(registryExports).filter((k) => k.startsWith('./'));
+
+  for (const sub of baselineSubpaths) {
+    if (!registrySubpaths.includes(sub)) {
+      result.status = 'MISSING_EXPORT';
+      result.problems.push(`export subpath ${sub} in baseline but absent from registry`);
+      report.summary.mismatch++;
+      return result;
+    }
+  }
+
+  for (const sub of registrySubpaths) {
+    if (!baselineSubpaths.includes(sub)) {
+      result.status = 'MISSING_EXPORT';
+      result.problems.push(`export subpath ${sub} in registry but absent from baseline`);
+      report.summary.mismatch++;
+      return result;
+    }
+  }
+
+  const baselineTypes = existsSync(join(baselinePkgDir, 'index.d.ts')) || existsSync(join(baselinePkgDir, 'types'));
+  const registryTypes = existsSync(join(registryPkgDir, 'index.d.ts')) || existsSync(join(registryPkgDir, 'types'));
+
+  if (baselineTypes !== registryTypes) {
+    result.status = 'MISSING_DECLARATION';
+    result.problems.push(`type declarations present in baseline=${baselineTypes} registry=${registryTypes}`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  result.status = 'MATCH';
+  report.summary.match++;
+}
+
+(async () => {
+  console.log(`Reconciling npm registry ${targetVersion} against baseline at ${baselineDir}`);
+
+  for (const pkg of PKG_NAMES) {
+    process.stdout.write(`  ${pkg}... `);
+    report.packages[pkg] = await reconcilePackage(pkg);
+    console.log(report.packages[pkg].status);
+  }
+
+  report.summary.total = PKG_NAMES.length;
+
+  if (outputPath) {
+    writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`);
+    console.log(`\nreport written to ${outputPath}`);
+  }
+
+  rmSync(tempDir, { recursive: true, force: true });
+
+  console.log(`\nSummary: ${report.summary.match}/${report.summary.total} matched, ${report.summary.mismatch} mismatched, ${report.summary.unavailable} unavailable`);
+
+  const exitCode = report.summary.unavailable > 0 ? 1 : report.summary.mismatch > 0 ? 1 : 0;
+  process.exitCode = exitCode;
+})();
