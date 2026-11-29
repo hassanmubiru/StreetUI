@@ -6,7 +6,7 @@
  * workspace linking, NO symlinks, NO pnpm resolution — a plain `npm install` of
  * the tarball files into a throwaway project, then real execution.
  *
- * Three phases:
+ * Four phases:
  *   1. Framework ESM  — `import` the compiler/DSL/state/renderer and server-render.
  *   2. Framework CJS  — the same through `require`.
  *   3. CLI flow       — `create` → `build` → `dev` SSR, driven by the installed
@@ -23,10 +23,18 @@
  * unified `streetui` package ships a same-named bin and `node_modules/.bin`
  * would otherwise resolve to the wrong artifact.
  *
- * Usage:  node scripts/consumer-smoke.mjs [tarball-dir]
- *   <tarball-dir> defaults to ./dist-tarballs (produced by pack-tarballs.mjs).
+ * Usage:
+ *   node scripts/consumer-smoke.mjs --target packed --version <v> [--output <path>]
+ *   node scripts/consumer-smoke.mjs --target npm   --version <v> [--output <path>]
  *
- * Exit code 0 = every tarball installed and executed correctly.
+ *   --target packed  : install from local tarballs (produced by pack-tarballs.mjs)
+ *   --target npm     : install from the live npm registry
+ *   --version <v>    : expected version to verify against installed packages
+ *   --output <path>  : write JSON report to this path (default: no report)
+ *
+ *   Defaults when --target is omitted: reads from ./dist-tarballs (legacy path).
+ *
+ * Exit code 0 = every phase passed correctly.
  */
 import { readdirSync, mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, cpSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
@@ -36,6 +44,23 @@ import { fileURLToPath } from 'node:url';
 import { PUBLISH_ORDER, packageName } from './lib/public-packages.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function parseArgs(argv) {
+  const opts = { target: undefined, version: undefined, output: undefined, tarballDir: 'dist-tarballs' };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--target' && i + 1 < argv.length) opts.target = argv[++i];
+    else if (arg === '--version' && i + 1 < argv.length) opts.version = argv[++i];
+    else if (arg === '--output' && i + 1 < argv.length) opts.output = argv[++i];
+    else if (!arg.startsWith('--')) opts.tarballDir = arg;
+  }
+  if (opts.target && !['packed', 'npm'].includes(opts.target)) {
+    throw new Error('--target must be "packed" or "npm"');
+  }
+  return opts;
+}
+
+const { target, version: expectedVersion, output: outputPath, tarballDir } = parseArgs(process.argv);
 
 /**
  * Locate `@types/node` in the workspace so the offline strict-TS phase can model
@@ -62,30 +87,58 @@ function findNodeTypes() {
   return undefined;
 }
 
-const tarDir = resolve(process.argv[2] ?? 'dist-tarballs');
-const tarballs = readdirSync(tarDir)
-  .filter((f) => f.endsWith('.tgz'))
-  .map((f) => join(tarDir, f))
-  .sort();
-
-if (tarballs.length === 0) throw new Error(`No tarballs found in ${tarDir}`);
-
 const consumer = mkdtempSync(join(tmpdir(), 'streetui-consumer-'));
 console.log(`consumer project: ${consumer}`);
 console.log(`node ${process.version}`);
-console.log(`installing ${tarballs.length} tarballs (offline, no workspace linking)…`);
+
+const report = {
+  schema: 'streetui-consumer-smoke/v2',
+  created: new Date().toISOString(),
+  target: target ?? 'packed',
+  expectedVersion,
+  phases: {},
+};
+
+let tarballs = [];
+
+if (target === 'npm') {
+  if (!expectedVersion) throw new Error('--version is required when --target npm');
+  console.log(`installing all 19 packages @ ${expectedVersion} from npm registry…`);
+  const pkgNames = PUBLISH_ORDER.map(packageName);
+  for (const pkg of pkgNames) {
+    const installOut = execFileSync(
+      'npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', `${pkg}@${expectedVersion}`],
+      { cwd: consumer, stdio: 'pipe', encoding: 'utf8' },
+    );
+    if (!installOut.includes('added')) throw new Error(`npm install ${pkg}@${expectedVersion} failed`);
+  }
+  report.phases.install = { mode: 'npm-registry', version: expectedVersion, packageCount: pkgNames.length };
+} else {
+  const tarDir = resolve(tarballDir);
+  tarballs = readdirSync(tarDir)
+    .filter((f) => f.endsWith('.tgz'))
+    .map((f) => join(tarDir, f))
+    .sort();
+
+  if (tarballs.length === 0) throw new Error(`No tarballs found in ${tarDir}`);
+  console.log(`installing ${tarballs.length} tarballs (offline, no workspace linking)…`);
+
+  writeFileSync(
+    join(consumer, 'package.json'),
+    JSON.stringify({ name: 'streetui-consumer', private: true, version: '0.0.0', type: 'module' }, null, 2),
+  );
+
+  execFileSync(
+    'npm',
+    ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', ...tarballs],
+    { cwd: consumer, stdio: 'inherit' },
+  );
+  report.phases.install = { mode: 'packed', tarballCount: tarballs.length };
+}
 
 writeFileSync(
   join(consumer, 'package.json'),
   JSON.stringify({ name: 'streetui-consumer', private: true, version: '0.0.0', type: 'module' }, null, 2),
-);
-
-// A real install from tarball files. --offline guarantees nothing is pulled from
-// a registry; --no-audit/--no-fund keep the output focused.
-execFileSync(
-  'npm',
-  ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', ...tarballs],
-  { cwd: consumer, stdio: 'inherit' },
 );
 
 // Assert the installed tree has concrete versions and no workspace protocol.
@@ -94,6 +147,19 @@ console.log(`installed @streetui packages: ${installedScoped.sort().join(', ')}`
 if (!existsSync(join(consumer, 'node_modules', 'streetui'))) throw new Error('streetui was not installed');
 if (!existsSync(join(consumer, 'node_modules', 'create-streetui'))) throw new Error('create-streetui was not installed');
 if (!installedScoped.includes('cli')) throw new Error('@streetui/cli was not installed');
+
+if (expectedVersion) {
+  const versionManifest = JSON.parse(readFileSync(join(consumer, 'node_modules', 'streetui', 'package.json'), 'utf8'));
+  if (versionManifest.version !== expectedVersion) {
+    throw new Error(`streetui version mismatch: installed ${versionManifest.version} but expected ${expectedVersion}`);
+  }
+  const cliManifest = JSON.parse(readFileSync(join(consumer, 'node_modules', '@streetui', 'cli', 'package.json'), 'utf8'));
+  if (cliManifest.version !== expectedVersion) {
+    throw new Error(`@streetui/cli version mismatch: installed ${cliManifest.version} but expected ${expectedVersion}`);
+  }
+  console.log(`version verification OK — ${expectedVersion}`);
+  report.phases.install.verifiedVersion = expectedVersion;
+}
 
 const esmApp = `
 import { streetui } from '@streetui/dsl';
@@ -301,4 +367,8 @@ execFileSync(tscBin, ['--noEmit', '-p', join(tsDir, 'tsconfig.json')], { cwd: ts
 console.log('strict TS consumer OK — every declared package/subpath resolves under NodeNext + strict');
 
 rmSync(consumer, { recursive: true, force: true });
-console.log('\nCONSUMER SMOKE TEST PASSED — tarballs installed and executed (ESM, CJS, CLI flow, strict TS).');
+if (outputPath) {
+  writeFileSync(outputPath, `${JSON.stringify(report, null, 2)}\n`);
+  console.log(`\nreport written to ${outputPath}`);
+}
+console.log('\nCONSUMER SMOKE TEST PASSED — all phases executed (ESM, CJS, CLI flow, strict TS).');

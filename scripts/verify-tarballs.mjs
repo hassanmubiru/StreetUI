@@ -23,7 +23,6 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import {
   PUBLIC_DIRS,
-  COORDINATED_DIRS,
   packageName,
   dirForName,
   expectedLicense,
@@ -74,7 +73,9 @@ if (tarballs.length === 0) {
 const problems = [];
 const versions = new Map();
 const seen = new Set();
+const packed = new Map();
 const cleanup = [];
+const expectedNames = PUBLIC_DIRS.map(packageName);
 
 for (const file of tarballs) {
   const { dir, pkgRoot } = extract(join(tarDir, file));
@@ -85,7 +86,10 @@ for (const file of tarballs) {
     continue;
   }
   const pkg = JSON.parse(readFileSync(manifestPath, 'utf8'));
+  if (seen.has(pkg.name)) problems.push(`${pkg.name}: duplicate tarball found`);
+  if (!expectedNames.includes(pkg.name)) problems.push(`${pkg.name}: unexpected package is not in the shared release inventory`);
   seen.add(pkg.name);
+  packed.set(pkg.name, { version: pkg.version, file });
 
   // 1. declared targets exist inside the tarball.
   for (const target of targetsOf(pkg)) {
@@ -122,19 +126,71 @@ for (const file of tarballs) {
   const license = expectedLicense(dirName);
   if (pkg.license !== license) problems.push(`${pkg.name}@${pkg.version}: license is ${JSON.stringify(pkg.license)}, expected "${license}"`);
 
-  if (COORDINATED_DIRS.includes(dirName)) versions.set(pkg.name, pkg.version);
+  versions.set(pkg.name, pkg.version);
 }
 
-// 5. lockstep versions.
+// 5. Lockstep versions include the initializer as well as the 18 coordinated
+// packages. A private package is never part of this map.
 const distinct = new Set(versions.values());
 if (distinct.size > 1) {
-  problems.push(`coordinated packages span versions: ${[...distinct].sort().join(', ')}`);
+  problems.push(`public packages span versions: ${[...distinct].sort().join(', ')}`);
 }
 
-// every expected package is present.
+// Every expected package is present exactly once.
 for (const dir of PUBLIC_DIRS) {
   const name = packageName(dir);
   if (!seen.has(name)) problems.push(`${name}: no tarball found in ${tarDir}`);
+}
+
+// Cross-check the pack index against the actual artifacts, not just the
+// workspace. A stale index must never authorize publication.
+const indexPath = join(tarDir, 'tarballs.json');
+if (!existsSync(indexPath)) {
+  problems.push(`tarballs.json is missing from ${tarDir}`);
+} else {
+  const entries = JSON.parse(readFileSync(indexPath, 'utf8'));
+  if (!Array.isArray(entries)) {
+    problems.push('tarballs.json must contain an array');
+  } else {
+    const indexed = new Set();
+    for (const entry of entries) {
+      if (indexed.has(entry.name)) problems.push(`${entry.name}: duplicate tarballs.json entry`);
+      indexed.add(entry.name);
+      if (!expectedNames.includes(entry.name)) problems.push(`${entry.name}: unexpected tarballs.json package`);
+      const artifact = packed.get(entry.name);
+      if (!artifact) {
+        problems.push(`${entry.name}: tarballs.json entry has no extracted artifact`);
+        continue;
+      }
+      if (entry.version !== artifact.version) {
+        problems.push(`${entry.name}: tarballs.json version ${entry.version} does not match artifact ${artifact.version}`);
+      }
+      if (entry.tarball !== artifact.file) {
+        problems.push(`${entry.name}: tarballs.json file ${entry.tarball} does not match ${artifact.file}`);
+      }
+    }
+    for (const name of expectedNames) {
+      if (!indexed.has(name)) problems.push(`${name}: missing from tarballs.json`);
+    }
+  }
+}
+
+// release-check writes this companion manifest. When present, it must describe
+// the same 19 packages and version as the extracted artifacts.
+const releaseManifestPath = join(tarDir, 'release-manifest.json');
+if (existsSync(releaseManifestPath)) {
+  const release = JSON.parse(readFileSync(releaseManifestPath, 'utf8'));
+  if (release.ok !== true) problems.push('release-manifest.json does not report ok:true');
+  if (release.packageCount !== PUBLIC_DIRS.length) problems.push(`release-manifest.json packageCount is ${release.packageCount}, expected ${PUBLIC_DIRS.length}`);
+  if (!Array.isArray(release.versions) || release.versions.length !== 1 || (distinct.size === 1 && release.versions[0] !== [...distinct][0])) {
+    problems.push(`release-manifest.json versions ${JSON.stringify(release.versions)} do not match artifact versions ${JSON.stringify([...distinct])}`);
+  }
+  const releasePackages = new Map((release.packages ?? []).map((entry) => [entry.name, entry.version]));
+  for (const name of expectedNames) {
+    if (releasePackages.get(name) !== packed.get(name)?.version) {
+      problems.push(`${name}: release-manifest.json version ${releasePackages.get(name)} does not match artifact ${packed.get(name)?.version}`);
+    }
+  }
 }
 
 for (const dir of cleanup) rmSync(dir, { recursive: true, force: true });

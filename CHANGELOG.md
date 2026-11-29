@@ -5,6 +5,33 @@ All notable changes to StreetUI are recorded here. The project follows
 package is a single coordinated number, and from 1.0.0 onward the public API is
 governed by the stability policy in [`docs/api-v1.0.md`](./docs/api-v1.0.md).
 
+## 3.3.1 — Unreleased
+
+### Fixed
+
+- **Source constants corrected to 3.3.1** — `VERSION` in `packages/streetui/src/version.ts` and
+  `CLI_VERSION`/`FRAMEWORK_VERSION` in `packages/cli/src/index.ts` were at `3.2.2`
+  while package manifests read `3.3.0`, causing version mismatch errors in the release
+  pipeline. Tests now derive expected values from manifests instead of hardcoding.
+- **Release pipeline strengthened** — `scripts/lib/release-versions.mjs` (SSOT for version
+  invariants with `collectVersionEvidence` and `versionFindings`), `scripts/release-build.mjs`
+  (source-constant and generated-artifact gates), `scripts/release-check.mjs` (version
+  evidence in manifest, initializer drift → error), `scripts/pack-tarballs.mjs` (pre-deletion
+  version gate), `scripts/verify-tarballs.mjs` (all-19 enforcement, tarballs.json cross-check,
+  release-manifest cross-check), and `scripts/publish-packages.mjs` (verify + consumer smoke
+  preconditions) now enforce version alignment across all 19 coordinated packages.
+
+### Added
+
+- `scripts/consumer-smoke.mjs` gains `--target packed|npm`, `--version <v>`, and `--output <path>`
+  flags for flexible mode selection and version verification.
+- `scripts/reconcile-registry.mjs` for comparing live npm registry state against a local
+  candidate baseline with per-package classification (MATCH, VERSION_MISMATCH,
+  INTEGRITY_MISMATCH, PACKAGE_CONTENT_MISMATCH, MISSING_EXPORT, MISSING_DECLARATION,
+  MISSING_FILE, REGISTRY_UNAVAILABLE).
+- `--version` override added to `toolchain-registry-smoke.mjs`, `toolchain-registry-e2e.mjs`,
+  and `toolchain-registry-compat.mjs` so a workspace can target a different published version.
+
 ## 3.3.0 — 2026-11-26
 
 Published. `3.3.0` is the current release.

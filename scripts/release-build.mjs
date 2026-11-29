@@ -17,6 +17,7 @@ import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { PUBLIC_DIRS } from './lib/public-packages.mjs';
+import { assertReleaseVersions } from './lib/release-versions.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKGS = join(ROOT, 'packages');
@@ -58,6 +59,13 @@ function declaredDeclarations(pkg) {
 }
 
 const failures = [];
+try {
+  await assertReleaseVersions(ROOT, { includeDist: false, allowMissingDist: true });
+} catch (error) {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exit(1);
+}
+
 for (const dir of PUBLIC_DIRS) {
   const pkgDir = join(PKGS, dir);
   const pkg = JSON.parse(readFileSync(join(pkgDir, 'package.json'), 'utf8'));
@@ -83,9 +91,15 @@ for (const dir of PUBLIC_DIRS) {
   for (const target of missing) failures.push(`${pkg.name}: declared declaration ${target} was not emitted`);
 }
 
+try {
+  await assertReleaseVersions(ROOT, { includeDist: true });
+} catch (error) {
+  failures.push(error instanceof Error ? error.message : String(error));
+}
+
 if (failures.length > 0) {
   for (const failure of failures) console.error(`  [error] ${failure}`);
   console.error(`\nRELEASE BUILD FAILED — ${failures.length} problem(s)`);
   process.exit(1);
 }
-console.log('\nRELEASE BUILD OK — every declared declaration exists.');
+console.log('\nRELEASE BUILD OK — declarations and all source/ESM/CJS/bin versions are aligned.');

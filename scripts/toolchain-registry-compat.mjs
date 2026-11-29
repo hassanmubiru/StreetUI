@@ -22,10 +22,20 @@ import { applyExitCode, summarizeReports, summaryForArtifact } from './lib/harne
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
+
+function parseVersionArg() {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--version' && i + 1 < args.length) return args[++i];
+  }
+  return null;
+}
 const WORKSPACE_VERSION = JSON.parse(
   fs.readFileSync(path.join(repo, 'packages', 'streetui', 'package.json'), 'utf8'),
 ).version;
-const CLI_SPEC = `@streetui/cli@${WORKSPACE_VERSION}`;
+const OVERRIDE_VERSION = parseVersionArg();
+const EXPECTED_VERSION = OVERRIDE_VERSION ?? WORKSPACE_VERSION;
+const CLI_SPEC = `@streetui/cli@${EXPECTED_VERSION}`;
 const REGISTRY = 'https://registry.npmjs.org/';
 
 assertNoUnknownSelectionFlags();

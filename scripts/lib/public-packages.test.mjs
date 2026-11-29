@@ -20,6 +20,7 @@ import {
 
 const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
 const manifest = (dir) => JSON.parse(fs.readFileSync(path.join(repo, 'packages', dir, 'package.json'), 'utf8'));
+const COORDINATED_VERSION = JSON.parse(fs.readFileSync(path.join(repo, 'packages', 'streetui', 'package.json'), 'utf8')).version;
 
 test('the release set is 18 coordinated packages plus the initializer', () => {
   assert.equal(COORDINATED.length, 18);
@@ -46,11 +47,11 @@ test('the initializer is the only extra and is not lockstep-versioned', () => {
   assert.equal(expectedLicense('cli'), 'MIT');
   for (const dir of COORDINATED) {
     const pkg = manifest(dir);
-    assert.equal(pkg.version, '3.2.2', `${dir} is not on the coordinated version`);
+    assert.equal(pkg.version, COORDINATED_VERSION, `${dir} is not on the coordinated version`);
     assert.equal(pkg.license, 'MIT');
   }
   const initializer = manifest('create-streetui');
-  assert.equal(initializer.version, '3.2.2');
+  assert.equal(initializer.version, COORDINATED_VERSION);
   assert.equal(initializer.license, 'Apache-2.0');
 });
 
