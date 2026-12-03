@@ -61,11 +61,11 @@ export const pageBody = style({
 
 export const pageTitle = style({
   fontFamily: FONT_SANS,
-  fontSize: '48px',
-  fontWeight: '700',
-  color: '#111827',
-  letterSpacing: '-0.03em',
-  lineHeight: '1.1',
+  fontSize: '52px',
+  fontWeight: '800',
+  color: '#0f172a',
+  letterSpacing: '-0.04em',
+  lineHeight: '1.05',
 });
 
 export const pageLead = style({
