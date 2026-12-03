@@ -523,7 +523,7 @@ export const table = style({
 
 export const docsLayout = style({
   display: 'grid',
-  gridTemplateColumns: { base: '1fr', md: '220px 1fr' },
+  gridTemplateColumns: '220px 1fr',
   gap: '32px',
   alignItems: 'start',
 });
