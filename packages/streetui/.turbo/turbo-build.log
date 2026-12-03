@@ -1,8 +1,8 @@
 
-> streetui@3.2.0 build /home/error51/Downloads/StreetUI/packages/streetui
+> streetui@3.3.1 build /home/error51/Downloads/StreetUI/packages/streetui
 > tsup && node scripts/scrub-dts.mjs
 
-CLI Building entry: {"index":"src/index.ts","server":"src/server.ts","testing":"src/testing.ts","bin":"src/bin.ts","create-bin":"src/create-bin.ts"}
+CLI Building entry: {"index":"src/index.ts","server":"src/server.ts","testing":"src/testing.ts","diagnostics":"src/diagnostics.ts","bin":"src/bin.ts","create-bin":"src/create-bin.ts"}
 CLI Using tsconfig: tsconfig.build.json
 CLI tsup v8.3.5
 CLI Using tsup config: /home/error51/Downloads/StreetUI/packages/streetui/tsup.config.ts
@@ -21,44 +21,52 @@ CJS Build start
 
 
 
-CJS dist/server.cjs         60.65 KB
-CJS dist/index.cjs          253.63 KB
-CJS dist/testing.cjs        131.14 KB
-CJS dist/bin.cjs            139.19 KB
-CJS dist/create-bin.cjs     139.30 KB
-CJS dist/server.cjs.map     176.89 KB
-CJS dist/testing.cjs.map    364.49 KB
-CJS dist/bin.cjs.map        294.70 KB
-CJS dist/create-bin.cjs.map 294.82 KB
-CJS dist/index.cjs.map      707.15 KB
-CJS ⚡️ Build success in 133ms
-ESM dist/testing.js        129.29 KB
-ESM dist/bin.js            134.50 KB
-ESM dist/create-bin.js     134.62 KB
-ESM dist/index.js          243.52 KB
-ESM dist/server.js         59.42 KB
-ESM dist/bin.js.map        296.03 KB
-ESM dist/testing.js.map    363.32 KB
-ESM dist/create-bin.js.map 296.15 KB
-ESM dist/server.js.map     175.70 KB
-ESM dist/index.js.map      702.47 KB
-ESM ⚡️ Build success in 133ms
+ESM dist/diagnostics.js     4.06 KB
+ESM dist/server.js          59.42 KB
+ESM dist/bin.js             136.25 KB
+ESM dist/index.js           244.26 KB
+ESM dist/testing.js         129.33 KB
+ESM dist/create-bin.js      136.36 KB
+ESM dist/diagnostics.js.map 12.67 KB
+ESM dist/server.js.map      171.59 KB
+ESM dist/bin.js.map         300.28 KB
+ESM dist/testing.js.map     363.55 KB
+ESM dist/create-bin.js.map  300.40 KB
+ESM dist/index.js.map       700.37 KB
+ESM ⚡️ Build success in 198ms
+CJS dist/server.cjs          60.65 KB
+CJS dist/index.cjs           254.37 KB
+CJS dist/diagnostics.cjs     5.18 KB
+CJS dist/testing.cjs         131.18 KB
+CJS dist/bin.cjs             141.22 KB
+CJS dist/create-bin.cjs      141.33 KB
+CJS dist/server.cjs.map      172.78 KB
+CJS dist/diagnostics.cjs.map 13.43 KB
+CJS dist/testing.cjs.map     364.71 KB
+CJS dist/index.cjs.map       705.05 KB
+CJS dist/bin.cjs.map         298.89 KB
+CJS dist/create-bin.cjs.map  299.01 KB
+CJS ⚡️ Build success in 199ms
 DTS Build start
-DTS ⚡️ Build success in 3290ms
+DTS ⚡️ Build success in 4358ms
 DTS dist/bin.d.ts                             20.00 B
-DTS dist/testing.d.ts                         10.56 KB
-DTS dist/index.d.ts                           175.35 KB
+DTS dist/testing.d.ts                         10.73 KB
+DTS dist/index.d.ts                           175.63 KB
+DTS dist/diagnostics.d.ts                     4.26 KB
 DTS dist/create-bin.d.ts                      20.00 B
-DTS dist/server.d.ts                          257.00 B
-DTS dist/renderer-interface-DxSl8aFT.d.ts     935.00 B
-DTS dist/hydration-diagnostics-CGCnxXji.d.ts  65.62 KB
-DTS dist/server-DovSargv.d.ts                 18.17 KB
+DTS dist/server.d.ts                          287.00 B
+DTS dist/renderer-interface-DFLSqyvC.d.ts     935.00 B
+DTS dist/graph-BmSZhedd.d.ts                  8.09 KB
+DTS dist/hydration-diagnostics-Dnn39Fz4.d.ts  57.62 KB
+DTS dist/server-D_cpLRIY.d.ts                 18.20 KB
 DTS dist/bin.d.cts                            20.00 B
-DTS dist/testing.d.cts                        10.57 KB
-DTS dist/index.d.cts                          175.35 KB
+DTS dist/testing.d.cts                        10.73 KB
+DTS dist/index.d.cts                          175.64 KB
+DTS dist/diagnostics.d.cts                    4.26 KB
 DTS dist/create-bin.d.cts                     20.00 B
-DTS dist/server.d.cts                         259.00 B
-DTS dist/renderer-interface-Bt7ZSUgm.d.cts    936.00 B
-DTS dist/hydration-diagnostics-CGCnxXji.d.cts 65.62 KB
-DTS dist/server-DyfT9lLq.d.cts                18.17 KB
-scrub-dts: cleaned 6 declaration file(s); no internal import leaks.
+DTS dist/server.d.cts                         290.00 B
+DTS dist/renderer-interface-WPrHDCSf.d.cts    936.00 B
+DTS dist/graph-BmSZhedd.d.cts                 8.09 KB
+DTS dist/hydration-diagnostics-BtH6x-Vk.d.cts 57.62 KB
+DTS dist/server-ClD3u_3H.d.cts                18.21 KB
+scrub-dts: cleaned 4 declaration file(s); no internal import leaks.

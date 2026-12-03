@@ -1,5 +1,5 @@
 
-> @streetui/cli@3.2.0 build /home/error51/Downloads/StreetUI/packages/cli
+> @streetui/cli@3.3.1 build /home/error51/Downloads/StreetUI/packages/cli
 > tsup
 
 CLI Building entry: src/bin.ts, src/create-bin.ts, src/index.ts
@@ -21,21 +21,21 @@ CJS Build start
 
 
 
-CJS dist/bin.cjs            138.91 KB
-CJS dist/create-bin.cjs     139.02 KB
-CJS dist/index.cjs          141.17 KB
-CJS dist/bin.cjs.map        294.25 KB
-CJS dist/create-bin.cjs.map 294.54 KB
-CJS dist/index.cjs.map      295.62 KB
-CJS ⚡️ Build success in 242ms
-ESM dist/index.js          135.07 KB
-ESM dist/bin.js            134.22 KB
-ESM dist/create-bin.js     134.33 KB
-ESM dist/index.js.map      296.77 KB
-ESM dist/bin.js.map        295.58 KB
-ESM dist/create-bin.js.map 295.87 KB
-ESM ⚡️ Build success in 244ms
+CJS dist/bin.cjs            140.94 KB
+CJS dist/index.cjs          143.20 KB
+CJS dist/create-bin.cjs     141.05 KB
+CJS dist/index.cjs.map      299.81 KB
+CJS dist/create-bin.cjs.map 298.73 KB
+CJS dist/bin.cjs.map        298.44 KB
+CJS ⚡️ Build success in 194ms
+ESM dist/bin.js            135.97 KB
+ESM dist/create-bin.js     136.08 KB
+ESM dist/index.js          136.81 KB
+ESM dist/index.js.map      301.01 KB
+ESM dist/create-bin.js.map 300.12 KB
+ESM dist/bin.js.map        299.83 KB
+ESM ⚡️ Build success in 209ms
 DTS Build start
-DTS ⚡️ Build success in 4278ms
-DTS dist/index.d.ts  27.89 KB
-DTS dist/index.d.cts 27.89 KB
+DTS ⚡️ Build success in 3738ms
+DTS dist/index.d.ts  28.17 KB
+DTS dist/index.d.cts 28.17 KB

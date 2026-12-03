@@ -1,5 +1,5 @@
 
-> @streetui/core@3.2.0 build /home/error51/Downloads/StreetUI/packages/core
+> @streetui/core@3.3.1 build /home/error51/Downloads/StreetUI/packages/core
 > tsup
 
 CLI Building entry: src/index.ts
@@ -12,11 +12,11 @@ ESM Build start
 CJS Build start
 CJS dist/index.cjs     39.39 KB
 CJS dist/index.cjs.map 114.60 KB
-CJS ⚡️ Build success in 109ms
+CJS ⚡️ Build success in 80ms
 ESM dist/index.js     35.85 KB
 ESM dist/index.js.map 113.83 KB
-ESM ⚡️ Build success in 117ms
+ESM ⚡️ Build success in 87ms
 DTS Build start
-DTS ⚡️ Build success in 2436ms
+DTS ⚡️ Build success in 1924ms
 DTS dist/index.d.ts  55.95 KB
 DTS dist/index.d.cts 55.95 KB

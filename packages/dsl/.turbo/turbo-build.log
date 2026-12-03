@@ -1,5 +1,5 @@
 
-> @streetui/dsl@3.2.0 build /home/error51/Downloads/StreetUI/packages/dsl
+> @streetui/dsl@3.3.1 build /home/error51/Downloads/StreetUI/packages/dsl
 > tsup
 
 CLI Building entry: src/index.ts
@@ -10,13 +10,13 @@ CLI Target: es2022
 CLI Cleaning output folder
 ESM Build start
 CJS Build start
-ESM dist/index.js     29.87 KB
-ESM dist/index.js.map 81.90 KB
-ESM ⚡️ Build success in 23ms
 CJS dist/index.cjs     31.67 KB
 CJS dist/index.cjs.map 82.21 KB
-CJS ⚡️ Build success in 23ms
+CJS ⚡️ Build success in 28ms
+ESM dist/index.js     29.87 KB
+ESM dist/index.js.map 81.90 KB
+ESM ⚡️ Build success in 28ms
 DTS Build start
-DTS ⚡️ Build success in 536ms
+DTS ⚡️ Build success in 836ms
 DTS dist/index.d.ts  43.92 KB
 DTS dist/index.d.cts 43.92 KB
