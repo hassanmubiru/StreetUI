@@ -170,6 +170,15 @@ export const navLinkItem = style({
 
 export const navActiveMark = a11y.visuallyHidden();
 
+/** The right-hand side of the nav: links + theme toggle + search, all in a row. */
+export const navRight = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '16px',
+  alignItems: 'center',
+});
+
+/** @deprecated use navRight — kept for compatibility */
 export const navControls = style({
   display: 'flex',
   flexDirection: 'row',
