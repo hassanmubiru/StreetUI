@@ -542,6 +542,133 @@ export const linkList = style({
   gap: '8px',
 });
 
+// ── Hero section ─────────────────────────────────────────────────────────────
+
+/** Full-width hero band with a very subtle off-white tint to separate from body. */
+export const heroSection = style({
+  background: '#fafafa',
+  borderBottom: '1px solid #e5e7eb',
+  paddingTop: '96px',
+  paddingBottom: '96px',
+});
+
+/** Centered hero content column, narrower than full page width. */
+export const heroInner = style({
+  width: '100%',
+  maxWidth: '720px',
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+});
+
+/** Hero eyebrow / version badge above h1. */
+export const heroEyebrow = style({
+  display: 'inline-flex',
+  alignItems: 'center',
+  fontFamily: FONT_SANS,
+  fontSize: '12px',
+  fontWeight: '500',
+  color: '#2563eb',
+  background: '#eff6ff',
+  borderRadius: '9999px',
+  paddingLeft: '10px',
+  paddingRight: '10px',
+  paddingTop: '3px',
+  paddingBottom: '3px',
+  letterSpacing: '0.03em',
+  marginBottom: '24px',
+});
+
+/** Home page features strip — 3-column grid below the hero. */
+export const featuresStrip = style({
+  background: '#ffffff',
+  borderBottom: '1px solid #e5e7eb',
+  paddingTop: '64px',
+  paddingBottom: '64px',
+});
+
+/** 3-column features grid. */
+export const featuresGrid = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(3, 1fr)',
+  gap: '32px',
+  width: '100%',
+  maxWidth: '1120px',
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+});
+
+/** A single feature item in the strip — no card border, just icon+heading+text. */
+export const featureItem = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
+
+/** Feature item heading. */
+export const featureTitle = style({
+  fontFamily: FONT_SANS,
+  fontSize: '16px',
+  fontWeight: '600',
+  color: '#111827',
+});
+
+/** Feature item body. */
+export const featureBody = style({
+  fontFamily: FONT_SANS,
+  fontSize: '14px',
+  color: '#6b7280',
+  lineHeight: '1.6',
+});
+
+// ── Install / quick-start strip ───────────────────────────────────────────────
+
+/** Dark band for a quick "npm install streetui" block. */
+export const installStrip = style({
+  background: '#0f172a',
+  paddingTop: '48px',
+  paddingBottom: '48px',
+});
+
+export const installInner = style({
+  width: '100%',
+  maxWidth: '640px',
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '16px',
+  alignItems: 'center',
+  textAlign: 'center',
+});
+
+export const installHeading = style({
+  fontFamily: FONT_SANS,
+  fontSize: '20px',
+  fontWeight: '600',
+  color: '#f1f5f9',
+});
+
+export const installCode = style({
+  fontFamily: FONT_MONO,
+  fontSize: '15px',
+  color: '#94a3b8',
+  background: '#1e293b',
+  borderRadius: '8px',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+  paddingTop: '12px',
+  paddingBottom: '12px',
+  width: '100%',
+  textAlign: 'left',
+  whiteSpace: 'pre',
+});
+
 /** The namespace object — one import for the whole design system. */
 export const ds = {
   appRoot, pageContainer, pageSection, pageBody, pageTitle, pageLead,
@@ -555,4 +682,7 @@ export const ds = {
   buttonPrimary, buttonSecondary, ctaRow,
   badge, alert, table,
   docsLayout, docsSidebar, linkList,
+  heroSection, heroInner, heroEyebrow,
+  featuresStrip, featuresGrid, featureItem, featureTitle, featureBody,
+  installStrip, installInner, installHeading, installCode,
 } as const;

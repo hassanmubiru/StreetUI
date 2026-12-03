@@ -31,29 +31,48 @@ export interface RoutesDeps {
 export function buildRoutes(deps: RoutesDeps): RouteDefinition[] {
   const home: RouteDefinition = {
     path: '/',
-    builder: (page) =>
-      pageLayout(page, {
-        id: 'home',
-        title: 'Build UIs from a semantic graph',
-        lead: 'A TypeScript-first UI framework with its own reactivity and a keyed real-DOM reconciler — no virtual DOM.',
-        path: '/',
-      }, (c) => {
-        c.container('home-cta', (cta) => {
-          cta.link('Get started', { href: '/getting-started', id: 'home-start', class: ds.buttonPrimary });
-          cta.link('Read the docs', { href: '/docs', id: 'home-docs', class: ds.buttonSecondary });
-          cta.link('Try the playground', { href: '/playground', id: 'home-playground', class: ds.buttonSecondary });
-        }, { id: 'home-cta', class: ds.ctaRow });
-        c.container('home-pillars', (p) => {
-          p.container('home-pillar-pkg-card', (card) => {
-            card.heading('One package', { level: 2, id: 'home-pillar-pkg', class: ds.sectionHeading });
-            card.text('Install streetui. Server helpers at streetui/server, tests at streetui/testing.', { id: 'home-pillar-pkg-text', class: ds.bodyText });
-          }, { id: 'home-pillar-pkg-card', class: ds.card });
-          p.container('home-pillar-pipeline-card', (card) => {
-            card.heading('One pipeline', { level: 2, id: 'home-pillar-pipeline', class: ds.sectionHeading });
-            card.text('DSL → compiler → semantic graph → runtime → real-DOM renderer.', { id: 'home-pillar-pipeline-text', class: ds.bodyText });
-          }, { id: 'home-pillar-pipeline-card', class: ds.card });
-        }, { id: 'home-pillars', class: ds.featureGrid });
-      }),
+    builder: (page) => {
+      // Hero band
+      page.section('home-hero', (hero) => {
+        hero.container('home-hero-inner', (inner) => {
+          inner.text('v3.3.1 — now on npm', { id: 'home-eyebrow', class: ds.heroEyebrow });
+          inner.heading('Build UIs from a semantic graph', { level: 1, id: 'home-title', class: ds.pageTitle });
+          inner.text('A TypeScript-first UI framework with its own fine-grained reactivity and a keyed real-DOM reconciler. No virtual DOM. One package.', { id: 'home-lead', class: ds.pageLead });
+          inner.container('home-cta', (cta) => {
+            cta.link('Get started', { href: '/getting-started', id: 'home-start', class: ds.buttonPrimary });
+            cta.link('Read the docs', { href: '/docs', id: 'home-docs', class: ds.buttonSecondary });
+            cta.link('View on GitHub', { href: 'https://github.com/hassanmubiru/StreetUI', external: true, id: 'home-github', class: ds.buttonSecondary });
+          }, { id: 'home-cta', class: ds.ctaRow });
+        }, { id: 'home-hero-inner', class: ds.heroInner });
+      }, { id: 'page-home-hero', class: ds.heroSection });
+
+      // Three-column features strip
+      page.section('home-features', (feat) => {
+        feat.container('home-features-grid', (grid) => {
+          grid.container('feat-pkg', (f) => {
+            f.heading('One package', { level: 2, id: 'feat-pkg-title', class: ds.featureTitle });
+            f.text('Install streetui. Server-side rendering at streetui/server. Test utilities at streetui/testing. Nothing else to install.', { id: 'feat-pkg-body', class: ds.featureBody });
+          }, { id: 'feat-pkg', class: ds.featureItem });
+          grid.container('feat-pipeline', (f) => {
+            f.heading('One pipeline', { level: 2, id: 'feat-pipeline-title', class: ds.featureTitle });
+            f.text('DSL → compiler → semantic application graph → runtime → real-DOM renderer. Every step is explicit, serializable, and testable.', { id: 'feat-pipeline-body', class: ds.featureBody });
+          }, { id: 'feat-pipeline', class: ds.featureItem });
+          grid.container('feat-reactive', (f) => {
+            f.heading('Fine-grained reactivity', { level: 2, id: 'feat-reactive-title', class: ds.featureTitle });
+            f.text('Signals update only the DOM nodes that depend on them. No diffing, no re-renders — the runtime patches exactly what changed.', { id: 'feat-reactive-body', class: ds.featureBody });
+          }, { id: 'feat-reactive', class: ds.featureItem });
+        }, { id: 'home-features-grid', class: ds.featuresGrid });
+      }, { id: 'page-home-features', class: ds.featuresStrip });
+
+      // Dark install strip
+      page.section('home-install', (inst) => {
+        inst.container('home-install-inner', (inner) => {
+          inner.heading('Get started in seconds', { level: 2, id: 'home-install-title', class: ds.installHeading });
+          inner.code('npm install streetui', { id: 'home-install-code', class: ds.installCode });
+          inner.link('Read the documentation', { href: '/docs', id: 'home-install-link', class: ds.buttonPrimary });
+        }, { id: 'home-install-inner', class: ds.installInner });
+      }, { id: 'page-home-install', class: ds.installStrip });
+    },
   };
 
   const gettingStarted: RouteDefinition = {
