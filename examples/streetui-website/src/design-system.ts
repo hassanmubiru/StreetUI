@@ -553,59 +553,149 @@ export const linkList = style({
 
 // ── Hero section ─────────────────────────────────────────────────────────────
 
-/** Full-width hero band with a very subtle off-white tint to separate from body. */
+// ── Hero section (dark background) ───────────────────────────────────────────
+
+/** Full-width dark hero band — #0f172a slate, like Vercel/Linear. */
 export const heroSection = style({
-  background: '#fafafa',
-  borderWidth: '0 0 1px 0',
-  borderStyle: 'solid',
-  borderColor: '#e5e7eb',
-  paddingTop: '96px',
-  paddingBottom: '96px',
+  background: '#0f172a',
+  paddingTop: '112px',
+  paddingBottom: '112px',
 });
 
-/** Centered hero content column, narrower than full page width. */
+/** Centered hero content, max 760px. */
 export const heroInner = style({
   width: '100%',
-  maxWidth: '720px',
+  maxWidth: '760px',
   marginLeft: 'auto',
   marginRight: 'auto',
   paddingLeft: '24px',
   paddingRight: '24px',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'flex-start',
 });
 
-/** Hero eyebrow / version badge above h1. */
+/** Version pill above the h1 — blue tint on dark. */
 export const heroEyebrow = style({
   display: 'inline-flex',
   alignItems: 'center',
   fontFamily: FONT_SANS,
   fontSize: '12px',
   fontWeight: '500',
-  color: '#2563eb',
-  background: '#eff6ff',
+  color: '#93c5fd',
+  background: 'rgba(59,130,246,0.15)',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'rgba(59,130,246,0.3)',
   borderRadius: '9999px',
-  paddingLeft: '10px',
-  paddingRight: '10px',
-  paddingTop: '3px',
-  paddingBottom: '3px',
-  letterSpacing: '0.03em',
-  marginBottom: '24px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
+  paddingTop: '4px',
+  paddingBottom: '4px',
+  letterSpacing: '0.02em',
+  marginBottom: '32px',
 });
 
-/** Home page features strip — 3-column grid below the hero. */
+/** Hero h1 — white on dark, very large. */
+export const heroTitle = style({
+  fontFamily: FONT_SANS,
+  fontSize: '56px',
+  fontWeight: '800',
+  color: '#f8fafc',
+  letterSpacing: '-0.04em',
+  lineHeight: '1.05',
+  marginBottom: '20px',
+});
+
+/** Hero lead paragraph — slate-400 on dark background. */
+export const heroLead = style({
+  fontFamily: FONT_SANS,
+  fontSize: '19px',
+  color: '#94a3b8',
+  maxWidth: '540px',
+  lineHeight: '1.65',
+  marginBottom: '40px',
+});
+
+/** Hero CTA button row. */
+export const heroCta = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '12px',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+});
+
+/** Primary hero button — solid white on dark background. */
+export const heroButtonPrimary = style({
+  fontFamily: FONT_SANS,
+  fontSize: '15px',
+  fontWeight: '600',
+  color: '#0f172a',
+  background: '#f8fafc',
+  borderWidth: 0,
+  borderStyle: 'solid',
+  borderRadius: '8px',
+  paddingTop: '11px',
+  paddingBottom: '11px',
+  paddingLeft: '22px',
+  paddingRight: '22px',
+  cursor: 'pointer',
+  appearance: 'none',
+  textDecoration: 'none',
+  lineHeight: '1.4',
+  display: 'inline-flex',
+  alignItems: 'center',
+  transition: 'background 150ms ease',
+  on: {
+    hover: { background: '#e2e8f0' },
+    focusVisible: { outline: '2px solid #60a5fa', outlineOffset: 3 },
+  },
+});
+
+/** Secondary hero button — ghost/outline on dark. */
+export const heroButtonSecondary = style({
+  fontFamily: FONT_SANS,
+  fontSize: '15px',
+  fontWeight: '500',
+  color: '#cbd5e1',
+  background: 'rgba(255,255,255,0.06)',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: 'rgba(255,255,255,0.15)',
+  borderRadius: '8px',
+  paddingTop: '11px',
+  paddingBottom: '11px',
+  paddingLeft: '22px',
+  paddingRight: '22px',
+  cursor: 'pointer',
+  appearance: 'none',
+  textDecoration: 'none',
+  lineHeight: '1.4',
+  display: 'inline-flex',
+  alignItems: 'center',
+  transition: 'background 150ms ease, border-color 150ms ease',
+  on: {
+    hover: { background: 'rgba(255,255,255,0.1)', borderColor: 'rgba(255,255,255,0.25)' },
+    focusVisible: { outline: '2px solid #60a5fa', outlineOffset: 3 },
+  },
+});
+
+// ── Features strip (light, below hero) ───────────────────────────────────────
+
 export const featuresStrip = style({
   background: '#ffffff',
   borderWidth: '0 0 1px 0',
   borderStyle: 'solid',
   borderColor: '#e5e7eb',
-  paddingTop: '64px',
-  paddingBottom: '64px',
+  paddingTop: '80px',
+  paddingBottom: '80px',
 });
 
-/** 3-column features grid. */
 export const featuresGrid = style({
   display: 'grid',
   gridTemplateColumns: 'repeat(3, 1fr)',
-  gap: '32px',
+  gap: '48px',
   width: '100%',
   maxWidth: '1120px',
   marginLeft: 'auto',
@@ -614,36 +704,44 @@ export const featuresGrid = style({
   paddingRight: '24px',
 });
 
-/** A single feature item in the strip — no card border, just icon+heading+text. */
 export const featureItem = style({
   display: 'flex',
   flexDirection: 'column',
-  gap: '8px',
+  gap: '10px',
 });
 
-/** Feature item heading. */
+/** Feature number/icon label — accent color, small mono. */
+export const featureNumber = style({
+  fontFamily: FONT_MONO,
+  fontSize: '11px',
+  fontWeight: '600',
+  color: '#3b82f6',
+  letterSpacing: '0.08em',
+  textTransform: 'uppercase',
+  marginBottom: '4px',
+});
+
 export const featureTitle = style({
   fontFamily: FONT_SANS,
-  fontSize: '16px',
-  fontWeight: '600',
-  color: '#111827',
+  fontSize: '17px',
+  fontWeight: '700',
+  color: '#0f172a',
+  letterSpacing: '-0.01em',
 });
 
-/** Feature item body. */
 export const featureBody = style({
   fontFamily: FONT_SANS,
   fontSize: '14px',
-  color: '#6b7280',
-  lineHeight: '1.6',
+  color: '#64748b',
+  lineHeight: '1.65',
 });
 
-// ── Install / quick-start strip ───────────────────────────────────────────────
+// ── Code showcase strip ───────────────────────────────────────────────────────
 
-/** Dark band for a quick "npm install streetui" block. */
 export const installStrip = style({
   background: '#0f172a',
-  paddingTop: '48px',
-  paddingBottom: '48px',
+  paddingTop: '64px',
+  paddingBottom: '64px',
 });
 
 export const installInner = style({
@@ -655,28 +753,32 @@ export const installInner = style({
   paddingRight: '24px',
   display: 'flex',
   flexDirection: 'column',
-  gap: '16px',
+  gap: '20px',
   alignItems: 'center',
   textAlign: 'center',
 });
 
 export const installHeading = style({
   fontFamily: FONT_SANS,
-  fontSize: '20px',
-  fontWeight: '600',
+  fontSize: '22px',
+  fontWeight: '700',
   color: '#f1f5f9',
+  letterSpacing: '-0.02em',
 });
 
 export const installCode = style({
   fontFamily: FONT_MONO,
-  fontSize: '15px',
-  color: '#94a3b8',
+  fontSize: '14px',
+  color: '#7dd3fc',
   background: '#1e293b',
-  borderRadius: '8px',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: '#334155',
+  borderRadius: '10px',
   paddingLeft: '24px',
   paddingRight: '24px',
-  paddingTop: '12px',
-  paddingBottom: '12px',
+  paddingTop: '14px',
+  paddingBottom: '14px',
   width: '100%',
   textAlign: 'left',
   whiteSpace: 'pre',
@@ -695,7 +797,8 @@ export const ds = {
   buttonPrimary, buttonSecondary, ctaRow,
   badge, alert, table,
   docsLayout, docsSidebar, linkList,
-  heroSection, heroInner, heroEyebrow,
-  featuresStrip, featuresGrid, featureItem, featureTitle, featureBody,
+  heroSection, heroInner, heroEyebrow, heroTitle, heroLead, heroCta,
+  heroButtonPrimary, heroButtonSecondary,
+  featuresStrip, featuresGrid, featureItem, featureNumber, featureTitle, featureBody,
   installStrip, installInner, installHeading, installCode,
 } as const;
