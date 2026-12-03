@@ -500,18 +500,17 @@ export const badge = style({
 });
 
 /**
- * An informational callout surface. Left-border accent stripe is a classic
- * documentation callout — recognizable without being loud.
+ * An informational callout surface. Left border uses full border with a
+ * specific width and radius to create the accent-stripe callout look.
  */
 export const alert = cx(
   layout.stack({ gap: '2' }),
   style({
     background: t.surface.sunken,
     borderStyle: 'solid',
-    borderColor: t.border.subtle,
-    borderWidth: 1,
-    borderLeft: `3px solid ${t.accent.primary}`,
-    borderRadius: t.radius.md,
+    borderColor: t.accent.primary,
+    borderWidth: '0 0 0 3px',
+    borderRadius: t.radius.sm,
     padding: t.space['4'],
   }),
 );
