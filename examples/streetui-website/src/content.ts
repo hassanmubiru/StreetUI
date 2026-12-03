@@ -328,13 +328,10 @@ export interface NavItem {
 }
 
 export const PRIMARY_NAV: readonly NavItem[] = [
-  { label: 'Home', href: '/', id: 'nav-home', exact: true },
-  { label: 'Getting Started', href: '/getting-started', id: 'nav-start' },
   { label: 'Docs', href: '/docs', id: 'nav-docs' },
   { label: 'API', href: '/api', id: 'nav-api' },
   { label: 'Examples', href: '/examples', id: 'nav-examples' },
   { label: 'Playground', href: '/playground', id: 'nav-playground' },
-  { label: 'Benchmarks', href: '/benchmarks', id: 'nav-benchmarks' },
   { label: 'Blog', href: '/blog', id: 'nav-blog' },
   { label: 'Changelog', href: '/changelog', id: 'nav-changelog' },
 ];
