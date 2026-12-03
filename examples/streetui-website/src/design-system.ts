@@ -547,7 +547,9 @@ export const linkList = style({
 /** Full-width hero band with a very subtle off-white tint to separate from body. */
 export const heroSection = style({
   background: '#fafafa',
-  borderBottom: '1px solid #e5e7eb',
+  borderWidth: '0 0 1px 0',
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
   paddingTop: '96px',
   paddingBottom: '96px',
 });
