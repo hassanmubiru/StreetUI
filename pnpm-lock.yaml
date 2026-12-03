@@ -568,6 +568,30 @@ importers:
       '@streetui/cli':
         specifier: workspace:*
         version: link:../cli
+      '@streetui/compiler':
+        specifier: workspace:*
+        version: link:../compiler
+      '@streetui/core':
+        specifier: workspace:*
+        version: link:../core
+      '@streetui/devtools':
+        specifier: workspace:*
+        version: link:../devtools
+      '@streetui/dsl':
+        specifier: workspace:*
+        version: link:../dsl
+      '@streetui/graph':
+        specifier: workspace:*
+        version: link:../graph
+      '@streetui/renderer':
+        specifier: workspace:*
+        version: link:../renderer
+      '@streetui/runtime':
+        specifier: workspace:*
+        version: link:../runtime
+      '@streetui/state':
+        specifier: workspace:*
+        version: link:../state
       fflate:
         specifier: ^0.8.2
         version: 0.8.3
