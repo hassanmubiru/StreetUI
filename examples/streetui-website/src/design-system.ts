@@ -344,7 +344,7 @@ export const cardGrid = style({
 
 export const featureGrid = style({
   display: 'grid',
-  gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+  gridTemplateColumns: 'repeat(2, 1fr)',
   gap: '20px',
 });
 
