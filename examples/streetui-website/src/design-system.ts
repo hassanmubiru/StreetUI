@@ -296,7 +296,9 @@ export const searchEmpty = cx(
  */
 export const footer = cx(
   style({
-    borderTop: `1px solid ${t.border.default}`,
+    borderWidth: '1px 0 0 0',
+    borderStyle: 'solid',
+    borderColor: t.border.default,
     marginTop: t.space['10'],
   }),
 );
