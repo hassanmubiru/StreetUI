@@ -1,552 +1,546 @@
 /**
- * StreetUI Website — design system (editorial/technical aesthetic).
+ * StreetUI Website — design system (concrete values, no CSS custom properties).
  *
- * Design direction: clean, professional, opinionated typography — referencing
- * Stripe API docs, Tailwind docs, Linear. No excessive gradients, blurs, glows,
- * pill buttons, or heavy shadows. Purposeful whitespace, consistent vertical
- * rhythm, a restrained gray+accent palette.
+ * All colors, spacing, radii, and type values are literal hex/px strings.
+ * No `tokens.ref.*` → no dependency on CSS custom properties being defined.
  *
- * Token palette:
- *   Light: near-white background (#fafafa equiv), dark ink text, medium-gray
- *   secondary, very subtle borders.
- *   Dark: near-black (purpose-designed, not a simple inversion).
- *   Accent: a single medium-blue — not oversaturated. Used sparingly.
- *
- * This module is the single source of every visual class the website uses. It
- * is built ENTIRELY on StreetUI's public styling API — `style`, `layout`,
- * `text`, `form`, `a11y`, `overlay`, `cx` and the design `tokens` — with no CSS
- * file, no utility-class framework, and no second styling system.
- *
- * SSR DETERMINISM: every token is computed at module load, so importing this
- * module registers the complete rule set into the shared `styleRegistry` up
- * front. Routes only reference these pre-registered tokens; they never call
- * `style()` with fresh definitions at render time.
- *
- * THEMING: all color/space/type values are design tokens (`tokens.ref.*` →
- * `var(--…)`). Dark mode re-points variables via a single `data-theme` flip.
+ * Design: clean professional developer-docs aesthetic.
+ * Palette — light:
+ *   bg #ffffff, surface #f9fafb, sunken #f3f4f6
+ *   border #e5e7eb, border-strong #d1d5db
+ *   text-primary #111827, text-secondary #6b7280, text-muted #9ca3af
+ *   accent #2563eb, accent-hover #1d4ed8
+ *   code-bg #f8fafc, code-border #e2e8f0
  */
 
-import { style, cx, layout, text, form, a11y, tokens } from 'streetui';
+import { style, cx, layout, text, form, a11y } from 'streetui';
 
-const t = tokens.ref;
+// ── Font stack ──────────────────────────────────────────────────────────────
 
-// ── Document & page scaffolding ────────────────────────────────────────────
+const FONT_SANS = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
+const FONT_MONO = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-/**
- * The app root: full-height column, token background + base body type.
- * Line-height 1.65 and a generous font-size establish the reading baseline.
- */
-export const appRoot = cx(
-  layout.stack({ gap: '0' }),
-  style({
-    minHeight: '100vh',
-    background: t.surface.background,
-    color: t.content.primary,
-    fontFamily: t.font.sans,
-    fontSize: t.size.md,
-    lineHeight: '1.65',
-  }),
-);
+// ── Document & page scaffolding ─────────────────────────────────────────────
 
-/** Width-capped, centered content column reused by every landmark. */
-export const pageContainer = layout.container({ max: 1120, padX: '5' });
+export const appRoot = style({
+  minHeight: '100vh',
+  background: '#ffffff',
+  color: '#111827',
+  fontFamily: FONT_SANS,
+  fontSize: '16px',
+  lineHeight: '1.5',
+  display: 'flex',
+  flexDirection: 'column',
+});
 
-/**
- * A route section landmark: substantial vertical breathing room. Uses t.space['10']
- * (64px) as the top/bottom padding — more spacious than the previous '8'.
- */
+export const pageContainer = style({
+  width: '100%',
+  maxWidth: 1120,
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+});
+
 export const pageSection = cx(
   pageContainer,
-  layout.stack({ gap: '6' }),
-  style({ paddingTop: t.space['10'], paddingBottom: t.space['10'] }),
-);
-
-/** The body container inside a section — a comfortable reading stack. */
-export const pageBody = layout.stack({ gap: '5' });
-
-/**
- * The page h1. Large, tight letter-spacing — editorial weight. No decoration.
- * Routes supply their own heading node; this class applies the visual treatment.
- */
-export const pageTitle = cx(
-  text.heading({ level: 1 }),
   style({
-    letterSpacing: '-0.028em',
-    lineHeight: '1.15',
-    fontWeight: t.weight.bold,
+    paddingTop: '64px',
+    paddingBottom: '64px',
+    display: 'flex',
+    flexDirection: 'column',
+    gap: '20px',
   }),
 );
 
-/**
- * The lead paragraph under the page title.
- * Muted, one step larger than body, measured at 65ch for comfortable reading.
- */
-export const pageLead = cx(
-  text.body({ muted: true, measure: '65ch' }),
-  style({ fontSize: t.size.lg, lineHeight: '1.6' }),
-);
-
-/**
- * A section sub-heading (h2). Meaningfully smaller than the page title,
- * still tight letter-spacing, medium-to-semibold weight.
- */
-export const sectionHeading = cx(
-  text.heading({ level: 2 }),
-  style({
-    letterSpacing: '-0.018em',
-    lineHeight: '1.25',
-    fontWeight: t.weight.semibold,
-  }),
-);
-
-/**
- * Default running-text body copy. Measured at 68ch to prevent overly long lines.
- * Line-height 1.7 for readability.
- */
-export const bodyText = cx(
-  text.body({ measure: '68ch' }),
-  style({ lineHeight: '1.7' }),
-);
-
-/** The smallest supporting/metadata text. */
-export const metaText = text.caption();
-
-/** An inline, token-accented hyperlink with accessible focus/hover. */
-export const inlineLink = text.link();
-
-// ── Top navigation bar ──────────────────────────────────────────────────────
-
-/**
- * The sticky top navigation landmark.
- * Thin, unobtrusive — a clean bottom border separates it from content. No
- * box-shadow, no blur backdrop. Background matches the page, reinforcing the
- * "document" aesthetic rather than the "floating card" aesthetic.
- */
-export const navBar = cx(
-  style({
-    position: 'sticky',
-    top: 0,
-    zIndex: t.z.dropdown,
-    background: t.surface.background,
-    borderWidth: '0 0 1px 0',
-    borderStyle: 'solid',
-    borderColor: t.border.default,
-  }),
-);
-
-/**
- * The inner nav row: brand on the left, links + controls on the right.
- * Wraps on narrow viewports (responsive, no JS). Generous padding keeps the
- * bar from feeling cramped.
- */
-export const navInner = cx(
-  pageContainer,
-  layout.row({ gap: '5', align: 'center', justify: 'between', wrap: true }),
-  style({ paddingTop: t.space['3'], paddingBottom: t.space['3'] }),
-);
-
-/**
- * The site wordmark. Medium weight — confident but not shouting. Tight
- * letter-spacing gives it a compact, technical feel. No underline.
- */
-export const brand = style({
-  fontFamily: t.font.sans,
-  fontSize: t.size.md,
-  fontWeight: t.weight.semibold,
-  letterSpacing: '-0.02em',
-  color: t.content.primary,
-  textDecoration: 'none',
+export const pageBody = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '20px',
 });
 
-/** The horizontal group of primary nav links. */
-export const navLinks = layout.row({ gap: '1', align: 'center', wrap: true });
+export const pageTitle = style({
+  fontFamily: FONT_SANS,
+  fontSize: '48px',
+  fontWeight: '700',
+  color: '#111827',
+  letterSpacing: '-0.03em',
+  lineHeight: '1.1',
+});
 
-/**
- * A single primary nav link. Quiet by default: secondary color, no background.
- * On hover: primary text color. The active state is communicated by a small
- * bottom border accent (applied alongside this class in the shell).
- * Compact padding, no border-radius pill — just a subtle rectangle.
- */
-export const navLinkItem = style({
-  fontSize: t.size.sm,
-  fontWeight: t.weight.medium,
-  color: t.content.secondary,
+export const pageLead = style({
+  fontFamily: FONT_SANS,
+  fontSize: '18px',
+  color: '#6b7280',
+  maxWidth: '560px',
+  lineHeight: '1.6',
+  marginTop: '16px',
+});
+
+export const sectionHeading = style({
+  fontFamily: FONT_SANS,
+  fontSize: '18px',
+  fontWeight: '600',
+  color: '#111827',
+  letterSpacing: '-0.01em',
+  lineHeight: '1.3',
+});
+
+export const bodyText = style({
+  fontFamily: FONT_SANS,
+  fontSize: '14px',
+  color: '#6b7280',
+  lineHeight: '1.6',
+});
+
+export const metaText = style({
+  fontFamily: FONT_SANS,
+  fontSize: '12px',
+  color: '#9ca3af',
+  lineHeight: '1.5',
+});
+
+export const inlineLink = style({
+  color: '#2563eb',
   textDecoration: 'none',
-  borderRadius: t.radius.sm,
-  paddingTop: t.space['1'],
-  paddingBottom: t.space['1'],
-  paddingLeft: t.space['2'],
-  paddingRight: t.space['2'],
-  transition: `color ${t.duration.fast} ${t.easing.standard}`,
+  cursor: 'pointer',
   on: {
-    hover: { color: t.content.primary },
-    focusVisible: { outline: `2px solid ${t.focus.ring}`, outlineOffset: 2 },
+    hover: { textDecoration: 'underline' },
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 2 },
   },
 });
 
-/** The "(active)" marker — visually hidden, communicates state to screen readers. */
-export const navActiveMark = cx(
-  a11y.visuallyHidden(),
-);
+// ── Top navigation bar ───────────────────────────────────────────────────────
 
-/** The region holding the theme toggle + search, right-aligned. */
-export const navControls = layout.row({ gap: '3', align: 'center', wrap: true });
+export const navBar = style({
+  position: 'sticky',
+  top: 0,
+  zIndex: 50,
+  background: '#ffffff',
+  borderWidth: '0 0 1px 0',
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
+});
 
-/**
- * The theme toggle. Compact outline button — `1px solid` border, transparent
- * fill. Square-ish corners (not pill). Clear hover state via background change.
- * This is secondary chrome — it should not compete with nav links visually.
- */
+export const navInner = style({
+  width: '100%',
+  maxWidth: 1120,
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+  height: '64px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+});
+
+export const brand = style({
+  fontFamily: FONT_SANS,
+  fontSize: '18px',
+  fontWeight: '700',
+  color: '#111827',
+  textDecoration: 'none',
+  letterSpacing: '-0.02em',
+});
+
+export const navLinks = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '4px',
+  alignItems: 'center',
+});
+
+export const navLinkItem = style({
+  fontFamily: FONT_SANS,
+  fontSize: '14px',
+  fontWeight: '500',
+  color: '#374151',
+  textDecoration: 'none',
+  borderRadius: '6px',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
+  on: {
+    hover: { background: '#f9fafb', color: '#111827' },
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 2 },
+  },
+});
+
+export const navActiveMark = a11y.visuallyHidden();
+
+export const navControls = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '8px',
+  alignItems: 'center',
+});
+
 export const themeToggle = style({
-  fontFamily: t.font.sans,
-  fontSize: t.size.xs,
-  fontWeight: t.weight.medium,
-  letterSpacing: '0.02em',
-  color: t.content.secondary,
-  background: 'transparent',
+  fontFamily: FONT_SANS,
+  fontSize: '13px',
+  fontWeight: '500',
+  color: '#374151',
+  background: '#ffffff',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: t.border.default,
-  borderRadius: t.radius.sm,
-  paddingTop: t.space['1'],
-  paddingBottom: t.space['1'],
-  paddingLeft: t.space['2'],
-  paddingRight: t.space['2'],
+  borderColor: '#d1d5db',
+  borderRadius: '6px',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
   cursor: 'pointer',
   appearance: 'none',
-  transition: `color ${t.duration.fast} ${t.easing.standard}, border-color ${t.duration.fast} ${t.easing.standard}`,
   on: {
-    hover: { color: t.content.primary, borderColor: t.border.strong },
-    focusVisible: { outline: 'none', boxShadow: `0 0 0 3px ${t.focus.ring}` },
+    hover: { background: '#f9fafb', borderColor: '#9ca3af' },
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 2 },
   },
 });
 
-// ── Search box + results ────────────────────────────────────────────────────
+// ── Search box + results ─────────────────────────────────────────────────────
 
-/** The docs-search region: a small vertical stack (input over results). */
-export const searchRegion = cx(
-  layout.stack({ gap: '1' }),
-  style({ position: 'relative', minWidth: 180 }),
-);
+export const searchRegion = style({
+  position: 'relative',
+  minWidth: '180px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '4px',
+});
 
-/**
- * The search text input. Compact — slightly smaller padding and font size than
- * body copy. The form.input() preset provides focus ring and border baseline.
- */
-export const searchInput = cx(
-  form.input(),
-  style({
-    fontSize: t.size.sm,
-    paddingTop: t.space['1'],
-    paddingBottom: t.space['1'],
-    borderRadius: t.radius.sm,
-  }),
-);
+export const searchInput = style({
+  fontFamily: FONT_SANS,
+  fontSize: '13px',
+  color: '#111827',
+  background: '#ffffff',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: '#d1d5db',
+  borderRadius: '6px',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
+  width: '100%',
+  appearance: 'none',
+  on: {
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 2, borderColor: '#2563eb' },
+  },
+});
 
-/**
- * The live results list. A floating card with a sharp enough radius and a single
- * border. No dramatic shadow — just enough elevation to read as floating.
- */
-export const searchResults = cx(
-  layout.stack({ gap: '0' }),
-  style({
-    background: t.surface.raised,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: t.border.default,
-    borderRadius: t.radius.md,
-    boxShadow: t.shadow.sm,
-    paddingTop: t.space['1'],
-    paddingBottom: t.space['1'],
-  }),
-);
+export const searchResults = style({
+  background: '#ffffff',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
+  borderRadius: '8px',
+  boxShadow: '0 4px 12px rgba(0,0,0,0.1)',
+  paddingTop: '4px',
+  paddingBottom: '4px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '0',
+});
 
-/** A single search result link. */
-export const searchResultItem = cx(
-  text.link(),
-  style({
-    fontSize: t.size.sm,
-    textDecoration: 'none',
-    paddingTop: t.space['1'],
-    paddingBottom: t.space['1'],
-    paddingLeft: t.space['2'],
-    paddingRight: t.space['2'],
-    borderRadius: t.radius.sm,
-    on: { hover: { background: t.surface.sunken } },
-  }),
-);
+export const searchResultItem = style({
+  fontFamily: FONT_SANS,
+  fontSize: '14px',
+  color: '#374151',
+  textDecoration: 'none',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
+  borderRadius: '6px',
+  cursor: 'pointer',
+  on: {
+    hover: { background: '#f9fafb', color: '#111827' },
+  },
+});
 
-/** The "No matches." empty-state line. */
-export const searchEmpty = cx(
-  text.caption(),
-  style({
-    paddingTop: t.space['1'],
-    paddingBottom: t.space['1'],
-    paddingLeft: t.space['2'],
-    paddingRight: t.space['2'],
-    color: t.content.muted,
-  }),
-);
+export const searchEmpty = style({
+  fontFamily: FONT_SANS,
+  fontSize: '13px',
+  color: '#9ca3af',
+  paddingTop: '6px',
+  paddingBottom: '6px',
+  paddingLeft: '12px',
+  paddingRight: '12px',
+});
 
-// ── Footer ──────────────────────────────────────────────────────────────────
+// ── Footer ───────────────────────────────────────────────────────────────────
 
-/**
- * The site footer. Low-profile: just a top border separating it from content.
- * Minimal background differentiation — same as page background. No heavy weight.
- */
-export const footer = cx(
-  style({
-    borderWidth: '1px 0 0 0',
-    borderStyle: 'solid',
-    borderColor: t.border.default,
-    marginTop: t.space['10'],
-  }),
-);
+export const footer = style({
+  borderWidth: '1px 0 0 0',
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
+  marginTop: '64px',
+});
 
-/** The inner footer row (same container width as the page). */
-export const footerInner = cx(
-  pageContainer,
-  layout.row({ gap: '4', align: 'center', justify: 'between', wrap: true }),
-  style({ paddingTop: t.space['5'], paddingBottom: t.space['5'] }),
-);
+export const footerInner = style({
+  width: '100%',
+  maxWidth: 1120,
+  marginLeft: 'auto',
+  marginRight: 'auto',
+  paddingLeft: '24px',
+  paddingRight: '24px',
+  paddingTop: '32px',
+  paddingBottom: '32px',
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+});
 
-/** Footer supporting text. */
-export const footerText = cx(
-  text.caption(),
-  style({ color: t.content.muted }),
-);
+export const footerText = style({
+  fontFamily: FONT_SANS,
+  fontSize: '13px',
+  color: '#9ca3af',
+});
 
-// ── Skip link (a11y) ────────────────────────────────────────────────────────
+// ── Skip link (a11y) ─────────────────────────────────────────────────────────
 
-/** The "skip to content" link: hidden until keyboard focus. */
-export const skipLink = a11y.skipLink();
+export const skipLink = style({
+  position: 'absolute',
+  left: '-9999px',
+  top: 'auto',
+  width: '1px',
+  height: '1px',
+  overflow: 'hidden',
+  on: {
+    focusVisible: {
+      left: '8px',
+      top: '8px',
+      width: 'auto',
+      height: 'auto',
+      overflow: 'visible',
+    },
+  },
+});
 
-// ── Cards & grids ───────────────────────────────────────────────────────────
+// ── Cards & grids ─────────────────────────────────────────────────────────────
 
-/**
- * A content card. Minimal: subtle border, no shadow, sharp-ish radius (md not lg).
- * Hover: a slight border-color shift — no dramatic glow or lift. The hover
- * effect is intentionally micro: enough to signal interactivity, nothing more.
- */
-export const card = cx(
-  layout.stack({ gap: '3' }),
-  style({
-    background: t.surface.raised,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: t.border.default,
-    borderRadius: t.radius.md,
-    padding: t.space['5'],
-    transition: `border-color ${t.duration.fast} ${t.easing.standard}`,
-    on: { hover: { borderColor: t.border.strong } },
-  }),
-);
+export const card = style({
+  background: '#f9fafb',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
+  borderRadius: '12px',
+  padding: '24px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '12px',
+  transition: 'border-color 150ms ease',
+  on: {
+    hover: { borderColor: '#2563eb' },
+  },
+});
 
-/** A responsive auto-fill grid of cards. */
-export const cardGrid = layout.grid({ columns: 'auto', min: 240, gap: '4' });
+export const cardGrid = style({
+  display: 'grid',
+  gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+  gap: '20px',
+});
 
-/**
- * A two-column feature grid that collapses to one column on small screens.
- * Gap slightly tighter than cardGrid — features read as a cohesive pair.
- */
 export const featureGrid = style({
   display: 'grid',
-  gap: t.space['4'],
-  gridTemplateColumns: { base: '1fr', md: 'repeat(2, minmax(0, 1fr))' },
+  gridTemplateColumns: { base: '1fr', md: 'repeat(2, 1fr)' },
+  gap: '20px',
 });
 
-// ── Code blocks ─────────────────────────────────────────────────────────────
+// ── Code blocks ───────────────────────────────────────────────────────────────
 
-/**
- * A labelled code-example wrapper: the label sits above a surface that's
- * slightly offset from the page background — a sunken tint rather than a raised
- * one, reinforcing the "terminal/document" reading.
- */
-export const codeBlock = layout.stack({ gap: '2' });
+export const codeBlock = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
 
-/**
- * The small caption above a code sample.
- * Uppercase, spaced — the classic technical documentation label style.
- */
-export const codeLabel = cx(
-  text.label(),
-  style({
-    fontSize: t.size.xs,
-    fontWeight: t.weight.semibold,
-    letterSpacing: '0.07em',
-    textTransform: 'uppercase',
-    color: t.content.muted,
-  }),
-);
+export const codeLabel = style({
+  fontFamily: FONT_SANS,
+  fontSize: '11px',
+  fontWeight: '500',
+  textTransform: 'uppercase',
+  letterSpacing: '0.08em',
+  color: '#94a3b8',
+});
 
-/**
- * The <pre> surface: monospace, slightly smaller than body, good padding.
- * Sunken background makes it read as a code environment distinct from prose.
- */
-export const codeSurface = cx(
-  text.pre(),
-  style({
-    background: t.surface.sunken,
-    borderRadius: t.radius.md,
-    borderWidth: 1,
-    borderStyle: 'solid',
-    borderColor: t.border.subtle,
-    fontSize: t.size.sm,
-    lineHeight: '1.6',
-    overflowX: 'auto',
-  }),
-);
-
-/** Inline monospace code inside prose. */
-export const inlineCode = cx(
-  text.code(),
-  style({
-    background: t.surface.sunken,
-    borderRadius: t.radius.sm,
-    paddingLeft: t.space['1'],
-    paddingRight: t.space['1'],
-    fontSize: '0.875em',
-  }),
-);
-
-// ── Breadcrumbs ─────────────────────────────────────────────────────────────
-
-/** The breadcrumb trail row. */
-export const breadcrumbTrail = cx(
-  layout.row({ gap: '2', align: 'center', wrap: true }),
-  text.caption(),
-);
-
-/** A breadcrumb link. */
-export const breadcrumbLink = cx(
-  text.link(),
-  style({ fontSize: t.size.xs, textDecoration: 'none' }),
-);
-
-/** The final (current-page) breadcrumb crumb — plain, de-emphasised. */
-export const breadcrumbCurrent = cx(
-  text.caption(),
-  style({ color: t.content.muted }),
-);
-
-// ── Buttons ─────────────────────────────────────────────────────────────────
-
-/**
- * The primary CTA button. Solid accent fill, white text, slightly square radius.
- * Not a gradient, not pill-shaped — a clean, deliberate action surface.
- * Uses form.button() as the baseline then overrides the radius to be less round.
- */
-export const buttonPrimary = cx(
-  form.button(),
-  style({
-    borderRadius: t.radius.md,
-    fontSize: t.size.sm,
-    fontWeight: t.weight.semibold,
-  }),
-);
-
-/**
- * A secondary (outline) button. `1px solid` border, transparent fill.
- * Same compact sizing as buttonPrimary, with matching radius (md, not full).
- * Hover: fills with the sunken surface tint.
- */
-export const buttonSecondary = style({
-  fontFamily: t.font.sans,
-  fontSize: t.size.sm,
-  fontWeight: t.weight.semibold,
-  color: t.content.primary,
-  background: 'transparent',
+export const codeSurface = style({
+  fontFamily: FONT_MONO,
+  fontSize: '13px',
+  color: '#1e293b',
+  background: '#f8fafc',
   borderWidth: 1,
   borderStyle: 'solid',
-  borderColor: t.border.strong,
-  borderRadius: t.radius.md,
-  paddingTop: t.space['2'],
-  paddingBottom: t.space['2'],
-  paddingLeft: t.space['4'],
-  paddingRight: t.space['4'],
-  cursor: 'pointer',
-  appearance: 'none',
+  borderColor: '#e2e8f0',
+  borderRadius: '8px',
+  padding: '16px',
+  whiteSpace: 'pre',
+  overflowX: 'auto',
+});
+
+export const inlineCode = style({
+  fontFamily: FONT_MONO,
+  fontSize: '0.875em',
+  color: '#334155',
+  background: '#f1f5f9',
+  borderRadius: '4px',
+  paddingLeft: '6px',
+  paddingRight: '6px',
+  paddingTop: '2px',
+  paddingBottom: '2px',
+});
+
+// ── Breadcrumbs ───────────────────────────────────────────────────────────────
+
+export const breadcrumbTrail = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '8px',
+  alignItems: 'center',
+  fontSize: '12px',
+  color: '#9ca3af',
+});
+
+export const breadcrumbLink = style({
+  fontFamily: FONT_SANS,
+  fontSize: '12px',
+  color: '#2563eb',
   textDecoration: 'none',
-  lineHeight: '1',
-  transition: `background ${t.duration.fast} ${t.easing.standard}, border-color ${t.duration.fast} ${t.easing.standard}`,
   on: {
-    hover: { background: t.surface.sunken, borderColor: t.border.strong },
-    focusVisible: { outline: 'none', boxShadow: `0 0 0 3px ${t.focus.ring}` },
+    hover: { textDecoration: 'underline' },
   },
 });
 
-/** A row of hero CTA links/buttons. Left-aligned flow. */
-export const ctaRow = layout.row({ gap: '3', align: 'center', wrap: true });
+export const breadcrumbCurrent = style({
+  fontFamily: FONT_SANS,
+  fontSize: '12px',
+  color: '#9ca3af',
+});
 
-// ── Badges, alerts, tables ──────────────────────────────────────────────────
+// ── Buttons ───────────────────────────────────────────────────────────────────
 
-/**
- * A small inline badge for tags or status. Rectangular corners (sm, not full),
- * subtle accent tint — not the bright pill of "startup badge" aesthetics.
- */
+export const buttonPrimary = style({
+  fontFamily: FONT_SANS,
+  fontSize: '15px',
+  fontWeight: '600',
+  color: '#ffffff',
+  background: '#2563eb',
+  borderWidth: 0,
+  borderStyle: 'solid',
+  borderRadius: '8px',
+  paddingTop: '10px',
+  paddingBottom: '10px',
+  paddingLeft: '20px',
+  paddingRight: '20px',
+  cursor: 'pointer',
+  appearance: 'none',
+  textDecoration: 'none',
+  lineHeight: '1.4',
+  display: 'inline-flex',
+  alignItems: 'center',
+  transition: 'background 150ms ease',
+  on: {
+    hover: { background: '#1d4ed8' },
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 3 },
+  },
+});
+
+export const buttonSecondary = style({
+  fontFamily: FONT_SANS,
+  fontSize: '15px',
+  fontWeight: '500',
+  color: '#374151',
+  background: '#ffffff',
+  borderWidth: 1,
+  borderStyle: 'solid',
+  borderColor: '#d1d5db',
+  borderRadius: '8px',
+  paddingTop: '10px',
+  paddingBottom: '10px',
+  paddingLeft: '20px',
+  paddingRight: '20px',
+  cursor: 'pointer',
+  appearance: 'none',
+  textDecoration: 'none',
+  lineHeight: '1.4',
+  display: 'inline-flex',
+  alignItems: 'center',
+  transition: 'background 150ms ease, border-color 150ms ease',
+  on: {
+    hover: { background: '#f9fafb', borderColor: '#9ca3af' },
+    focusVisible: { outline: '2px solid #2563eb', outlineOffset: 3 },
+  },
+});
+
+export const ctaRow = style({
+  display: 'flex',
+  flexDirection: 'row',
+  gap: '12px',
+  alignItems: 'center',
+  marginTop: '32px',
+  flexWrap: 'wrap',
+});
+
+// ── Badges, alerts, tables ───────────────────────────────────────────────────
+
 export const badge = style({
   display: 'inline-flex',
   alignItems: 'center',
-  fontSize: t.size.xs,
-  fontWeight: t.weight.medium,
-  color: t.accent.primary,
-  background: t.surface.sunken,
-  borderRadius: t.radius.sm,
-  paddingLeft: t.space['2'],
-  paddingRight: t.space['2'],
-  paddingTop: 2,
-  paddingBottom: 2,
+  fontFamily: FONT_SANS,
+  fontSize: '11px',
+  fontWeight: '500',
+  color: '#2563eb',
+  background: '#eff6ff',
+  borderRadius: '9999px',
+  paddingLeft: '8px',
+  paddingRight: '8px',
+  paddingTop: '2px',
+  paddingBottom: '2px',
   letterSpacing: '0.03em',
 });
 
-/**
- * An informational callout surface. Left border uses full border with a
- * specific width and radius to create the accent-stripe callout look.
- */
-export const alert = cx(
-  layout.stack({ gap: '2' }),
-  style({
-    background: t.surface.sunken,
-    borderStyle: 'solid',
-    borderColor: t.accent.primary,
-    borderWidth: '0 0 0 3px',
-    borderRadius: t.radius.sm,
-    padding: t.space['4'],
-  }),
-);
-
-/** A simple API/data table surface. */
-export const table = style({
-  width: '100%',
-  fontSize: t.size.sm,
-  color: t.content.primary,
+export const alert = style({
+  background: '#eff6ff',
+  borderStyle: 'solid',
+  borderColor: '#2563eb',
+  borderWidth: '0 0 0 3px',
+  borderRadius: '0 8px 8px 0',
+  padding: '16px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
 });
 
-// ── Docs layout (sidebar + content) ─────────────────────────────────────────
+export const table = style({
+  width: '100%',
+  fontFamily: FONT_SANS,
+  fontSize: '14px',
+  color: '#111827',
+});
 
-/**
- * A docs two-pane layout: a sidebar nav column and the content column. Single
- * column on small screens, two columns from `md` up (responsive, no JS).
- * Sidebar slightly narrower than typical — 200px is enough for doc nav labels.
- */
+// ── Docs layout (sidebar + content) ──────────────────────────────────────────
+
 export const docsLayout = style({
   display: 'grid',
-  gap: t.space['8'],
-  gridTemplateColumns: { base: '1fr', md: '200px minmax(0, 1fr)' },
+  gridTemplateColumns: { base: '1fr', md: '220px 1fr' },
+  gap: '32px',
   alignItems: 'start',
 });
 
-/**
- * The sticky docs sidebar column.
- * Sticks below the nav bar (top: 64px equivalent = space['8']).
- */
-export const docsSidebar = cx(
-  layout.stack({ gap: '2' }),
-  style({ position: 'sticky', top: t.space['8'] }),
-);
+export const docsSidebar = style({
+  position: 'sticky',
+  top: '72px',
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
 
-/** A grouped list of links in the sidebar or an index page. */
-export const linkList = layout.stack({ gap: '2' });
+export const linkList = style({
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+});
 
 /** The namespace object — one import for the whole design system. */
 export const ds = {
