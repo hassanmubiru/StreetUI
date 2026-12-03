@@ -686,7 +686,7 @@ export const installCode = style({
 export const ds = {
   appRoot, pageContainer, pageSection, pageBody, pageTitle, pageLead,
   sectionHeading, bodyText, metaText, inlineLink,
-  navBar, navInner, brand, navLinks, navLinkItem, navActiveMark, navControls, themeToggle,
+  navBar, navInner, brand, navLinks, navLinkItem, navActiveMark, navControls, navRight, themeToggle,
   searchRegion, searchInput, searchResults, searchResultItem, searchEmpty,
   footer, footerInner, footerText, skipLink,
   card, cardGrid, featureGrid,
