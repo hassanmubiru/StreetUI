@@ -585,7 +585,9 @@ export const heroEyebrow = style({
 /** Home page features strip — 3-column grid below the hero. */
 export const featuresStrip = style({
   background: '#ffffff',
-  borderBottom: '1px solid #e5e7eb',
+  borderWidth: '0 0 1px 0',
+  borderStyle: 'solid',
+  borderColor: '#e5e7eb',
   paddingTop: '64px',
   paddingBottom: '64px',
 });
