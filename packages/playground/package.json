@@ -24,6 +24,14 @@
   },
   "dependencies": {
     "@streetui/cli": "workspace:*",
+    "@streetui/core": "workspace:*",
+    "@streetui/state": "workspace:*",
+    "@streetui/dsl": "workspace:*",
+    "@streetui/compiler": "workspace:*",
+    "@streetui/runtime": "workspace:*",
+    "@streetui/renderer": "workspace:*",
+    "@streetui/graph": "workspace:*",
+    "@streetui/devtools": "workspace:*",
     "fflate": "^0.8.2"
   },
   "devDependencies": {
