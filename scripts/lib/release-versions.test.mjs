@@ -99,6 +99,26 @@ test('missing dist is fatal by default', () => {
   assert.equal(versionFindings(evidence)[0].level, 'error');
 });
 
+test('allow-missing-dist tolerates an absent dist but not a wrong one', () => {
+  const absent = validEvidence();
+  delete absent.dist;
+  const absentFindings = versionFindings(absent, { allowMissingDist: true });
+  assert.equal(absentFindings.length, 1);
+  assert.deepEqual(absentFindings.map((item) => [item.code, item.level]), [['DIST_VERSION_MISSING', 'warn']]);
+
+  const wrong = validEvidence();
+  wrong.dist.streetui.esm = '3.2.2';
+  const wrongFindings = versionFindings(wrong, { allowMissingDist: true });
+  assert.deepEqual(wrongFindings.map((item) => [item.code, item.level]), [['DIST_VERSION_MISMATCH', 'error']]);
+  assert.throws(
+    () => {
+      const failures = wrongFindings.filter((item) => item.level === 'error');
+      if (failures.length > 0) throw new Error('Release version invariants failed');
+    },
+    /Release version invariants failed/,
+  );
+});
+
 test('source parser accepts one literal and rejects missing, duplicate, or computed constants', () => {
   const dir = mkdtempSync(join(tmpdir(), 'streetui-version-source-'));
   const file = join(dir, 'version.ts');

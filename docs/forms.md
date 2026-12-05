@@ -29,18 +29,90 @@ shape and add it to the array.
 ```ts
 const name = form.field('displayName');
 
-name.value;      // Signal<string> — two-way bindable
-name.error;      // ReadonlySignal<string | null>
-name.valid;      // ReadonlySignal<boolean>
-name.touched;    // ReadonlySignal<boolean>
-name.dirty;      // ReadonlySignal<boolean>
+name.value;       // Signal<string> — two-way bindable
+name.error;       // ReadonlySignal<string | undefined> — synchronous verdict
+name.asyncError;  // ReadonlySignal<string | undefined> — asynchronous verdict
+name.pending;     // ReadonlySignal<boolean> — an async check is in flight
+name.valid;       // ReadonlySignal<boolean>
+name.touched;     // ReadonlySignal<boolean>
+name.dirty;       // ReadonlySignal<boolean>
 name.setValue('Ada');
 name.markTouched();
 name.reset();
 ```
 
+`error` is the **synchronous** verdict only, so `form.valid` stays a plain
+boolean signal that never waits on I/O. Display `name.error ?? name.asyncError`
+to show either kind, and treat `name.pending` as "checking…". Asynchronous
+verdicts that have not settled yet are absent from `form.errors`.
+
 The form as a whole exposes `form.valid` (a `ReadonlySignal<boolean>`),
 `form.submit()`, `form.reset()`, and `form.dispose()`.
+
+## Field value types
+
+A field's type is derived from the form's own `T`: `Field<V = string>`. A string
+field is still `Signal<string>`, so existing `createForm<{ name: string }>` call
+sites need no changes, while a boolean or array field keeps its real type:
+
+```ts
+import { createForm, maxLength, type SyncValidator } from 'streetui';
+
+const mustAgree: SyncValidator<boolean> = (v) => (v ? undefined : 'Please agree');
+
+const form = createForm<{ bio: string; notify: boolean; tags: string[] }>({
+  initialValues: { bio: '', notify: true, tags: [] },
+  validators: {
+    bio: maxLength(280),
+    notify: mustAgree,
+  },
+});
+
+form.field('bio').value;    // Signal<string>
+form.field('notify').value; // Signal<boolean>
+form.field('tags').value;   // Signal<string[]>
+```
+
+### Named interfaces are supported
+
+The constraint is structural: `T extends FormModel` where `FormModel = object`,
+so a normal `interface` works with **no index signature** and no `any`:
+
+```ts
+interface Profile {
+  displayName: string;
+  bio: string;
+}
+
+const profile = createForm<Profile>({
+  initialValues: { displayName: '', bio: '' },
+});
+```
+
+`FormValues` remains exported as `Record<string, unknown>` for helper signatures
+that genuinely want a loose record — the factory does not constrain on it.
+
+### `ReturnType<typeof createForm>` is not portable
+
+TypeScript instantiates an unapplied generic signature with its **constraint**,
+not its default, so `ReturnType<typeof createForm>` is `Form<object>`. Because
+`Form<T>` is invariant in `T` (through `field()`'s generic parameter), a
+`Form<Profile>` is not assignable to it, and fields read through the unbound type
+lose precision (`Field<unknown>` rather than `Field<string>`). Name the model
+explicitly instead:
+
+```ts
+import type { Form } from 'streetui';
+
+let active: Form<Profile> | null = null;
+```
+
+The built-in string validators (`required()`, `minLength()`, …) return a
+`SyncValidator<string>` and stay type-compatible with `Validator<string>`. For a
+non-string field, write a validator typed for that value
+(`SyncValidator<boolean>`, `SyncValidator<string[]>`, …) — the built-ins are
+string-only by design, so passing `required()` to a `boolean` field is a type
+error rather than a runtime surprise.
 
 ## Binding fields in the DSL
 
@@ -71,7 +143,163 @@ s.form('settings-form', (f) => {
 
 `bind` is two-way: typing updates `name.value`, and calling `name.setValue(...)`
 updates the input. If you prefer one-way control, pass `value` + `onInput`
-instead of `bind`.
+instead of `bind`. `textarea()` and `select()` are controlled-only (`value` +
+`onChange`) — see below.
+
+## Controls
+
+Every control is a graph node rendered through the normal mount/hydrate/SSR
+pipeline; none of them inject HTML. `checkbox()` and `radio()` are composites
+(`<label><input …/><span>label</span></label>`) so they have an accessible name
+without id juggling.
+
+### textarea
+
+The value is the element's text content — never a `value` attribute, which is
+invalid for `<textarea>` — and the renderer re-asserts the `.value` property so
+live state matches server-rendered markup.
+
+```ts
+f.label('Bio', { for: 'bio' });
+f.textarea({
+  id: 'bio',
+  rows: 4,
+  maxLength: 280,
+  value: derived(() => form.field('bio').value.get()),
+  onChange: (value) => form.field('bio').setValue(value),
+});
+```
+
+### select and option
+
+`select()` takes **child `option()` nodes** through a builder callback. `option`
+requires a `value`; its label is the option text. The `change` payload is a
+`string`, or `string[]` when `multiple` is set.
+
+```ts
+f.label('Visibility', { for: 'visibility' });
+f.select((sel) => {
+  sel.option('Public', { value: 'public' });
+  sel.option('Members only', { value: 'members' });
+  sel.option('Private', { value: 'private' });
+}, {
+  id: 'visibility',
+  value: form.field('visibility').value,
+  onChange: (value) => form.field('visibility').setValue(value),
+});
+```
+
+### checkbox and radio
+
+Both take a visible label plus a bindable `checked`; the `change` payload is a
+boolean.
+
+```ts
+f.choice('Email me product updates', {
+  id: 'notify-email',
+  name: 'notifyEmail',
+  checked: form.field('notifyEmail').value,
+  onChange: (checked) => form.field('notifyEmail').setValue(checked),
+});
+f.radio('Weekly digest', {
+  name: 'digest',
+  value: 'weekly',
+  checked: derived(() => form.field('digest').value.get() === 'weekly'),
+  onChange: () => form.field('digest').setValue('weekly'),
+});
+```
+
+`f.choice(...)` is the checkbox builder (`choice` is the name; `checkbox` is the
+node type). Radios that share a `name` form a group natively.
+
+### label
+
+`label()` has two forms, disambiguated by the content argument. Pass text (or a
+text signal) for a bare label, or a builder callback to fill the label with
+arbitrary content; `for` associates it with a control's `id`:
+
+```ts
+f.label('Email', { for: 'contactEmail' });          // text form
+f.label((l) => { l.text('Email'); l.link('help', { href: '/help' }); }); // builder form
+```
+
+## Async validation
+
+A validator may return `string | undefined` or `Promise<string | undefined>`.
+Asynchronous checks are tracked per field with last-run-wins supersession: a slow
+earlier check can never overwrite a newer verdict, and a check that resolves after
+`dispose()`/`reset()` is ignored.
+
+```ts
+const usernameTaken = async (value: string) => {
+  const taken = await api.isTaken(value);
+  return taken ? 'That username is taken' : undefined;
+};
+
+const form = createForm<{ username: string }>({
+  initialValues: { username: '' },
+  validators: { username: [required(), usernameTaken] },
+});
+```
+
+Programmatic writes (`setValues`, `reset`) do not start async checks; `submit()`
+recomputes them for the current values before deciding. A rejected validator is
+treated as a validation failure (`'Validation failed'`), never as a form crash.
+
+## Submission lifecycle
+
+`submit()` touches every field, awaits any in-flight async validation, and then
+either fails validation or runs `onSubmit`. `form.status` moves through
+`'idle'` → `'submitting'` → `'success'` (or `'error'`), plus
+`'validationFailed'` when the values are invalid — in that case `onSubmit` does
+not run, entering `'submitting'` is skipped, and field errors are surfaced.
+
+```ts
+const result = await form.submit();
+if (result.ok) {
+  // result.values is the typed, validated snapshot
+} else if (result.reason === 'invalid') {
+  // field errors are already populated
+} else {
+  // result.error holds the thrown onSubmit error; form.submitError mirrors it
+}
+```
+
+`SubmitResult` is a discriminated union, so ignoring the return value still
+compiles. Concurrent `submit()` calls share the one in-flight run — `onSubmit`
+executes exactly once and every caller sees the same result. A form with only
+synchronous validators enters `'submitting'` synchronously.
+
+## Input attributes
+
+`input()` writes native form attributes straight onto the element, so inputs
+work with `FormData`, browser autofill, and password managers:
+
+```ts
+f.input({
+  id: 'contactEmail',
+  bind: contact.value,
+  type: 'email',
+  name: 'email',            // participates in FormData / autofill
+  required: true,           // boolean attribute
+  autoComplete: 'email',
+  inputMode: 'email',
+  min: 0, max: 100, step: 1, // numeric inputs
+});
+```
+
+All of these are optional and additive; `name` maps to the `name` attribute,
+`autoComplete` to `autocomplete`, and `inputMode` to `inputmode`. A statically
+set `disabled: true` is applied at first paint and in server-rendered HTML, not
+only after the bound signal changes.
+
+## Dirty comparison
+
+`dirty` compares the current value with the initial value. Strings, numbers, and
+booleans compare with `Object.is`; flat arrays compare by length and element
+equality, so re-setting an equal array does not mark the field dirty. Nested
+objects still compare by identity — construct a new object only when it really
+changed, or track that change yourself.
 
 ## Field isolation
 

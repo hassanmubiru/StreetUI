@@ -30,12 +30,40 @@ export interface ResourceLoaderContext {
   readonly signal: AbortSignal;
 }
 
+/**
+ * Retry policy for a {@link Resource}.
+ *
+ * Only loader *throws* are retried. A self-initiated `AbortError` (from
+ * `dispose()` or a superseding request) ends the run silently and is never
+ * retried. Backoff is exponential — `baseDelayMs * 2^(attempt - 1)` where
+ * `attempt` starts at 1 — capped at `maxDelayMs`. `jitter` spreads the delay
+ * across `[0, delay]` (full jitter) to avoid synchronised retries.
+ */
+export interface ResourceRetryOptions {
+  /** Total attempts including the first. Defaults to `3`. Must be ≥ 1. */
+  readonly maxAttempts?: number | undefined;
+  /** Delay before the second attempt, doubled each time. Defaults to `250`. */
+  readonly baseDelayMs?: number | undefined;
+  /** Upper bound on a single backoff delay. Defaults to `30_000`. */
+  readonly maxDelayMs?: number | undefined;
+  /** Apply full jitter (random in `[0, delay]`). Defaults to `false`. */
+  readonly jitter?: boolean | undefined;
+  /** Additional predicate — return `false` to stop retrying this error. */
+  readonly retryOn?: ((error: unknown) => boolean) | undefined;
+}
+
 /** Any value-or-Promise producing function. Receives an abort-aware context. */
 export type ResourceLoader<T> = (ctx: ResourceLoaderContext) => Promise<T> | T;
 
 export interface ResourceOptions<T = unknown> {
   /** Load immediately on creation. Defaults to `true`. When `false`, stays `idle` until `refetch()`. */
   readonly immediate?: boolean;
+  /**
+   * Retry policy for failed loads. When omitted, a failing load sets `'error'`
+   * on the first attempt — exactly the pre-retry behaviour. Retries apply only to
+   * loader throws; a self-initiated abort is never retried.
+   */
+  readonly retry?: ResourceRetryOptions | undefined;
   /**
    * Explicit reactive dependencies. When any listed signal changes, the
    * resource refetches. Dependencies are explicit (not auto-tracked from the
@@ -119,13 +147,43 @@ export function resource<T>(loader: ResourceLoader<T>, options: ResourceOptions<
   /** Monotonic request id — only the newest request may write state (race guard). */
   let runId = 0;
   let controller: AbortController | null = null;
+  /** Pending backoff timer, cleared on dispose/supersede so no run outlives its owner. */
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+  // Resolve the retry policy once. No `retry` option ⇒ exactly one attempt
+  // (today's behaviour, byte-identical). With `retry` present, `maxAttempts`
+  // defaults to 3 and is clamped to ≥ 1 so an accidental 0 still runs the
+  // initial attempt; `maxDelayMs` is clamped to ≥ 0.
+  const maxAttempts =
+    options.retry === undefined
+      ? 1
+      : Math.max(1, Math.floor(options.retry.maxAttempts ?? 3));
+  const baseDelayMs = Math.max(0, options.retry?.baseDelayMs ?? 250);
+  const maxDelayMs = Math.max(0, options.retry?.maxDelayMs ?? 30_000);
+  const useJitter = options.retry?.jitter ?? false;
+  const retryOn = options.retry?.retryOn;
+
+  /** Backoff delay before `attempt` (attempt ≥ 2): base * 2^(attempt-2), capped. */
+  const backoffMs = (attempt: number): number => {
+    const raw = baseDelayMs * 2 ** Math.max(0, attempt - 2);
+    const capped = Math.min(raw, maxDelayMs);
+    return useJitter ? Math.random() * capped : capped;
+  };
+
+  const clearRetryTimer = (): void => {
+    if (retryTimer !== null) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+  };
 
   const load = async (): Promise<void> => {
     if (disposed) return;
 
-    // Supersede any in-flight request: abort it and bump the run id so its
-    // eventual resolution is ignored.
+    // Supersede any in-flight request: abort it, cancel a pending backoff, and
+    // bump the run id so any late resolution from the old run is ignored.
     controller?.abort();
+    clearRetryTimer();
     const myRun = ++runId;
     const myController = new AbortController();
     controller = myController;
@@ -137,23 +195,58 @@ export function resource<T>(loader: ResourceLoader<T>, options: ResourceOptions<
       status.set('loading');
     });
 
-    try {
-      const result = await loader({ signal: myController.signal });
-      // Ignore stale or cancelled resolutions.
-      if (disposed || myRun !== runId) return;
-      batch(() => {
-        data.set(result);
-        error.set(undefined);
-        status.set('success');
-      });
-    } catch (err) {
-      if (disposed || myRun !== runId) return;
-      // A self-initiated abort is not a user-visible error.
-      if (isAbortError(err)) return;
-      batch(() => {
-        error.set(err);
-        status.set('error');
-      });
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const result = await loader({ signal: myController.signal });
+        // Ignore stale or cancelled resolutions.
+        if (disposed || myRun !== runId) return;
+        batch(() => {
+          data.set(result);
+          error.set(undefined);
+          status.set('success');
+        });
+        return;
+      } catch (err) {
+        if (disposed || myRun !== runId) return;
+        // A self-initiated abort is not a user-visible error and is never retried.
+        if (isAbortError(err)) return;
+
+        const canRetry =
+          attempt < maxAttempts &&
+          (retryOn === undefined || retryOn(err) === true);
+
+        if (!canRetry) {
+          batch(() => {
+            error.set(err);
+            status.set('error');
+          });
+          return;
+        }
+
+        // Wait out the backoff, then loop for the next attempt. Awaiting a timer
+        // keeps `refetch()`'s promise pending until the final attempt settles —
+        // which is what a caller awaiting `refetch()` expects. The wait resolves
+        // (never rejects) on abort; the guards below end the run instead.
+        await new Promise<void>((resolve) => {
+          retryTimer = setTimeout(() => {
+            retryTimer = null;
+            resolve();
+          }, backoffMs(attempt + 1));
+          myController.signal.addEventListener(
+            'abort',
+            () => {
+              clearRetryTimer();
+              resolve();
+            },
+            { once: true },
+          );
+        });
+
+        // Re-check after the wait: a dispose/supersede during backoff must not
+        // start another attempt.
+        if (disposed || myRun !== runId) return;
+        if (myController.signal.aborted) return;
+      }
     }
   };
 
@@ -174,6 +267,7 @@ export function resource<T>(loader: ResourceLoader<T>, options: ResourceOptions<
   const dispose = (): void => {
     if (disposed) return;
     disposed = true;
+    clearRetryTimer();
     controller?.abort();
     controller = null;
     for (const unsub of watchUnsubs) unsub();

@@ -454,45 +454,67 @@ stable order (lowest → highest priority):
 1. **browser defaults / global normalization CSS**
 2. **theme token defaults** (`:root` custom properties)
 3. **`style()` base rule** (the element's own class)
-4. **variant rules** (from `styleVariants`)
-5. **responsive overrides** (`@media`, by specificity of min-width)
-6. **state / pseudo rules** (`:hover`, `[data-state-*]`, `[aria-*]`)
+4. **variant rules** (each variant value is its own `style()` identity, emitted in
+   the base band — see the note below)
+5. **responsive overrides** (`@media`, in the responsive band)
+6. **state / pseudo rules** (`:hover`, `[data-state-*]`, `[aria-*]`, in the state
+   band)
 7. **author `class` / `className` escape hatch** (explicit user class)
 8. **author inline `style` object** (explicit per-element override — highest)
 
-Because 3–6 all share the same single class selector specificity, their order is
-guaranteed by **source order in the emitted stylesheet** (base → variant →
-responsive → state), which the registry serializes deterministically. The inline
-`style` object (8) always wins because it is an element attribute. The author
-`class` escape hatch (7) is preserved — the styling system *appends* its class
-token rather than replacing `props.class`, so existing/user classes survive.
+The registry serializes in a fixed band order — **tokens → base → responsive →
+state → variant** — so source order is deterministic. `style()` registers a rule
+in the `base` band (or the `responsive` band when the definition contains a
+breakpoint) and appends any pseudo/state selectors of the same identity to the
+`state` band. `styleVariants()` compiles each base and variant-value style through
+`style()`, so variant rules live in the `base`/`responsive`/`state` bands too,
+ordered by registration; the `variant` band exists for callers that register
+variant-scoped rules directly. Because rules 3–6 share the same single-class
+specificity, the emitted band order (`base` before `responsive` before `state`)
+decides the winner. The inline `style` object (8) always wins because it is an
+element attribute. The author `class` escape hatch (7) is preserved — the styling
+system *appends* its class token rather than replacing `props.class`, so
+existing/user classes survive.
+
+**Stylesheet lifecycle (mount + hydrate).** The single
+`<style data-streetui-css>` block is renderer-managed by default
+(`createRenderer({ managedStyles: true })`, the default):
+
+- A fresh `mount()` installs the process registry's CSS into `<head>` if no block
+  exists and refreshes that block (which the renderer created) as new identities
+  register during the mount. Applications no longer need their own injector.
+- `hydrate()` adopts the server-emitted block — its identity keys seed the
+  registry so client `style()`/token calls register no duplicate rule — and never
+  rewrites the server CSS with an incomplete client snapshot.
+- An empty registry installs nothing (byte-identity for routes without styles),
+  and `managedStyles: false` opts out entirely for apps that manage `<head>`.
 
 ---
 
-## 6. Public API surface (shape only — validated against the DSL in impl)
+## 6. Public API surface (as shipped)
 
 Exported from the single `streetui` barrel (no new required package):
 
 ```ts
-export function style(def: StyleDef): StyleHandle;                 // → { class, vars? }
+export function style(def: StyleDef): string;                      // → the class token, e.g. "s-1a2b3c"
 export function styleVariants<V>(cfg: VariantConfig<V>): VariantFn<V>;
-export function createThemeTokens(def: TokenDef): ThemeTokens;     // → token refs + registry contribution
-export const tokens: ThemeTokens;                                   // default semantic token set (§7)
+export function createThemeTokens<L>(def: ThemeTokenDef<L>): ThemeTokens<L>; // → { ref, css, id }
+export const tokens: ThemeTokens<typeof DEFAULT_TOKENS>;            // default semantic token set (§7)
 // Layout/typography primitives (§12/§13) are thin style() presets, not new nodes:
 export const layout: { container, stack, row, grid, center, spacer };
 export const text:   { heading, body, label, caption, link, code, blockquote, list };
 ```
 
+`style()` returns the **class token string** (not a `StyleHandle`) so it composes
+with `cx()` and spreads directly onto an element's `class`. The rule text is
+registered in the shared registry as a side effect. `createThemeTokens` accepts
+any recursive object shape with `string`/`number` leaves — a named interface works
+without an index signature — and returns `ref` (a `var(--…)` tree mirroring the
+input), the generated `css`, and the registry `id`.
+
 `StyleDef` values are typed so that invalid CSS keys, unknown tokens, unknown
 responsive keys, and unknown variant names are **TypeScript errors** (§23), under
-strict mode + `exactOptionalPropertyTypes`. No `any`, no `@ts-ignore`. This is a
-*shape* to validate against `dsl-types.ts` during implementation — it is not final
-until it compiles against the real builder types.
-
-> **§2 note:** the conceptual `style({...})` example in the mission is honored in
-> spirit; the exact signature must be reconciled with the existing `ContentOptions`
-> / `ContainerOptions` / `A11yOptions` shapes in `dsl-types.ts` so a style attaches
-> through the *same* options bag the builders already accept, rather than a bolt-on.
+strict mode + `exactOptionalPropertyTypes`. No `any`, no `@ts-ignore`.
 
 ---
 

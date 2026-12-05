@@ -7,7 +7,9 @@ import { describe, it, expect } from 'vitest';
 import * as API from './index.js';
 import { CLI_VERSION, parseArgs } from './index.js';
 
-const repoRoot = join(import.meta.dirname, '..', '..');
+// `import.meta.dirname` is `packages/cli/src` under vitest, so two levels up is
+// `packages/cli` — three are required to reach the repository root.
+const repoRoot = join(import.meta.dirname, '..', '..', '..');
 const EXPECTED_VERSION = JSON.parse(readFileSync(join(repoRoot, 'packages', 'streetui', 'package.json'), 'utf8')).version;
 
 const FROZEN_VALUE_EXPORTS = [

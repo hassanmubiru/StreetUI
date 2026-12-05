@@ -7,7 +7,7 @@
  * Pure server code: no `window`, no `document`.
  */
 
-import { renderToString, serializeState } from '@streetui/renderer';
+import { renderToString, renderStyles, serializeState } from '@streetui/renderer';
 import { createState, compileApp, snapshot, viewForPath, STATE_KEY } from './app.js';
 
 export interface RenderRequest {
@@ -24,6 +24,9 @@ export function render(request: RenderRequest): RenderResult {
   const compiled = compileApp(state);
   const body = renderToString(compiled);
   const island = serializeState({ [STATE_KEY]: snapshot(state) });
+  // The single managed <style data-streetui-css> block ('' when no styles
+  // are registered). Placed before the app scripts so tokens apply on paint.
+  const styles = renderStyles();
 
   const html = [
     '<!doctype html>',
@@ -34,6 +37,7 @@ export function render(request: RenderRequest): RenderResult {
     '<title>__PROJECT_NAME__</title>',
     '<link rel="icon" href="/favicon.svg" />',
     '<link rel="stylesheet" href="/styles.css" />',
+    styles,
     '</head>',
     '<body>',
     `<div id="app">${body}</div>`,

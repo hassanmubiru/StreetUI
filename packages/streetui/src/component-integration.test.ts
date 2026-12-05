@@ -22,6 +22,7 @@ import {
   createContext,
   type Signal,
   type ContainerDSL,
+  type Form,
 } from 'streetui';
 import { render } from 'streetui/testing';
 
@@ -89,7 +90,7 @@ describe('component + resources (§17)', () => {
 
 describe('component + forms (§18)', () => {
   it('owns a form via createForm and disposes it on unmount', async () => {
-    let form: ReturnType<typeof createForm> | null = null;
+    let form: Form<{ email: string }> | null = null;
     const SignupField = component((_props, ctx) => {
       const f = createForm({
         initialValues: { email: '' },

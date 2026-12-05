@@ -157,6 +157,59 @@ Links created with the DSL `link(...)` method are intercepted automatically, so
 load. Nothing router-specific leaks into your view builders — they just call
 `link(...)`.
 
+## Guards, redirects, and meta
+
+A route can carry three optional, declarative fields alongside `path` and
+`builder`. None of them change the builder signature, and routes that omit them
+behave exactly as before:
+
+```ts
+const routes: RouteDefinition[] = [
+  { path: '/old-dashboard', redirect: '/dashboard' },   // never builds
+  {
+    path: '/admin',
+    meta: { title: 'Admin', requiresAuth: true },       // static metadata
+    beforeEnter: (ctx) => {
+      if (!isSignedIn()) return '/login';               // redirect
+      if (!isAdmin()) return false;                     // abort, stay put
+      // return void/true to proceed
+    },
+    builder: (page, ctx) => buildAdmin(page, deps, ctx),
+  },
+];
+```
+
+- **`redirect`** — when set, the builder never runs; navigation is replaced with
+  this path (`replace: true`, so no extra history entry).
+- **`beforeEnter(ctx)`** — runs before the route mounts. Return `false` to abort
+  and keep the current route, a string to redirect there (again `replace: true`),
+  or nothing/`true` to proceed. The context has `params`, `query`, and `meta`.
+  An abort is a real rollback: the location the navigation already committed is
+  replaced with the route that is actually mounted, so `currentRoute`,
+  `history.location()` and `isActive()` stay consistent with the rendered outlet
+  (the blocked path never enters the back stack).
+- **`meta`** — a static record surfaced as `match.meta` on the current match and
+  as `ctx.meta` in both the builder and the guard. The router never interprets
+  particular keys; use it for titles, breadcrumbs, auth flags, and so on. It
+  defaults to `{}` when a route declares none.
+
+Guards and redirects are evaluated by `mountRouter`, not by the headless
+`createRouter` — a router used without mounting resolves matches but never runs
+guards, so tests and server code that only need a `RouteMatch` are unaffected.
+Redirect and guard chains are bounded (10 hops); a loop throws a clear
+`[Router] Redirect loop` / `[Router] Guard redirect loop` diagnostic instead of
+hanging, and the thrown error leaves the router back on the last mounted route
+rather than desynced from the outlet. A redirect or string-guard decision on the
+*first* render (including mount-time and hydration) is honoured before anything
+is painted into the outlet.
+
+### Not yet implemented
+
+Nested/child routes, lazy or dynamic route loading, and per-route data
+resolution are not part of the router today. Compose layouts with a persistent
+shell (`mountRouter({ shell })`) and share data through resources rather than
+nested route trees.
+
 ## Cleanup on navigation
 
 Leaving a route tears down everything that route created. Register per-route

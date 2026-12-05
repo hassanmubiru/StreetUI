@@ -25,7 +25,7 @@ npm run typecheck    # strict TypeScript
 | `/` (overview) | `resource()` with loading/error/retry, `listOf` for metrics and activity, `MetricCard` component |
 | `/users` | Search + role filters with refetch, paginated table, `StatusBadge` and `EmptyState` components, disabled pagination buttons |
 | `/projects` | Status filters, card grid with badges and progress |
-| `/settings` | Three real `createForm` forms (profile, workspace, security) with validators, error display, submitting state, and success messages |
+| `/settings` | Three real `createForm` forms (profile, workspace, security) with validators, error display, submitting state, and success messages. The workspace form exercises every M17 control: a `label` + `textarea` bio, a `label` + `select` with `option` children, and two wrapped checkboxes |
 | `*` (404) | Route fallback with navigation back to the overview |
 
 Other patterns: theme toggle (`data-theme` + CSS custom properties),
@@ -56,9 +56,9 @@ src/
 ## Real HTTP integration
 
 The framework primitives (`createClient`, `resource`, `mutation`) are published
-in npm 3.2.2. The additional helpers in `http-patterns.ts` and their real-socket
-tests are **unreleased example code**, not APIs published by the `streetui`
-package.
+in npm `3.3.1`. The additional helpers in `http-patterns.ts` are **example code**,
+not APIs published by the `streetui` package; their real-socket tests live in this
+example's own test suite.
 
 `http-data.ts` implements the same contract over a real HTTP/JSON API through
 `createClient({ baseUrl })`. Set one public environment variable to switch the

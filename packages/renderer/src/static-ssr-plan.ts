@@ -60,7 +60,13 @@ function collectMaximalStaticRoots(graph: ApplicationGraph): GraphNode[] {
   const roots: GraphNode[] = [];
 
   const walk = (node: GraphNode): void => {
-    if (node.type !== 'application') {
+    // `<option>` subtrees are never collapsed. A `<select>` with a bound value is
+    // itself dynamic, so it is not collapsed; it then marks the matching
+    // `<option>` `selected` while mounting its children. Collapsing the options
+    // into opaque raw HTML would make that marker unreachable, so the initial
+    // selection would be lost. Keeping options as real ServerElements costs
+    // nothing measurable and keeps the SSR selection deterministic.
+    if (node.type !== 'application' && node.type !== 'option') {
       const a = analysis.nodes.get(node.id);
       if (a !== undefined && a.isStaticSubtree) {
         roots.push(node);

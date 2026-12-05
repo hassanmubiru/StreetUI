@@ -89,6 +89,30 @@ export interface InputOptionsBase extends A11yOptions {
   readonly placeholder?: string | undefined;
   readonly disabled?: Bindable<boolean> | undefined;
   readonly onChange?: ((value: string) => void) | undefined;
+  /**
+   * The control's `name`, submitted with the form's data. Without it the field
+   * never participates in native `FormData`, browser autofill, or password
+   * managers — the browser has no key to file the value under.
+   */
+  readonly name?: string | undefined;
+  /**
+   * Mark the field as required for native constraint validation. Emitted as the
+   * `required` boolean attribute; it does not replace `@streetui/forms`
+   * validation, which owns error messaging.
+   */
+  readonly required?: boolean | undefined;
+  /** `autocomplete` hint, e.g. `'email'`, `'current-password'`, `'off'`. */
+  readonly autoComplete?: string | undefined;
+  /** Minimum value for `type: 'number'` (and date-like types). */
+  readonly min?: string | number | undefined;
+  /** Maximum value for `type: 'number'` (and date-like types). */
+  readonly max?: string | number | undefined;
+  /** Granularity for `type: 'number'`, e.g. `1` or `'0.01'`. */
+  readonly step?: string | number | undefined;
+  /** Virtual-keyboard hint, emitted as the `inputmode` attribute. */
+  readonly inputMode?:
+    | 'none' | 'text' | 'decimal' | 'numeric' | 'tel' | 'url' | 'email' | 'search'
+    | undefined;
 }
 
 /**
@@ -115,6 +139,85 @@ export interface BoundInputOptions extends InputOptionsBase {
 }
 
 export type InputOptions = ControlledInputOptions | BoundInputOptions;
+
+/**
+ * Multi-line text entry. Rendered as a native `<textarea>`. The value is the
+ * element's **text content**, never a `value` attribute (which is invalid for
+ * `<textarea>`): the mount branch writes it as text and re-asserts the `.value`
+ * property so live state matches. Like `ControlledInputOptions`, there is no
+ * two-way `bind` — supply `value` plus `onChange` and write back yourself.
+ */
+export interface TextareaOptions extends A11yOptions {
+  readonly class?: string | undefined;
+  readonly id?: string | undefined;
+  readonly name?: string | undefined;
+  readonly placeholder?: string | undefined;
+  readonly rows?: number | undefined;
+  readonly cols?: number | undefined;
+  readonly disabled?: Bindable<boolean> | undefined;
+  readonly required?: boolean | undefined;
+  readonly autoComplete?: string | undefined;
+  readonly maxLength?: number | undefined;
+  readonly value?: Bindable<string> | undefined;
+  readonly onChange?: ((value: string) => void) | undefined;
+}
+
+/**
+ * Native `<select>`. Its choices are **child `option()` nodes** (built through
+ * the `SelectDSL` callback), not an options prop array — so each option is a
+ * graph node rendered through the normal mount/hydrate/SSR pipeline. `value`
+ * may be a `string` (single select) or `string[]` (when `multiple` is set).
+ */
+export interface SelectOptions extends A11yOptions {
+  readonly class?: string | undefined;
+  readonly id?: string | undefined;
+  readonly name?: string | undefined;
+  readonly disabled?: Bindable<boolean> | undefined;
+  readonly required?: boolean | undefined;
+  readonly multiple?: boolean | undefined;
+  readonly size?: number | undefined;
+  readonly value?: Bindable<string | string[]> | undefined;
+  readonly onChange?: ((value: string | string[]) => void) | undefined;
+}
+
+/** Native `<option>`. `value` is required; the label is the option's text. */
+export interface OptionOptions extends A11yOptions {
+  readonly class?: string | undefined;
+  readonly id?: string | undefined;
+  readonly value: string;
+  readonly disabled?: boolean | undefined;
+  readonly selected?: boolean | undefined;
+}
+
+/**
+ * Shared options for `checkbox()` and `radio()`. Both take a visible `label`
+ * so the control has an accessible name without id juggling; internally they
+ * render `<label><input type=…><span>label</span></label>` — one composite
+ * builder emitting a `label` node with an `input` child plus a text child.
+ */
+export interface ChoiceOptions extends A11yOptions {
+  readonly class?: string | undefined;
+  readonly id?: string | undefined;
+  readonly name?: string | undefined;
+  readonly value?: string | undefined;
+  readonly checked?: Bindable<boolean> | undefined;
+  readonly disabled?: Bindable<boolean> | undefined;
+  readonly required?: boolean | undefined;
+  readonly onChange?: ((checked: boolean) => void) | undefined;
+}
+
+/** Options for `label()` — a native `<label>` (text form or builder form). */
+export interface LabelOptions extends A11yOptions {
+  readonly class?: string | undefined;
+  readonly id?: string | undefined;
+  readonly for?: string | undefined;
+}
+
+/** Builder form of `label()` — fills the label with arbitrary child content. */
+export type LabelBuilder = (label: LabelDSL) => void;
+
+/** Content accepted by `label()`: bare text (or a signal) or a child builder. */
+export type LabelTarget = BindableText | LabelBuilder;
 
 export interface LinkOptions extends A11yOptions {
   readonly class?: string | undefined;
@@ -216,6 +319,7 @@ export type ContainerBuilder = (container: ContainerDSL) => void;
 export type PageBuilder = (page: PageDSL) => void;
 export type FormBuilder = (form: FormDSL) => void;
 export type ListBuilder = (list: ListDSL) => void;
+export type SelectBuilder = (select: SelectDSL) => void;
 
 /** A reactive source of error state (e.g. `resource.error`). `null`/`undefined` means "no error". */
 export type ErrorSource = ReadonlySignal<unknown>;
@@ -291,7 +395,43 @@ export interface ContentDSL {
    * the same text binding/escaping machinery as `text`.
    */
   code(source: BindableText, options?: CodeOptions): void;
+  /**
+   * Multi-line text control rendering as a native `<textarea>`. The value is
+   * written as element text (not a `value="…"` attribute) and re-asserted as the
+   * live `.value` property. Controlled-only: pair `value` with `onChange`.
+   */
+  textarea(options?: TextareaOptions): void;
+  /**
+   * Native `<select>`. Choices are child `option()` nodes built in `builder`, so
+   * each option participates in SSR/hydration like any other node. `value` is a
+   * `string[]` when `multiple` is set, otherwise a `string`.
+   */
+  select(builder: SelectBuilder, options?: SelectOptions): void;
+  /**
+   * Checkbox with a visible `label`. Emits a composite `<label><input
+   * type="checkbox"><span>label</span></label>` so the accessible name is
+   * associative without id juggling. `onChange` receives the `boolean` state.
+   */
+  choice(label: BindableText, options?: ChoiceOptions): void;
+  /** Radio button with a visible `label`. Same composite as `choice()`. */
+  radio(label: BindableText, options?: ChoiceOptions): void;
+  /**
+   * Native `<label>`. Two forms, disambiguated by the content's type:
+   * `label('Email', opts)` renders bare label text; `label((l) => l.input(…),
+   * opts)` fills the label with child nodes. Use `for` to associate with a
+   * control by id, or rely on nesting.
+   */
+  label(content: LabelTarget, options?: LabelOptions): void;
 }
+
+/** Scope for `select()`'s child builder — a content scope plus `option()`. */
+export interface SelectDSL extends ContentDSL {
+  /** One `<option>`; `value` is required, the label is the option's text. */
+  option(label: BindableText, options?: OptionOptions): void;
+}
+
+/** Scope for the builder form of `label()` — arbitrary child content. */
+export interface LabelDSL extends ContainerDSL {}
 
 export interface ContainerDSL extends ContentDSL {
   section(key: string, builder: SectionBuilder, options?: SectionOptions): void;

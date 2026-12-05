@@ -86,8 +86,8 @@ describe('account app — forms + validation', () => {
     await tick();
     const form = h.form!;
     form.field('email').value.set('not-an-email');
-    await form.submit(); // invalid → stays idle, all fields touched
-    expect(form.status.get()).toBe('idle');
+    await form.submit(); // invalid → validationFailed, all fields touched
+    expect(form.status.get()).toBe('validationFailed');
     expect(text(h.container.querySelector('#email-error'))).toBe('Enter a valid email address');
     expect(text(h.container.querySelector('#name-error'))).toBe('This field is required');
     expect(api.accounts().length).toBe(0);

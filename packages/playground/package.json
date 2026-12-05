@@ -35,6 +35,7 @@
     "fflate": "^0.8.2"
   },
   "devDependencies": {
+    "@types/node": "*",
     "typescript": "*",
     "tsup": "*",
     "codemirror": "^6.0.1",

@@ -39,7 +39,29 @@ trailing options object:
 - `button(label, { id, onClick, disabled })` — `label` and `disabled` may be
   reactive.
 - `link(label, { id, href })` — navigable link (intercepted by the router).
-- `input({ id, bind, type, placeholder })` — an input; see [Forms](./forms.md).
+- `input({ id, bind, type, placeholder, name, required, autoComplete, min, max, step, inputMode })`
+  — a text-family input; `name` lets it participate in native `FormData`, and
+  `required`/`autoComplete`/`min`/`max`/`step`/`inputMode` set the matching
+  native attributes. See [Forms](./forms.md).
+- `textarea({ id, value, onChange, rows, cols, maxLength, placeholder, name })`
+  — a native `<textarea>`. The value is element text (never a `value`
+  attribute) and is re-asserted as the live `.value`; controlled-only, so pair
+  `value` with `onChange`.
+- `select(builder, { id, value, onChange, multiple, size, name })` — a native
+  `<select>` whose choices are child `option()` nodes:
+  `select((sel) => { sel.option('Public', { value: 'public' }); })`. `onChange`
+  receives a `string`, or a `string[]` when `multiple` is set. One-way control
+  only (`value` + `onChange`) so every option stays a real graph node.
+- `choice(label, { id, checked, onChange, name, value })` — a checkbox **composite**:
+  `<label><input type="checkbox"><span>label</span></label>` (the builder is
+  named `choice`; the node type is `checkbox`). `onChange` receives a boolean.
+  The composite gives the control an accessible name without id juggling.
+- `radio(label, { … })` — same composite as `choice()` for a radio input; radios
+  sharing a `name` form a group natively.
+- `label(content, { id, for })` — a native `<label>` in two forms:
+  `label('Email', { for: 'email' })` renders bare label text, while
+  `label((l) => l.input({ … }))` fills the label with child content. Use `for`
+  to associate it with a control by id, or rely on nesting.
 - `section(name, builder, { id })` — a nested region; the second argument is
   another builder function. This is how "children" work.
 

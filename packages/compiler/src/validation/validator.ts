@@ -67,6 +67,24 @@ function validateNode(node: GraphNode, dc: DiagnosticCollector): void {
       }
       break;
     }
+    case 'option': {
+      const value = node.getProp('value');
+      if (value === undefined || value === '') {
+        dc.error('COMPILER_OPTION_NO_VALUE', `Option node "${node.id}" has no value`, {
+          nodeId: node.id,
+        });
+      }
+      break;
+    }
+    case 'select': {
+      const hasOption = node.children.some((child) => child.type === 'option');
+      if (!hasOption) {
+        dc.warn('COMPILER_SELECT_NO_OPTIONS', `Select node "${node.id}" has no option children`, {
+          nodeId: node.id,
+        });
+      }
+      break;
+    }
     default:
       break;
   }

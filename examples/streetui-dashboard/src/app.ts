@@ -268,6 +268,47 @@ function settingsPage(page: PageDSL, state: AppState): void {
     const slugIds = a11yIds('workspace-slug');
     form.text('Workspace slug (min 3 characters)', { id: slugIds.label });
     form.input({ id: slugIds.input, bind: state.workspaceForm.field('slug').value, ariaLabelledBy: slugIds.label, ariaRequired: true, class: inputClass });
+
+    const bioIds = a11yIds('workspace-bio');
+    form.label('Workspace bio (max 280 characters)', { id: bioIds.label, for: bioIds.input });
+    form.textarea({
+      id: bioIds.input,
+      rows: 4,
+      maxLength: 280,
+      value: derived(() => state.workspaceForm.field('bio').value.get()),
+      onChange: (value) => state.workspaceForm.field('bio').setValue(value),
+      ariaLabelledBy: bioIds.label,
+      class: inputClass,
+    });
+
+    const visibilityIds = a11yIds('workspace-visibility');
+    form.label('Visibility', { id: visibilityIds.label, for: visibilityIds.input });
+    form.select((select) => {
+      select.option('Public', { value: 'public' });
+      select.option('Members only', { value: 'members' });
+      select.option('Private', { value: 'private' });
+    }, {
+      id: visibilityIds.input,
+      value: derived(() => state.workspaceForm.field('visibility').value.get()),
+      onChange: (value) =>
+        state.workspaceForm.field('visibility').setValue(Array.isArray(value) ? value[0] ?? '' : value),
+      ariaLabelledBy: visibilityIds.label,
+      class: inputClass,
+    });
+
+    form.choice('Email notifications', {
+      id: 'workspace-notify-email',
+      name: 'notifyEmail',
+      checked: derived(() => state.workspaceForm.field('notifyEmail').value.get()),
+      onChange: (checked) => state.workspaceForm.field('notifyEmail').setValue(checked),
+    });
+    form.choice('Weekly digest', {
+      id: 'workspace-notify-digest',
+      name: 'notifyDigest',
+      checked: derived(() => state.workspaceForm.field('notifyDigest').value.get()),
+      onChange: (checked) => state.workspaceForm.field('notifyDigest').setValue(checked),
+    });
+
     form.when(derived(() => Object.keys(state.workspaceForm.errors.get()).length > 0), (errors) => {
       errors.listOf('workspace-errors', derived(() => errorMessages(state.workspaceForm.errors.get())), (message, _i, content) => {
         content.text(message, { role: 'alert', class: style({ color: 'var(--danger)', display: 'block' }) });

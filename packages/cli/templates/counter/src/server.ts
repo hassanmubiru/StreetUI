@@ -3,7 +3,7 @@
  * every non-asset request, embedding a state snapshot for hydration.
  */
 
-import { renderToString, serializeState } from '@streetui/renderer';
+import { renderToString, renderStyles, serializeState } from '@streetui/renderer';
 import { createState, compileApp, snapshot, STATE_KEY } from './app.js';
 
 export interface RenderRequest {
@@ -18,6 +18,9 @@ export function render(_request: RenderRequest): RenderResult {
   const compiled = compileApp(state);
   const body = renderToString(compiled);
   const island = serializeState({ [STATE_KEY]: snapshot(state) });
+  // The single managed <style data-streetui-css> block ('' when no styles
+  // are registered). Placed before the app scripts so tokens apply on paint.
+  const styles = renderStyles();
 
   const html = [
     '<!doctype html>',
@@ -27,6 +30,7 @@ export function render(_request: RenderRequest): RenderResult {
     '<meta name="viewport" content="width=device-width, initial-scale=1" />',
     '<title>__PROJECT_NAME__</title>',
     '<link rel="stylesheet" href="/styles.css" />',
+    styles,
     '</head>',
     '<body>',
     `<div id="app">${body}</div>`,

@@ -23,6 +23,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { PUBLIC_DIRS, packageName } from './lib/public-packages.mjs';
+import { assertReleaseVersions } from './lib/release-versions.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const PKGS = join(ROOT, 'packages');
@@ -73,6 +74,8 @@ function newestMtime(dir) {
   }
   return newest;
 }
+
+await assertReleaseVersions(ROOT, { includeDist: true });
 
 rmSync(OUT, { recursive: true, force: true });
 mkdirSync(OUT, { recursive: true });

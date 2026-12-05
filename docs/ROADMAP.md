@@ -32,6 +32,26 @@ consideration**. No delivery dates are promised.
   integration in the dashboard reference app, dependency and public-API audits
   (19 packages, 23 subpaths), sampled performance measurement, and the
   `streetui/diagnostics` declaration defect fixed
+- M16 framework completion: full subsystem audit recorded in
+  [`docs/roadmap/m16-framework-completion.md`](./roadmap/m16-framework-completion.md)
+  (three stale audits marked superseded), plus the P0 additive corrections —
+  `input()` native-attribute passthrough (`name`/`required`/`autocomplete`/
+  `min`/`max`/`step`/`inputmode`) and the static-`disabled` first-paint fix,
+  `resource({ retry })` with bounded backoff, router `meta`/`redirect`/
+  `beforeEnter` with a bounded redirect chain, and the performance app's modal
+  migrated to `dialog()`
+- M17 UI controls and forms completion: `textarea`, `select`+`option`,
+  `choice` (checkbox), `radio`, and `label()` builders as real graph nodes;
+  `FormValues` widened to `Record<string, unknown>` with per-field `Field<V>`,
+  async validators with last-run-wins supersession, and the full
+  `SubmitResult` / `'validationFailed'` submission lifecycle
+- M18 UI foundation integrity: renderer-managed stylesheet ownership (mount +
+  hydrate install/adopt one `data-streetui-css` block), order-independent token
+  identity, `reset()`-safe token declarations, OS-tracking `system` theme with a
+  guarded storage read, the curated `streetui/server` styling surface, and
+  structural (not index-signature) constraints for `createForm` and
+  `createThemeTokens`; register C1–C9 in
+  [`docs/roadmap/m18-ui-foundation-integrity.md`](./roadmap/m18-ui-foundation-integrity.md)
 
 ## In progress
 
@@ -41,8 +61,10 @@ consideration**. No delivery dates are promised.
 
 ## Planned
 
+- Nested routes, lazy/dynamic route loading, route-level data resolution, and
+  event-handler/renderer error trapping beyond build-time throws (P2)
 - Documentation consolidation: keep `docs/README.md`, package READMEs, and the
-  M8–M15 reports consistent with the published release
+  M8–M16 reports consistent with the published release
 - Expanded production deployment examples (health-check route pattern,
   graceful shutdown verification in Docker)
 - Performance baselines: startup, build, render, hydration, reactive updates,
@@ -54,6 +76,9 @@ consideration**. No delivery dates are promised.
 
 ## Under consideration
 
+- Actually creating `slot`/`fragment` nodes for named children, a mounted
+  DevTools panel (the headless layer and string builders already exist), and
+  broader compiler validation/transform coverage (P3)
 - Publishing `@streetui/playground` on npm (currently intentionally
   unpublished; requires an explicit decision)
 - Screenshot formats beyond PNG (JPEG/WebP) and image diffing

@@ -37,8 +37,14 @@ export function defaultThemeStorage(key: string = DEFAULT_STORAGE_KEY): ThemeSto
     if (typeof localStorage !== 'undefined') {
       return {
         read() {
-          const v = localStorage.getItem(key);
-          return v === 'light' || v === 'dark' || v === 'system' ? v : null;
+          // `getItem` itself can throw (SecurityError in privacy/sandboxed
+          // contexts) — the read must be guarded, not just the accessor.
+          try {
+            const v = localStorage.getItem(key);
+            return v === 'light' || v === 'dark' || v === 'system' ? v : null;
+          } catch {
+            return null;
+          }
         },
         write(choice) {
           try { localStorage.setItem(key, choice); } catch { /* ignore quota/denied */ }
@@ -56,6 +62,35 @@ function systemPrefersDark(): boolean {
     return typeof matchMedia !== 'undefined' && matchMedia('(prefers-color-scheme: dark)').matches;
   } catch {
     return false;
+  }
+}
+
+/**
+ * Subscribe to OS colour-scheme changes. Returns an unsubscribe function; a no-op
+ * (returning a no-op) where `matchMedia` or its event API is unavailable, which is
+ * what keeps this SSR-safe. Prefers `addEventListener`, falls back to the legacy
+ * `addListener` used by older Safari.
+ */
+function watchSystemPreference(onChange: () => void): () => void {
+  try {
+    if (typeof matchMedia === 'undefined') return () => {};
+    const query = matchMedia('(prefers-color-scheme: dark)');
+    const handler = () => onChange();
+    if (typeof query.addEventListener === 'function') {
+      query.addEventListener('change', handler);
+      return () => query.removeEventListener('change', handler);
+    }
+    const legacy = query as unknown as {
+      addListener?: (cb: () => void) => void;
+      removeListener?: (cb: () => void) => void;
+    };
+    if (typeof legacy.addListener === 'function') {
+      legacy.addListener(handler);
+      return () => legacy.removeListener?.(handler);
+    }
+    return () => {};
+  } catch {
+    return () => {};
   }
 }
 
@@ -90,9 +125,13 @@ export interface ThemeOptions {
 export function createTheme(options: ThemeOptions = {}): ThemeController {
   const storage = options.storage ?? defaultThemeStorage();
   const choice = signal<ThemeChoice>(storage.read() ?? options.initial ?? 'system');
+  // Live OS preference. A plain sampled boolean would freeze the resolved theme
+  // at creation time; making it a signal lets `system` react to OS changes (M18 C3).
+  const systemDark = signal<boolean>(systemPrefersDark());
+  const stopWatchingSystem = watchSystemPreference(() => systemDark.set(systemPrefersDark()));
   const resolved = derived<ResolvedTheme>(() => {
     const c = choice.get();
-    if (c === 'system') return systemPrefersDark() ? 'dark' : 'light';
+    if (c === 'system') return systemDark.get() ? 'dark' : 'light';
     return c;
   });
   const label = derived(() => {
@@ -118,6 +157,6 @@ export function createTheme(options: ThemeOptions = {}): ThemeController {
       choice.set(next);
       storage.write(next);
     },
-    dispose() { stop(); },
+    dispose() { stop(); stopWatchingSystem(); },
   };
 }

@@ -494,6 +494,10 @@ console.log(`  policy defects: ${problems.length}`);
 console.log(`  removal candidates (informational): ${candidates.length}`);
 console.log(`  frozen install: ${frozen.install}; dedupe: ${frozen.dedupe}; licenses: ${frozen.licenses}; audit: ${frozen.audit ?? 'not-run'}`);
 for (const problem of problems) console.error(`  [error] ${problem.check} ${problem.dir}: ${problem.message}`);
+// Top-level notes carry the audit/exception explanations; `frozen.notes` carries
+// sub-check failures. Both must reach the console or a real advisory count is
+// printed as a bare word with no context.
+for (const note of notes) console.log(`  [note] ${note}`);
 for (const note of frozen.notes) console.log(`  [note] ${note}`);
 
 if (!report.ok) {

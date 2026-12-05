@@ -617,6 +617,9 @@ importers:
       '@codemirror/view':
         specifier: ^6.26.3
         version: 6.43.15
+      '@types/node':
+        specifier: '*'
+        version: 26.6.2
       codemirror:
         specifier: ^6.0.1
         version: 6.0.2

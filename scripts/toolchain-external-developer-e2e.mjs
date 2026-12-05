@@ -101,7 +101,7 @@ async function prepareConsumer() {
     assert(tarballs.length > 0, `no tarballs in ${tarballDir}`);
     run('npm', ['install', '--offline', '--no-audit', '--no-fund', '--no-package-lock', ...tarballs], app);
   } else {
-    run('npm', ['install', `streetui@${targetVersion}`, `@streetui/cli@${targetVersion}`, '--no-audit', '--no-fund', '--loglevel=error'], app);
+    run('npm', ['install', `streetui@${targetVersion}`, `@streetui/cli@${targetVersion}`, `create-streetui@${targetVersion}`, '--no-audit', '--no-fund', '--loglevel=error'], app);
   }
   const cliVersion = JSON.parse(fs.readFileSync(path.join(app, 'node_modules', '@streetui', 'cli', 'package.json'), 'utf8')).version;
   const frameworkVersion = JSON.parse(fs.readFileSync(path.join(app, 'node_modules', 'streetui', 'package.json'), 'utf8')).version;

@@ -24,8 +24,35 @@ const userDetail = resource<UserDetail>(
 ```
 
 Options include `immediate` (load on construction), `initialData` (a value to
-start with), and `watch` (reactive dependencies that trigger a reload when they
-change).
+start with), `watch` (reactive dependencies that trigger a reload when they
+change), and `retry` (automatic re-attempts on a thrown loader error):
+
+```ts
+const userDetail = resource<UserDetail>(loadUser, {
+  immediate: true,
+  retry: {
+    maxAttempts: 3,        // total attempts, default 3 when retry is set
+    baseDelayMs: 250,      // first backoff; doubles each attempt
+    maxDelayMs: 30_000,    // backoff cap
+    jitter: true,          // full jitter around each delay
+    retryOn: (err) => !(err instanceof AuthError),  // optional predicate
+  },
+});
+```
+
+Retry only applies to a loader that throws; a self-initiated abort (route change
+or `dispose()`) is never retried. Status stays `'loading'` across backoff and
+only becomes `'error'` after the last attempt. A `refetch()` or a `watch` change
+during backoff cancels the pending timer and supersedes the attempt, and
+`dispose()` clears any pending timer. Without a `retry` option a resource makes
+exactly one attempt, byte-identical to earlier behaviour.
+
+`retry` here operates at the loader level: it re-runs your function after it
+throws and knows nothing about HTTP. Status-code–aware retrying (e.g. honouring
+`Retry-After`) belongs one layer down, in the HTTP client — the dashboard example
+keeps such a `createReadRetryFetch` helper for that purpose. The two compose but
+are distinct: the resource retries a failed load, the fetch helper retries a
+failed request.
 
 ## Reading resource state
 

@@ -1,5 +1,12 @@
 # StreetUI Framework Capability Audit (v1.9 §1)
 
+> **SUPERSEDED.** This document is a dated record (generated 2026-09-27) and its
+> verdicts no longer match the shipped code. Components, overlays, portals,
+> transitions, animations and head/metadata are all implemented and tested; see
+> [`roadmap/m16-framework-completion.md`](./roadmap/m16-framework-completion.md)
+> for the current capability record. The body below is kept unmodified as a
+> historical record.
+
 *Generated 2026-09-27. This audit inspects the **actual** public API, implementation,
 and tests of the single public `streetui` package (subpaths `streetui`, `streetui/server`,
 `streetui/testing`) — it does not assume or invent gaps. Every EXISTS / PARTIAL / MISSING

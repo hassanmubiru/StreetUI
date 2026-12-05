@@ -8,7 +8,7 @@
  */
 
 import {
-  adoptServerStyles, BrowserDOMAdapter, createRouter, mountRouter, renderStyles, signal, styleRegistry,
+  createRouter, mountRouter, signal,
 } from 'streetui';
 import type { Router, RouterHistory, Signal } from 'streetui';
 import { createBackendPanel, type BackendPanel, type FetchLike } from './backend.js';
@@ -19,29 +19,10 @@ import { installSearchKeys } from './search-keys.js';
 import { websiteShell } from './shell.js';
 import { createTheme, defaultThemeStorage, type ThemeChoice, type ThemeController, type ThemeStorage } from './theme.js';
 // Side-effect import: registers every design-system style identity at module
-// load, so the stylesheet is complete and identical for every route.
+// load, so the stylesheet is complete and identical for every route. The
+// renderer installs/adopts the managed `<style data-streetui-css>` block itself
+// on mount/hydrate (M18 C1), so this application keeps no injector of its own.
 import './design-system.js';
-
-const CSS_MARKER = 'data-streetui-css';
-
-/**
- * The framework ships no client-side style injector, so a client-only mount
- * installs the stylesheet itself; a hydrating mount only adopts the server's.
- */
-function installClientStyles(container: Element, hydrate: boolean): void {
-  const doc = container.ownerDocument;
-  if (doc === null) return;
-  if (hydrate) {
-    adoptServerStyles(new BrowserDOMAdapter(), null, { registry: styleRegistry });
-    return;
-  }
-  const head = doc.head;
-  if (head === null || head === undefined) return;
-  if (head.querySelector(`[${CSS_MARKER}]`) !== null) return;
-  const sheet = renderStyles({ registry: styleRegistry });
-  if (sheet.length === 0) return;
-  head.insertAdjacentHTML('beforeend', sheet);
-}
 
 export interface WebsiteOptions {
   readonly history?: RouterHistory;
@@ -100,7 +81,6 @@ export function createWebsite(options: WebsiteOptions = {}): Website {
 export function mountWebsite(container: Element, options: WebsiteOptions = {}): MountedWebsite {
   const site = createWebsite(options);
   const hydrate = options.hydrate ?? false;
-  installClientStyles(container, hydrate);
 
   const mounted = mountRouter(site.router, {
     container,

@@ -24,8 +24,6 @@ import {
   renderHead,
   serializeState,
   styleRegistry,
-  adoptServerStyles,
-  BrowserDOMAdapter,
   createTheme,
   streetui,
   compile,
@@ -54,8 +52,6 @@ export const STATE_KEY = 'streetui-stress-app';
 
 /** The single outlet element id — the SSR fill and client mount must agree. */
 export const OUTLET_ID = 'page-outlet';
-
-const CSS_MARKER = 'data-streetui-css';
 
 // ── Data model ────────────────────────────────────────────────────────────────
 
@@ -193,30 +189,15 @@ export function createApp(options: StressAppOptions = {}): StressApp {
   return { router, theme, state };
 }
 
-// ── Client stylesheet install (app responsibility, §1 boundary) ──────────────
+// ── Client stylesheet install (renderer-managed, M18 C1) ─────────────────────
 //
-// Hydration: the server already emitted the sheet; adopt its identities into
-// the registry. Fresh mount: serialize the registry once and inject a single
-// <style> block, guarded to run at most once per document (idempotent).
-function installClientStyles(container: Element, hydrate: boolean): void {
-  const doc = container.ownerDocument;
-  if (doc === null) return;
-  if (hydrate) {
-    adoptServerStyles(new BrowserDOMAdapter(), null, { registry: styleRegistry });
-    return;
-  }
-  const head = doc.head;
-  if (head === null || head === undefined) return;
-  if (head.querySelector(`[${CSS_MARKER}]`) !== null) return;
-  const sheet = renderStyles({ registry: styleRegistry });
-  if (sheet.length === 0) return;
-  head.insertAdjacentHTML('beforeend', sheet);
-}
+// The renderer owns the single `<style data-streetui-css>` block: a fresh mount
+// installs the registry's CSS and a hydrating mount adopts the server-emitted
+// block. This application therefore needs no injector of its own.
 
 export function mountApp(container: Element, options: StressAppOptions = {}): MountedStressApp {
   const app = createApp(options);
   const hydrate = options.hydrate ?? false;
-  installClientStyles(container, hydrate);
   const mounted = mountRouter(app.router, {
     container,
     outletId: OUTLET_ID,

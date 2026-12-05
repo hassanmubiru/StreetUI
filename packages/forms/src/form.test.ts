@@ -67,6 +67,32 @@ describe('createForm — model', () => {
     expect(form.dirty.get()).toBe(false);
   });
 
+  it('compares non-string values by value, including flat arrays (D12)', () => {
+    const form = createForm<{ agree: boolean; tags: string[]; label: string }>({
+      initialValues: { agree: false, tags: ['a', 'b'], label: 'x' },
+    });
+    expect(form.dirty.get()).toBe(false);
+
+    // A fresh array with identical elements is NOT dirty (value comparison).
+    form.field('tags').setValue(['a', 'b']);
+    expect(form.field('tags').dirty.get()).toBe(false);
+
+    // Different length or a different element IS dirty.
+    form.field('tags').setValue(['a']);
+    expect(form.field('tags').dirty.get()).toBe(true);
+    form.field('tags').setValue(['a', 'c']);
+    expect(form.field('tags').dirty.get()).toBe(true);
+    form.field('tags').setValue(['a', 'b']);
+    expect(form.field('tags').dirty.get()).toBe(false);
+
+    // Booleans compare by value too.
+    form.field('agree').setValue(true);
+    expect(form.field('agree').dirty.get()).toBe(true);
+    form.field('agree').setValue(false);
+    expect(form.field('agree').dirty.get()).toBe(false);
+    expect(form.dirty.get()).toBe(false);
+  });
+
   it('reset restores values, touched, dirty and submission state', async () => {
     const form = signupForm();
     form.field('name').value.set('Ada');
@@ -91,10 +117,11 @@ describe('createForm — submission lifecycle', () => {
         called++;
       },
     });
-    await form.submit();
+    const result = await form.submit();
     expect(called).toBe(0);
     expect(form.field('name').touched.get()).toBe(true);
-    expect(form.status.get()).toBe('idle');
+    expect(form.status.get()).toBe('validationFailed');
+    expect(result).toEqual({ ok: false, reason: 'invalid' });
   });
 
   it('transitions idle -> submitting -> success and passes typed values', async () => {

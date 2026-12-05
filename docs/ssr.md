@@ -23,6 +23,30 @@ the attributes the client hydration step needs to adopt each node. It is
 deterministic: given the same inputs it produces byte-identical output, which is
 what makes hydration mismatch-free.
 
+## Document head
+
+A `head()` node declares `<title>`, meta tags, links, and a `<base>` for the
+document. Head entries are merged across every live `head()` in the tree (app
+shell, route, component) by `dedupKey`; the last contribution in document order
+wins, so a route-level `head()` overrides an app-level default for the same key.
+On the server, `renderHead` serializes the merged result to a string of tags you
+place inside `<head>`:
+
+```ts
+import { renderHead } from 'streetui/server';
+
+const headTags = renderHead(compiled);
+const doc =
+  '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
+  headTags +
+  '</head><body>' + body + '</body></html>';
+```
+
+Each emitted tag carries the marker and dedup-key attributes the client
+hydration step uses to adopt it rather than re-create it, so the head stays
+mismatch-free. When no `head()` is present, `renderHead` returns an empty string.
+See [components](./components.md) for the `head()` declaration surface.
+
 ## Serializing state for the client
 
 The client must rebuild the *same* reactive graph the server used, or hydration

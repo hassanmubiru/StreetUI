@@ -26,6 +26,7 @@ import type { RenderContext } from './render-context.js';
 import { NodeInstance } from './node-instance.js';
 import { applyProp } from './attributes.js';
 import { wireEvents } from './events.js';
+import { textareaUpdate, optionUpdate } from './update-factories.js';
 import { resolveTag } from './tag-map.js';
 import {
   reconcileChildren,
@@ -44,7 +45,7 @@ import { wireHeadBehavior } from './head.js';
  */
 const SKIP_PROP_KEYS: ReadonlySet<string> = new Set([
   'text', 'label', 'level', 'inputType', 'src', 'alt', 'href', 'external',
-  'value', 'placeholder', 'disabled', '_renderKey', 'key', 'name',
+  'value', 'placeholder', 'disabled', '_renderKey', 'key',
 ]);
 
 export function mountGraph(ctx: RenderContext): NodeInstance {
@@ -151,6 +152,10 @@ export function mountNode(
     if (placeholder !== undefined) dom.setAttribute(el, 'placeholder', String(placeholder));
     const value = graphNode.getProp('value');
     if (value !== undefined) dom.setProperty(el, 'value', String(value));
+    // `disabled` is skipped by applyNodeProps (it is a boolean attribute handled
+    // per-type), so a statically disabled input must be applied here or it would
+    // render enabled until a bound signal next changed. Mirrors the button branch.
+    if (graphNode.getProp('disabled') === true) dom.setAttribute(el, 'disabled', '');
     applyNodeProps(ctx, graphNode, el);
 
     const instance = new NodeInstance(graphNode, el);
@@ -333,6 +338,149 @@ export function mountNode(
 
     dom.appendChild(parentDom, anchor);
     wireHeadBehavior(ctx, graphNode, instance);
+    return instance;
+  }
+
+  // Textarea — multi-line text control. Its content is the element's TEXT, not a
+  // `value` attribute (`value="…"` is invalid for `<textarea>` and
+  // SERIALIZED_PROPERTIES would wrongly emit it). Write text, then re-assert the
+  // `.value` property so live state matches the bound value (D11).
+  if (graphNode.type === 'textarea') {
+    const el = dom.createElement('textarea') as HTMLTextAreaElement;
+    const placeholder = graphNode.getProp('placeholder');
+    if (placeholder !== undefined) dom.setAttribute(el, 'placeholder', String(placeholder));
+    const rows = graphNode.getProp('rows');
+    if (rows !== undefined) dom.setAttribute(el, 'rows', String(rows));
+    const cols = graphNode.getProp('cols');
+    if (cols !== undefined) dom.setAttribute(el, 'cols', String(cols));
+    const maxLength = graphNode.getProp('maxlength');
+    if (maxLength !== undefined) dom.setAttribute(el, 'maxlength', String(maxLength));
+    const value = graphNode.getProp('value');
+    const text = String(value ?? '');
+    dom.setTextContent(el, text);
+    dom.setProperty(el, 'value', text);
+    if (graphNode.getProp('disabled') === true) dom.setAttribute(el, 'disabled', '');
+    applyNodeProps(ctx, graphNode, el);
+
+    const instance = new NodeInstance(graphNode, el);
+    ctx.instances.set(graphNode.id, instance);
+    wireEvents(dom, graph, graphNode, el, instance);
+    if (graphNode.stateRefs.length !== 0) {
+      wireSignalBindings(ctx, graphNode, instance, textareaUpdate(dom, el));
+    }
+
+    dom.appendChild(parentDom, el);
+    return instance;
+  }
+
+  // Select — native <select>; mounts its <option> children through the normal
+  // loop, then re-asserts the bound `.value` property so the initial selection
+  // matches the signal (options carry their own `selected` for SSR).
+  if (graphNode.type === 'select') {
+    const el = dom.createElement('select') as HTMLSelectElement;
+    if (graphNode.getProp('disabled') === true) dom.setAttribute(el, 'disabled', '');
+    applyNodeProps(ctx, graphNode, el);
+
+    const instance = new NodeInstance(graphNode, el);
+    ctx.instances.set(graphNode.id, instance);
+
+    for (const child of graphNode.children) {
+      instance.addChild(mountNode(ctx, child, el));
+    }
+
+    const value = graphNode.getProp('value');
+    if (value !== undefined) {
+      // A `<select>` has no meaningful `value` ATTRIBUTE (it is a JS property).
+      // Set the property for the live control and mark the matching `<option>`s
+      // `selected` so SSR emits a deterministic initial selection that hydration
+      // then finds identical.
+      const wanted = (Array.isArray(value) ? value : [value]).map(String);
+      for (const childInstance of instance.children) {
+        if (childInstance.graphNode.type !== 'option') continue;
+        const optValue = String(childInstance.graphNode.getProp('value') ?? '');
+        if (wanted.includes(optValue) && dom.isElement(childInstance.domNode)) {
+          dom.setProperty(childInstance.domNode, 'selected', true);
+        }
+      }
+      if (!Array.isArray(value)) dom.setProperty(el, 'value', String(value));
+    }
+    wireEvents(dom, graph, graphNode, el, instance);
+    if (graphNode.stateRefs.length !== 0) {
+      wireSignalBindings(ctx, graphNode, instance, inputUpdate(dom, el));
+    }
+
+    dom.appendChild(parentDom, el);
+    return instance;
+  }
+
+  // Option — leaf <option>. `value` is set as an attribute (it is in
+  // SKIP_PROP_KEYS); the label is the element's text; `selected`/`disabled`
+  // flow through applyNodeProps as boolean attributes.
+  if (graphNode.type === 'option') {
+    const el = dom.createElement('option') as HTMLOptionElement;
+    const value = graphNode.getProp('value');
+    if (value !== undefined) dom.setAttribute(el, 'value', String(value));
+    const label = graphNode.getProp('label');
+    if (label !== undefined) dom.setTextContent(el, String(label));
+    applyNodeProps(ctx, graphNode, el);
+
+    const instance = new NodeInstance(graphNode, el);
+    ctx.instances.set(graphNode.id, instance);
+    if (graphNode.stateRefs.length !== 0) {
+      wireSignalBindings(ctx, graphNode, instance, optionUpdate(dom, el));
+    }
+
+    dom.appendChild(parentDom, el);
+    return instance;
+  }
+
+  // Checkbox / radio — a bare <input> with a distinguishing `type`. `value` is
+  // set as an attribute; `checked`/`disabled` are applied (checked is a JS
+  // property via applyNodeProps/DOM_PROPERTIES, static disabled here like input).
+  if (graphNode.type === 'checkbox' || graphNode.type === 'radio') {
+    const el = dom.createElement('input') as HTMLInputElement;
+    dom.setAttribute(el, 'type', graphNode.type);
+    const value = graphNode.getProp('value');
+    if (value !== undefined) dom.setAttribute(el, 'value', String(value));
+    if (graphNode.getProp('checked') === true) dom.setProperty(el, 'checked', true);
+    if (graphNode.getProp('disabled') === true) dom.setAttribute(el, 'disabled', '');
+    applyNodeProps(ctx, graphNode, el);
+
+    const instance = new NodeInstance(graphNode, el);
+    ctx.instances.set(graphNode.id, instance);
+    wireEvents(dom, graph, graphNode, el, instance);
+    if (graphNode.stateRefs.length !== 0) {
+      wireSignalBindings(ctx, graphNode, instance, inputUpdate(dom, el));
+    }
+
+    dom.appendChild(parentDom, el);
+    return instance;
+  }
+
+  // Label — native <label>. The text form sets `text` (rendered bare, like
+  // heading); the builder form has children mounted through the normal loop.
+  if (graphNode.type === 'label') {
+    const el = dom.createElement('label') as HTMLLabelElement;
+    applyNodeProps(ctx, graphNode, el);
+    // Only a text-form label carries the `text` prop; a builder-form label has
+    // children instead, so leave its content to the mount loop below.
+    if (graphNode.children.length === 0) {
+      const text = graphNode.getProp('text');
+      if (text !== undefined) dom.setTextContent(el, String(text));
+    }
+
+    const instance = new NodeInstance(graphNode, el);
+    ctx.instances.set(graphNode.id, instance);
+    wireEvents(dom, graph, graphNode, el, instance);
+    if (graphNode.stateRefs.length !== 0) {
+      wireSignalBindings(ctx, graphNode, instance, headingUpdate(dom, el));
+    }
+
+    for (const child of graphNode.children) {
+      instance.addChild(mountNode(ctx, child, el));
+    }
+
+    dom.appendChild(parentDom, el);
     return instance;
   }
 

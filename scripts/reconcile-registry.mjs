@@ -53,6 +53,37 @@ function sha512(buffer) {
   return createHash('sha512').update(buffer).digest('base64');
 }
 
+/** Normalise a registry `dist.integrity` (`sha512-<base64>`) to its base64 digest. */
+function integrityDigest(integrity) {
+  if (typeof integrity !== 'string') return null;
+  return integrity.startsWith('sha512-') ? integrity.slice('sha512-'.length) : integrity;
+}
+
+/**
+ * Map package name -> tarball filename for a candidate/baseline directory.
+ *
+ * Scoped packages pack to `streetui-core-3.3.1.tgz`, so substring matching on the
+ * package name (`@streetui/core`) never matches. `tarballs.json` is the
+ * authoritative index; the derived filename is only a fallback for older dirs.
+ */
+function readTarballIndex(dir) {
+  const indexPath = join(dir, 'tarballs.json');
+  if (!existsSync(indexPath)) return {};
+  try {
+    const entries = JSON.parse(readFileSync(indexPath, 'utf8'));
+    if (!Array.isArray(entries)) return {};
+    return Object.fromEntries(entries.map((entry) => [entry.name, entry.tarball]));
+  } catch {
+    return {};
+  }
+}
+
+function fallbackTarballName(pkgName, version) {
+  const base = pkgName.startsWith('@streetui/') ? `streetui-${pkgName.slice('@streetui/'.length)}` : pkgName;
+  return `${base}-${version}.tgz`;
+}
+
+
 async function fetchJson(url) {
   try {
     const res = await fetch(url);
@@ -141,18 +172,25 @@ async function reconcilePackage(pkgName) {
     registryIntegrity: null,
   };
 
-  const baselineTgzs = readdirSync(baselineDir).filter((f) => f.endsWith('.tgz') && f.includes(pkgName));
-  if (baselineTgzs.length === 0) {
+  const baselineIndex = readTarballIndex(baselineDir);
+  const indexedTarball = baselineIndex[pkgName];
+  const candidates = [
+    ...(indexedTarball === undefined ? [] : [indexedTarball]),
+    fallbackTarballName(pkgName, targetVersion),
+  ];
+  const baselineTgzName = candidates.find((name) => existsSync(join(baselineDir, name)));
+  if (baselineTgzName === undefined) {
     result.status = 'BASELINE_MISSING';
-    result.problems.push(`no baseline tarball found for ${pkgName}`);
+    result.problems.push(`no baseline tarball found for ${pkgName} in ${baselineDir}`);
+    report.summary.mismatch++;
     return result;
   }
 
-  const baselineTgz = join(baselineDir, baselineTgzs[0]);
-  const baselineVersionMatch = baselineTgzs[0].match(/-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/);
+  const baselineTgz = join(baselineDir, baselineTgzName);
+  const baselineVersionMatch = baselineTgzName.match(/-(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)\.tgz$/);
   result.baselineVersion = baselineVersionMatch?.[1] ?? null;
 
-  const meta = await fetchJson(`${REGISTRY}${pkgName}`);
+  const meta = await fetchJson(`${REGISTRY}${encodeURIComponent(pkgName)}`);
   if (!meta) {
     result.status = 'REGISTRY_UNAVAILABLE';
     result.problems.push('could not fetch registry metadata');
@@ -160,8 +198,19 @@ async function reconcilePackage(pkgName) {
     return result;
   }
 
-  const distEntry = meta.dist?.tarball;
-  result.registryIntegrity = meta.dist?.integrity ?? null;
+  // Packuments expose every published version under `versions`; the top-level
+  // `version`/`dist` describe `latest`, which is not necessarily the version
+  // under reconciliation.
+  const versionEntry = meta.versions?.[targetVersion];
+  if (!versionEntry) {
+    result.status = 'REGISTRY_VERSION_MISSING';
+    result.problems.push(`${pkgName}@${targetVersion} is not published (latest=${meta['dist-tags']?.latest ?? 'unknown'})`);
+    report.summary.mismatch++;
+    return result;
+  }
+
+  const distEntry = versionEntry.dist?.tarball;
+  result.registryIntegrity = versionEntry.dist?.integrity ?? null;
 
   if (!distEntry) {
     result.status = 'REGISTRY_NO_DIST';
@@ -170,7 +219,7 @@ async function reconcilePackage(pkgName) {
     return result;
   }
 
-  const registryVersion = meta.version;
+  const registryVersion = versionEntry.version ?? targetVersion;
   result.registryVersion = registryVersion;
 
   if (registryVersion !== targetVersion) {
@@ -187,10 +236,10 @@ async function reconcilePackage(pkgName) {
     return result;
   }
 
-  const extractDir = join(tempDir, pkgName);
-  mkdirSync(extractDir, { recursive: true });
+  const slug = pkgName.replace(/^@/, '').replace(/\//g, '-');
+  const registryTgz = join(tempDir, `${slug}.tgz`);
 
-  const downloaded = await fetchTarball(distEntry, join(tempDir, `${pkgName}.tgz`));
+  const downloaded = await fetchTarball(distEntry, registryTgz);
   if (!downloaded) {
     result.status = 'REGISTRY_UNAVAILABLE';
     result.problems.push('could not download tarball');
@@ -198,15 +247,16 @@ async function reconcilePackage(pkgName) {
     return result;
   }
 
-  const registryTgz = join(tempDir, `${pkgName}.tgz`);
   const registryBuf = readFileSync(registryTgz);
   const registryFileSha = sha512(registryBuf);
 
-  await extractTarball(baselineTgz, join(tempDir, 'baseline', pkgName));
-  await extractTarball(registryTgz, join(tempDir, 'registry', pkgName));
+  const baselinePkgDir = join(tempDir, 'baseline', slug);
+  const registryPkgDir = join(tempDir, 'registry', slug);
+  mkdirSync(baselinePkgDir, { recursive: true });
+  mkdirSync(registryPkgDir, { recursive: true });
 
-  const baselinePkgDir = join(tempDir, 'baseline', pkgName);
-  const registryPkgDir = join(tempDir, 'registry', pkgName);
+  await extractTarball(baselineTgz, baselinePkgDir);
+  await extractTarball(registryTgz, registryPkgDir);
 
   result.baselineFiles = getFileManifest(baselinePkgDir);
   result.registryFiles = getFileManifest(registryPkgDir);
@@ -216,9 +266,9 @@ async function reconcilePackage(pkgName) {
   const baselineBuf = readFileSync(baselineTgz);
   const baselineFileSha = sha512(baselineBuf);
 
-  if (result.registryIntegrity && result.registryIntegrity !== registryFileSha) {
+  if (result.registryIntegrity && integrityDigest(result.registryIntegrity) !== registryFileSha) {
     result.status = 'INTEGRITY_MISMATCH';
-    result.problems.push(`integrity hash differs: registry=${result.registryIntegrity} computed=${registryFileSha}`);
+    result.problems.push(`integrity hash differs: registry=${result.registryIntegrity} computed=sha512-${registryFileSha}`);
     report.summary.mismatch++;
     return result;
   }
@@ -276,6 +326,7 @@ async function reconcilePackage(pkgName) {
 
   result.status = 'MATCH';
   report.summary.match++;
+  return result;
 }
 
 (async () => {

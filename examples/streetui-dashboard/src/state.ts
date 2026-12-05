@@ -4,12 +4,25 @@
  * rebuilds the identical state in place.
  */
 import { signal, derived, resource, type Signal, type Resource } from 'streetui';
-import { createForm, required, email, minLength, type Form } from 'streetui';
+import { createForm, required, email, minLength, maxLength, type Form, type SyncValidator } from 'streetui';
 import { createMockDataSource, type DataSource, type OverviewData, type Page, type User, type Project } from './data.js';
 import { configuredApiUrl, createHttpDataSource } from './http-data.js';
 
 export type View = 'overview' | 'users' | 'projects' | 'settings' | 'not-found';
 export const STATE_KEY = 'streetui-dashboard';
+
+/** Workspace settings exercise every control, including non-string fields. */
+export type WorkspaceFormValues = {
+  organization: string;
+  slug: string;
+  bio: string;
+  visibility: string;
+  notifyEmail: boolean;
+  notifyDigest: boolean;
+};
+
+const mustAccept: SyncValidator<boolean> = (v) =>
+  v ? undefined : 'Please keep at least one notification channel enabled';
 
 /**
  * The data source for this process: the real HTTP API when
@@ -48,7 +61,7 @@ export interface AppState {
   readonly workspaceSaved: Signal<string>;
   readonly passwordSaved: Signal<string>;
   readonly profileForm: Form<{ name: string; email: string }>;
-  readonly workspaceForm: Form<{ organization: string; slug: string }>;
+  readonly workspaceForm: Form<WorkspaceFormValues>;
   readonly passwordForm: Form<{ current: string; next: string }>;
 }
 
@@ -95,11 +108,32 @@ export function createState(seed?: Partial<AppSnapshot>, source: DataSource = cr
       profileSaved.set(`Profile saved for ${values.name} (${values.email})`);
     },
   });
-  const workspaceForm = createForm<{ organization: string; slug: string }>({
-    initialValues: { organization: '', slug: '' },
-    validators: { organization: [required()], slug: [required(), minLength(3)] },
+  const workspaceForm = createForm<WorkspaceFormValues>({
+    initialValues: {
+      organization: '',
+      slug: '',
+      bio: '',
+      visibility: 'members',
+      notifyEmail: true,
+      notifyDigest: false,
+    },
+    validators: {
+      organization: [required()],
+      slug: [required(), minLength(3)],
+      bio: [maxLength(280)],
+      visibility: [required()],
+      notifyEmail: mustAccept,
+    },
     onSubmit: async (values) => {
-      workspaceSaved.set(`Workspace “${values.organization}” saved (slug: ${values.slug})`);
+      const channels = [
+        values.notifyEmail ? 'email' : undefined,
+        values.notifyDigest ? 'digest' : undefined,
+      ].filter((channel): channel is string => channel !== undefined);
+      const bio = values.bio.length > 0 ? ` — bio: “${values.bio}”` : '';
+      workspaceSaved.set(
+        `Workspace “${values.organization}” saved (slug: ${values.slug}, visibility: ${values.visibility}, ` +
+          `notifications: ${channels.join(' + ')})${bio}`,
+      );
     },
   });
   const passwordForm = createForm<{ current: string; next: string }>({

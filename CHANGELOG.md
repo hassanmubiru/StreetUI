@@ -5,7 +5,254 @@ All notable changes to StreetUI are recorded here. The project follows
 package is a single coordinated number, and from 1.0.0 onward the public API is
 governed by the stability policy in [`docs/api-v1.0.md`](./docs/api-v1.0.md).
 
-## 3.3.1 — Unreleased
+## Unreleased — M18 UI Foundation Integrity (2026-12-04)
+
+**Additive corrections only** — source changes verified locally, nothing
+published by this milestone. The coordinated version remains `3.3.1`; nothing was
+removed or renamed, no package or subpath was added. Two runtime umbrella exports
+were added (`installClientStyles`, `synchronizeClientStyles`: 255 → 257 keys).
+Full record: [`docs/roadmap/m18-ui-foundation-integrity.md`](./docs/roadmap/m18-ui-foundation-integrity.md).
+
+The original nine-issue review artifact was not recoverable. The user authorized
+a replacement register (C1–C9) built from current source evidence; it is **not**
+the recovered original.
+
+### Added
+
+- **The renderer now owns the stylesheet.** `mount()` and `hydrate()` ensure one
+  `<style data-streetui-css>` block exists, so client-only apps get token CSS and
+  rules without an application-specific injector. On hydration a server-emitted
+  block is adopted (identities seeded, text never overwritten); repeated installs
+  and multiple mounts share one block; an empty registry installs nothing.
+  Opt out with `createRenderer({ managedStyles: false })`.
+- **`installClientStyles()` / `synchronizeClientStyles()`** and their result types
+  are exported from `@streetui/renderer` and the `streetui` umbrella.
+- **Missing token declarations are diagnosed.** A sheet that references known
+  `var(--…)` tokens it does not declare reports once per distinct set through the
+  diagnostic sink (new `styleDiagnostics` renderer option).
+- **`streetui/server` exports the SSR styling surface**: `renderStyles`,
+  `RenderStylesOptions`, `createThemeTokens`, `tokens`, `styleRegistry`,
+  `StyleRegistry`, `ThemeTokenDef`, `ThemeTokens`, `TokenTree`, `TokenRefs`,
+  `TokenLeaf`, `DeepPartial`, `StyleBand`.
+- **`FormModel` / `FormKey` / `FormFieldValue` / `SubmitResult` /
+  `AsyncValidator` / `SyncValidator`** are exported from `@streetui/forms`.
+
+### Fixed
+
+- **A fresh client mount rendered unstyled.** Styles are now installed by the
+  renderer itself; SSR entries that omitted `renderStyles()` (performance app, SSR
+  document, all 10 CLI templates) now emit the sheet, and app-level injectors in
+  the website/streetjs/stress examples were removed.
+- **Token identity depended on key insertion order.** Identity is now computed
+  from a recursively sorted canonical tree, so identical token sets produce one
+  ID, one CSS block, and one registry entry.
+- **`reset()` dropped default token declarations that surviving rules still
+  referenced**, leaving dangling `var(--…)` refs. Declarations are retained and
+  restored on serialization; an empty registry still serializes to `''`.
+- **`theme({ choice: 'system' })` ignored OS changes.** A `(prefers-color-scheme:
+  dark)` listener (with an `addListener` fallback) now updates the theme until
+  `dispose()`; explicit choices still ignore OS changes.
+- **A throwing `localStorage.getItem` crashed theme creation.** The read itself is
+  guarded, falling back to the default/memory value.
+- **`createForm` rejected named interfaces.** The constraint is now structural
+  (`FormModel = object`), so `interface Values { email: string }` works with no
+  index signature and no `any`. `ReturnType<typeof createForm>` is documented as
+  not portable (`Form<object>`, and fields lose precision); name the model instead.
+- **`createThemeTokens` had the same index-signature defect.** `TokenShape<T>` is
+  a recursive structural constraint, so named light/dark interfaces are accepted
+  while non-token leaves are still rejected.
+- **Docs corrected:** `a11yIds` now documents `ariaExpanded` as static-only, and
+  `docs/architecture/styling-system.md` states the real band order
+  (tokens → base → responsive → state → variant), the mount/hydrate lifecycle, and
+  the actual public signatures.
+
+### Changed
+
+- 12 styling/diagnostic names (`DeepPartial`, `DiagnosticContext`,
+  `DiagnosticSink`, `ErrorReport`, `ErrorReportOptions`, `RenderStylesOptions`,
+  `StyleBand`, `ThemeTokenDef`, `ThemeTokens`, `TokenLeaf`, `TokenRefs`,
+  `TokenTree`) are now inventoried as umbrella *values* rather than types. This is
+  a tsup declaration-bundling artifact for the new shared `server-*.d.ts` chunk,
+  not a surface change: they still resolve as types (verified from the packed
+  tarballs), and `verbatimModuleSyntax` consumers already needed `import type` for
+  them in published 3.3.1. No migration required.
+
+### Verified
+
+- `turbo run typecheck` **52/52**, `turbo run test` **52/52** across 35 packages;
+  `eslint packages apps examples` clean; `node --test scripts/lib/*.test.mjs`
+  42/42; `ci-workflow-audit` 258 assertions; `release-check` 0 warnings;
+  `apply-publish-metadata --check` up to date; `dependency-audit` 0 policy defects;
+  `api-inventory` 711 values / 476 types / 23 subpaths; template audit PASS ×10.
+- New real-browser harness `scripts/toolchain-managed-styles.mjs`:
+  chromium + firefox + webkit × dev + prod → **6/6 verified, 0 failed**, with a
+  negative control (`managedStyles: false`) that fails exactly the two
+  client-only checks and nothing else. The general browser acceptance harness
+  also passed 6/6 (all three engines × dev/prod), and SSR/hydration passed 3/3
+  with server-DOM adoption, no duplicate tree, interactivity, and clean consoles.
+- `local-packed`: 19 tarballs packed and verified at 3.3.1, consumer smoke passed
+  (ESM, CJS, CLI create→build→dev SSR, strict NodeNext), and
+  `scripts/m18-c5-packed-check.mjs` proves `renderStyles` resolves from
+  `streetui/server` in a strict external install and that the 12 inventory-relabelled
+  umbrella type names still resolve as types.
+
+### Known limitations
+
+- `ReturnType<typeof createForm>` yields `Form<object>`; name the form model
+  explicitly (`Form<MyValues>`).
+- Reactive ARIA attributes remain unsupported; the docs now say so.
+- GitHub Actions remains **BLOCKED** by the account billing lock; all evidence
+  above is `local-workspace` / `local-packed`.
+
+## Unreleased — M17 UI Controls and Forms Completion (2026-12-03)
+
+**Additive only** — source changes verified locally, nothing published by this
+milestone. The coordinated version remains `3.3.1`; no public value export was
+added, removed, or renamed (the umbrella runtime export set is unchanged at 255
+keys), and no package or subpath was added. Six new semantic node types
+(`textarea`, `select`, `option`, `checkbox`, `radio`, `label`) are internal to
+the graph format and are reached only through new builder methods.
+
+### Added
+
+- **Five native form controls** through the existing DSL → graph → renderer
+  pipeline: `textarea()`, `select()` with child `option()` nodes, `choice()`
+  (checkbox), `radio()`, and `label()` (text and builder forms). Each is a real
+  graph node, so it mounts, hydrates, and server-renders positionally with no raw
+  HTML. `checkbox`/`radio` are composites
+  (`<label><input …><span>label</span></label>`) so they have an accessible name
+  without id juggling. `textarea` writes its value as element text, never a
+  `value` attribute. `change` payloads are derived per node type: `string` for
+  `input`/`textarea`/`select`, `string[]` for a `multiple` select, and `boolean`
+  for `checkbox`/`radio` — the existing `input()` contract is unchanged.
+- **`FormValues` widened to `Record<string, unknown>`** with a per-field
+  `Field<V = string>` generic, so `createForm<{ name: string }>` still yields
+  `Signal<string>` while boolean and array fields keep their real types.
+- **Async validators** (`SyncValidator<V>` / `AsyncValidator<V>` / `Validator<V>`)
+  with per-field `pending` / `asyncError` and monotonic last-run-wins
+  supersession mirroring `resource()`; a rejected validator becomes
+  `'Validation failed'`, never a crash. Programmatic writes do not trigger async
+  checks; `submit()` recomputes them first.
+- **Full submission lifecycle**: `SubmitStatus` gains `'validationFailed'`,
+  `submit()` returns a `SubmitResult<T>` discriminated union, and concurrent
+  submissions share one in-flight run so `onSubmit` executes exactly once.
+- **`dirty` compares flat arrays by value** (length + element `Object.is`), so an
+  equal array no longer marks a field dirty.
+
+### Fixed
+
+- **A `<select>` emitted an invalid `value="…"` attribute in SSR.** `value` is a
+  JS property on `<select>`; the initial choice is expressed by `selected` on an
+  `<option>`. The server serializer now suppresses it, like `<textarea>`.
+- **A bound `<select>` lost its initial selection when the value was reactive.**
+  The static-SSR plan collapsed static `<option>` subtrees into opaque raw HTML,
+  so the select could not mark the matching option `selected`. `<option>`
+  subtrees are no longer collapsed, keeping the SSR selection deterministic.
+- **A second `submit()` in the same tick observed the first (settled) run.** The
+  invalid path now releases the double-submit guard synchronously, so a resubmit
+  after fixing fields runs a fresh attempt.
+
+### Documentation
+
+- Rewrote `docs/forms.md`: the five controls with runnable snippets,
+  `FormValues` widening and `Field<V>`, async validation and staleness, the
+  `SubmitResult` / `status` lifecycle, and the `dirty` array caveat. Fixed the
+  documented `error` type (`string | undefined`, not `string | null`).
+- Extended `docs/components.md` with the new builders and noted the composite
+  nature of `choice`/`radio` and both `label()` forms.
+- Updated `docs/roadmap/m16-framework-completion.md` (Forms and Form controls
+  PARTIAL → COMPLETE) and `docs/README.md`.
+
+### Verified
+
+- New tests: 12 DSL, 26 renderer (Stage 1), 4 compiler, 20 forms (Stage 2) plus
+  the dashboard adoption tests; `turbo run test --concurrency=1` 52/52 and
+  `turbo run typecheck` 52/52 across 35 packages; `eslint packages apps examples`
+  clean; `node --test scripts/lib/*.test.mjs` 42/42; `ci-workflow-audit` 252
+  assertions; `release-check` 0 warnings; `api-inventory` unchanged values.
+
+### Known limitations
+
+- `dirty` compares nested objects by identity; construct a new object only when
+  it really changed.
+- Form-level cross-field validation is still out of scope (a validator sees one
+  field value).
+- GitHub Actions remains **BLOCKED** by the account billing lock; all evidence
+  above is local-workspace.
+
+## Unreleased — M16 Framework Completion (2026-12-03)
+
+**Additive corrections only** — source changes verified locally, nothing
+published by this milestone. The coordinated version remains `3.3.1`; no public
+export was removed or renamed, no package or subpath was added, and no new node
+type was introduced. Full capability record:
+[`docs/roadmap/m16-framework-completion.md`](./docs/roadmap/m16-framework-completion.md).
+
+### Added
+
+- **`input()` native form attributes** — `name`, `required`, `autoComplete`,
+  `min`, `max`, `step`, and `inputMode` are accepted and written to the DOM, so
+  inputs participate in native `FormData`, autofill, and password managers.
+- **`resource({ retry })`** — bounded attempts with exponential backoff, an
+  optional `maxDelayMs` cap, full jitter, and a `retryOn` predicate. A
+  self-initiated abort is never retried; `refetch()`/`watch` changes cancel a
+  pending backoff; `dispose()` clears timers. Omitting `retry` keeps the previous
+  single-attempt behaviour exactly.
+- **Router `meta`, `redirect`, `beforeEnter`** — static per-route metadata is
+  surfaced on `RouteMatch.meta` and `RouteContext.meta`; `redirect` replaces
+  navigation before the builder runs; `beforeEnter` may abort (`false`) or
+  redirect (string) with a bounded, loop-detecting chain. Both stay optional so
+  hand-built `RouteContext`/`RouteMatch` literals continue to compile. When a
+  guard aborts or a redirect chain exceeds its limit, the URL and `currentRoute`
+  are rolled back to the route that is actually mounted, so `isActive()` and the
+  address bar never disagree with the rendered outlet.
+
+### Fixed
+
+- **A statically `disabled` input rendered enabled at first paint.** The DSL
+  accepted `disabled` but the renderer skipped it on mount and in SSR, applying
+  it only after a bound signal changed. The input mount branch now applies it
+  alongside the existing button path.
+- **A guard abort left the router showing one route and reporting another.**
+  `beforeEnter` ran after the location was committed, so returning `false` — or
+  exhausting the redirect-chain limit — left `currentRoute`, `history` and
+  `isActive()` on the blocked path while the outlet still rendered the previous
+  route. The router now restores the last mounted location with a `replace`.
+
+### Documentation
+
+- Added `docs/roadmap/m16-framework-completion.md`, the authoritative
+  evidence-backed capability record; marked `framework-capability-audit.md`,
+  `component-model-audit.md`, and `interaction-platform-audit.md` as superseded.
+- Corrected `ssr.md` (document head / `renderHead`), `forms.md` (input
+  attributes and the honest control scope), `components.md`, `data.md`
+  (`resource` retry vs HTTP retry), and `routing.md` (guards, redirects, meta).
+
+### Verified
+
+- 36 new tests (12 renderer, 13 state, 10 router, 1 performance-app), all green;
+  `turbo run typecheck` clean across 35 packages; `eslint packages apps examples`
+  clean; `node --test scripts/lib/*.test.mjs` 42/42.
+- Packed and verified 19 tarballs at 3.3.1 and compiled the strict NodeNext
+  consumer against them; `api-inventory` still reports 23 subpaths and 11
+  `@streetui/router` values, so nothing was added to the public surface.
+
+### Known limitations
+
+- GitHub Actions remains **BLOCKED** by the account billing lock.
+- `dependency-audit.mjs` was run with a reachable registry, so its four network
+  sub-checks are real results: frozen install, dedupe and licenses **ok**;
+  `pnpm audit` reports 32 advisory occurrences (3 low, 19 moderate, 5 high, 5
+  critical). All of them resolve through root dev tooling or an example — none
+  reaches a published package's runtime dependencies. They are reported, not
+  auto-fixed, per the script's contract.
+- A whole-graph `turbo run test` needs `--concurrency=1`; the default parallel
+  run races the `build` task against consumers of the same `dist/`. Serialized,
+  it passes 52/52.
+
+## 3.3.1 — 2026-11-28
+
+Published to npm `latest`. Supersedes `3.3.0`.
 
 ### Fixed
 
@@ -34,7 +281,7 @@ governed by the stability policy in [`docs/api-v1.0.md`](./docs/api-v1.0.md).
 
 ## 3.3.0 — 2026-11-26
 
-Published. `3.3.0` is the current release.
+Published. Superseded by `3.3.1`.
 
 ### Fixed
 
