@@ -134,9 +134,9 @@ Evidence is labelled by target, and the labels are not interchangeable:
   is reported as GitHub CI evidence.
 - **Registry publication — BLOCKED.** Publication needs explicit maintainer
   approval and a reachable registry from the release machine. Packaging is proven
-  up to local tarballs and the offline consumer smoke test. Nothing is published
-  from this environment, and no "available on npm" claim is made beyond the
-  already-published `3.2.2`.
+  up to local tarballs and the offline consumer smoke test. M19 keeps publication
+  separately gated (`next` → exact-version acceptance → `latest`); no
+  "available on npm" claim is made beyond the already-published `3.3.1`.
 
 ## Related
 

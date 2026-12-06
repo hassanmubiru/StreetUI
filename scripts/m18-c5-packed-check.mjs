@@ -14,7 +14,11 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const tarDir = resolve(ROOT, 'dist-tarballs');
+// Optional positional directory lets M19 prove the exact preserved candidate;
+// the historical default keeps this check compatible with the release scripts.
+const tarDir = process.argv[2] !== undefined
+  ? resolve(process.argv[2])
+  : resolve(ROOT, 'dist-tarballs');
 const tarballs = readdirSync(tarDir).filter((f) => f.endsWith('.tgz')).map((f) => join(tarDir, f));
 if (tarballs.length === 0) throw new Error('no tarballs; run scripts/pack-tarballs.mjs first');
 

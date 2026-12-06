@@ -24,10 +24,10 @@
 import { readdirSync, readFileSync, writeFileSync, mkdtempSync, rmSync, existsSync, mkdirSync, cpSync } from 'node:fs';
 import { join, resolve, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
-import { createHash } from 'node:crypto';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { PUBLIC_DIRS, packageName } from './lib/public-packages.mjs';
+import { integrityDigest, sha512Base64, tarballIntegrity } from './lib/tarball-integrity.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY = 'https://registry.npmjs.org/';
@@ -48,16 +48,6 @@ function parseArgs() {
 }
 
 const { version: targetVersion, candidate: baselineDir, output: outputPath } = parseArgs();
-
-function sha512(buffer) {
-  return createHash('sha512').update(buffer).digest('base64');
-}
-
-/** Normalise a registry `dist.integrity` (`sha512-<base64>`) to its base64 digest. */
-function integrityDigest(integrity) {
-  if (typeof integrity !== 'string') return null;
-  return integrity.startsWith('sha512-') ? integrity.slice('sha512-'.length) : integrity;
-}
 
 /**
  * Map package name -> tarball filename for a candidate/baseline directory.
@@ -248,7 +238,7 @@ async function reconcilePackage(pkgName) {
   }
 
   const registryBuf = readFileSync(registryTgz);
-  const registryFileSha = sha512(registryBuf);
+  const registryFileSha = sha512Base64(registryBuf);
 
   const baselinePkgDir = join(tempDir, 'baseline', slug);
   const registryPkgDir = join(tempDir, 'registry', slug);
@@ -264,8 +254,10 @@ async function reconcilePackage(pkgName) {
   const { missing, extra } = compareManifests(result.baselineFiles, result.registryFiles);
 
   const baselineBuf = readFileSync(baselineTgz);
-  const baselineFileSha = sha512(baselineBuf);
+  const baselineFileSha = sha512Base64(baselineBuf);
+  result.baselineIntegrity = tarballIntegrity(baselineBuf);
 
+  // First prove the downloaded registry artifact is internally intact.
   if (result.registryIntegrity && integrityDigest(result.registryIntegrity) !== registryFileSha) {
     result.status = 'INTEGRITY_MISMATCH';
     result.problems.push(`integrity hash differs: registry=${result.registryIntegrity} computed=sha512-${registryFileSha}`);
@@ -273,8 +265,21 @@ async function reconcilePackage(pkgName) {
     return result;
   }
 
-  if (result.baselineIntegrity && result.baselineIntegrity !== baselineFileSha) {
-    result.problems.push(`baseline integrity self-check failed: expected=${result.baselineIntegrity} computed=${baselineFileSha}`);
+  // MATCH must mean the registry published the *candidate*, not merely a tarball
+  // with the same file names. This is what makes same-version resume and dist-tag
+  // promotion safe: same-version/different-content can never be skipped.
+  if (result.registryIntegrity) {
+    if (integrityDigest(result.registryIntegrity) !== baselineFileSha) {
+      result.status = 'INTEGRITY_MISMATCH';
+      result.problems.push(`registry tarball differs from candidate: candidate=${result.baselineIntegrity} registry=${result.registryIntegrity}`);
+      report.summary.mismatch++;
+      return result;
+    }
+  } else if (!registryBuf.equals(baselineBuf)) {
+    result.status = 'PACKAGE_CONTENT_MISMATCH';
+    result.problems.push(`registry tarball bytes differ from candidate: candidate=${result.baselineIntegrity} registry=sha512-${registryFileSha}`);
+    report.summary.mismatch++;
+    return result;
   }
 
   if (missing.length > 0) {

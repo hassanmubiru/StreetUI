@@ -55,6 +55,10 @@ consideration**. No delivery dates are promised.
 
 ## In progress
 
+- M19 release readiness and external verification: coordinated `3.4.0` candidate
+  integrated onto current main, exact candidate/registry integrity checks, full
+  packed and npm external matrices, and gated `next` → `latest` rollout.
+  Evidence: [`docs/toolchain/m19-report.md`](./toolchain/m19-report.md)
 - GitHub CI reliability: the account billing lock prevents CI jobs from starting
   (owner action required, not a code issue)
 - Vercel deployment integration for `streetjs-website` (owner configuration)

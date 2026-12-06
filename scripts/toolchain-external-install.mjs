@@ -14,7 +14,8 @@
  * it is staged from the locally installed copy of the same public package so the
  * consumer never resolves it from the monorepo.
  *
- * Usage:  node scripts/toolchain-external-install.mjs
+ * Usage:  node scripts/toolchain-external-install.mjs [--tarballs <dir>]
+ *         --tarballs reuses one preserved candidate instead of repacking.
  */
 
 import fs from 'node:fs';
@@ -29,7 +30,20 @@ const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..');
 const requireFromRepo = createRequire(path.join(repo, 'package.json'));
 
-const TARBALLS = path.join(repo, 'dist-tarballs');
+function tarballDirectory() {
+  const args = process.argv.slice(2);
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === '--tarballs') {
+      if (i + 1 >= args.length) throw new Error('--tarballs requires a directory');
+      return path.resolve(args[++i]);
+    }
+    throw new Error(`Unknown argument: ${args[i]}`);
+  }
+  return null;
+}
+
+const CUSTOM_TARBALLS = tarballDirectory();
+const TARBALLS = CUSTOM_TARBALLS ?? path.join(repo, 'dist-tarballs');
 const consumer = fs.mkdtempSync(path.join(os.tmpdir(), 'streetui-ext-'));
 
 // The framework sub-packages a generated app installs directly. `streetui` and
@@ -75,8 +89,8 @@ function writePackage(target, pkg) {
 }
 
 function installConsumer() {
-  run(['node', 'scripts/pack-tarballs.mjs'], repo);
-  if (!fs.existsSync(path.join(TARBALLS, 'tarballs.json'))) throw new Error('pack-tarballs did not produce tarballs.json');
+  if (CUSTOM_TARBALLS === null) run(['node', 'scripts/pack-tarballs.mjs'], repo);
+  if (!fs.existsSync(path.join(TARBALLS, 'tarballs.json'))) throw new Error(`No tarball index in ${TARBALLS}`);
 
   // Host consumer: framework deps + CLI, all from local tarballs.
   const deps = {};

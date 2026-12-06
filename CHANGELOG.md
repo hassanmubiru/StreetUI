@@ -5,7 +5,30 @@ All notable changes to StreetUI are recorded here. The project follows
 package is a single coordinated number, and from 1.0.0 onward the public API is
 governed by the stability policy in [`docs/api-v1.0.md`](./docs/api-v1.0.md).
 
-## Unreleased — M18 UI Foundation Integrity (2026-12-04)
+## 3.4.0 — 2026-12-05
+
+**Release candidate.** This minor release combines the M16 framework
+corrections, M17 controls/forms, M18 UI foundation integrity, and M19 release
+readiness work. No intentional public API removal or rename. Publication, npm
+promotion and GitHub CI evidence are recorded in
+[`docs/toolchain/m19-report.md`](./docs/toolchain/m19-report.md) only after they occur.
+
+### M19 release readiness
+
+- Registry reconciliation now requires the published tarball's SHA-512 integrity
+  to match the preserved candidate, so same-version/different-content can never
+  be classified as `MATCH` or skipped during a resume.
+- `scripts/promote-packages.mjs` adds dry-run, exact-candidate reconciliation,
+  ordered dist-tag promotion, idempotent recovery, and post-promotion checks.
+- `toolchain-registry-e2e.mjs --version` now targets the requested CLI version,
+  allowing acceptance of `3.4.0@next` while `latest` remains unchanged.
+- External-install and packed SSR/type proofs can reuse the exact candidate
+  tarball directory instead of silently repacking a different artifact.
+- Integration onto current main adds the missing playground `@types/node`
+  development declaration and restores the website's stable `#brand` contract
+  and home-route metadata after the remote redesign.
+
+### M18 UI Foundation Integrity (2026-12-04)
 
 **Additive corrections only** — source changes verified locally, nothing
 published by this milestone. The coordinated version remains `3.3.1`; nothing was
@@ -17,7 +40,7 @@ The original nine-issue review artifact was not recoverable. The user authorized
 a replacement register (C1–C9) built from current source evidence; it is **not**
 the recovered original.
 
-### Added
+#### Added
 
 - **The renderer now owns the stylesheet.** `mount()` and `hydrate()` ensure one
   `<style data-streetui-css>` block exists, so client-only apps get token CSS and
@@ -37,7 +60,7 @@ the recovered original.
 - **`FormModel` / `FormKey` / `FormFieldValue` / `SubmitResult` /
   `AsyncValidator` / `SyncValidator`** are exported from `@streetui/forms`.
 
-### Fixed
+#### Fixed
 
 - **A fresh client mount rendered unstyled.** Styles are now installed by the
   renderer itself; SSR entries that omitted `renderStyles()` (performance app, SSR
@@ -66,7 +89,7 @@ the recovered original.
   (tokens → base → responsive → state → variant), the mount/hydrate lifecycle, and
   the actual public signatures.
 
-### Changed
+#### Changed
 
 - 12 styling/diagnostic names (`DeepPartial`, `DiagnosticContext`,
   `DiagnosticSink`, `ErrorReport`, `ErrorReportOptions`, `RenderStylesOptions`,
@@ -77,7 +100,7 @@ the recovered original.
   tarballs), and `verbatimModuleSyntax` consumers already needed `import type` for
   them in published 3.3.1. No migration required.
 
-### Verified
+#### Verified
 
 - `turbo run typecheck` **52/52**, `turbo run test` **52/52** across 35 packages;
   `eslint packages apps examples` clean; `node --test scripts/lib/*.test.mjs`
@@ -96,7 +119,7 @@ the recovered original.
   `streetui/server` in a strict external install and that the 12 inventory-relabelled
   umbrella type names still resolve as types.
 
-### Known limitations
+#### Known limitations
 
 - `ReturnType<typeof createForm>` yields `Form<object>`; name the form model
   explicitly (`Form<MyValues>`).
@@ -104,7 +127,7 @@ the recovered original.
 - GitHub Actions remains **BLOCKED** by the account billing lock; all evidence
   above is `local-workspace` / `local-packed`.
 
-## Unreleased — M17 UI Controls and Forms Completion (2026-12-03)
+### M17 UI Controls and Forms Completion (2026-12-03)
 
 **Additive only** — source changes verified locally, nothing published by this
 milestone. The coordinated version remains `3.3.1`; no public value export was
@@ -113,7 +136,7 @@ keys), and no package or subpath was added. Six new semantic node types
 (`textarea`, `select`, `option`, `checkbox`, `radio`, `label`) are internal to
 the graph format and are reached only through new builder methods.
 
-### Added
+#### Added
 
 - **Five native form controls** through the existing DSL → graph → renderer
   pipeline: `textarea()`, `select()` with child `option()` nodes, `choice()`
@@ -139,7 +162,7 @@ the graph format and are reached only through new builder methods.
 - **`dirty` compares flat arrays by value** (length + element `Object.is`), so an
   equal array no longer marks a field dirty.
 
-### Fixed
+#### Fixed
 
 - **A `<select>` emitted an invalid `value="…"` attribute in SSR.** `value` is a
   JS property on `<select>`; the initial choice is expressed by `selected` on an
@@ -152,7 +175,7 @@ the graph format and are reached only through new builder methods.
   invalid path now releases the double-submit guard synchronously, so a resubmit
   after fixing fields runs a fresh attempt.
 
-### Documentation
+#### Documentation
 
 - Rewrote `docs/forms.md`: the five controls with runnable snippets,
   `FormValues` widening and `Field<V>`, async validation and staleness, the
@@ -163,7 +186,7 @@ the graph format and are reached only through new builder methods.
 - Updated `docs/roadmap/m16-framework-completion.md` (Forms and Form controls
   PARTIAL → COMPLETE) and `docs/README.md`.
 
-### Verified
+#### Verified
 
 - New tests: 12 DSL, 26 renderer (Stage 1), 4 compiler, 20 forms (Stage 2) plus
   the dashboard adoption tests; `turbo run test --concurrency=1` 52/52 and
@@ -171,7 +194,7 @@ the graph format and are reached only through new builder methods.
   clean; `node --test scripts/lib/*.test.mjs` 42/42; `ci-workflow-audit` 252
   assertions; `release-check` 0 warnings; `api-inventory` unchanged values.
 
-### Known limitations
+#### Known limitations
 
 - `dirty` compares nested objects by identity; construct a new object only when
   it really changed.
@@ -180,7 +203,7 @@ the graph format and are reached only through new builder methods.
 - GitHub Actions remains **BLOCKED** by the account billing lock; all evidence
   above is local-workspace.
 
-## Unreleased — M16 Framework Completion (2026-12-03)
+### M16 Framework Completion (2026-12-03)
 
 **Additive corrections only** — source changes verified locally, nothing
 published by this milestone. The coordinated version remains `3.3.1`; no public
@@ -188,7 +211,7 @@ export was removed or renamed, no package or subpath was added, and no new node
 type was introduced. Full capability record:
 [`docs/roadmap/m16-framework-completion.md`](./docs/roadmap/m16-framework-completion.md).
 
-### Added
+#### Added
 
 - **`input()` native form attributes** — `name`, `required`, `autoComplete`,
   `min`, `max`, `step`, and `inputMode` are accepted and written to the DOM, so
@@ -207,7 +230,7 @@ type was introduced. Full capability record:
   are rolled back to the route that is actually mounted, so `isActive()` and the
   address bar never disagree with the rendered outlet.
 
-### Fixed
+#### Fixed
 
 - **A statically `disabled` input rendered enabled at first paint.** The DSL
   accepted `disabled` but the renderer skipped it on mount and in SSR, applying
@@ -219,7 +242,7 @@ type was introduced. Full capability record:
   `isActive()` on the blocked path while the outlet still rendered the previous
   route. The router now restores the last mounted location with a `replace`.
 
-### Documentation
+#### Documentation
 
 - Added `docs/roadmap/m16-framework-completion.md`, the authoritative
   evidence-backed capability record; marked `framework-capability-audit.md`,
@@ -228,7 +251,7 @@ type was introduced. Full capability record:
   attributes and the honest control scope), `components.md`, `data.md`
   (`resource` retry vs HTTP retry), and `routing.md` (guards, redirects, meta).
 
-### Verified
+#### Verified
 
 - 36 new tests (12 renderer, 13 state, 10 router, 1 performance-app), all green;
   `turbo run typecheck` clean across 35 packages; `eslint packages apps examples`
@@ -237,7 +260,7 @@ type was introduced. Full capability record:
   consumer against them; `api-inventory` still reports 23 subpaths and 11
   `@streetui/router` values, so nothing was added to the public surface.
 
-### Known limitations
+#### Known limitations
 
 - GitHub Actions remains **BLOCKED** by the account billing lock.
 - `dependency-audit.mjs` was run with a reachable registry, so its four network

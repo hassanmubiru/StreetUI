@@ -5,7 +5,8 @@ framework with its own DSL, compiler, reactive runtime, direct DOM renderer,
 SSR, and agent-native development toolchain. Every example in these docs is
 checked against the actual implementation (no hypothetical APIs).
 
-The published npm release is **3.3.1**. All M15.14 changes are included.
+The current coordinated source version is **3.4.0** (release candidate). The
+latest published npm release remains **3.3.1** until M19 promotion completes.
 
 ## Getting started
 
@@ -108,7 +109,8 @@ The published npm release is **3.3.1**. All M15.14 changes are included.
   controlled integration and release preparation: `docs/toolchain/m15-12-report.md`;
   post-publish acceptance of 3.3.1 (all local gates, three browsers, Node 18–24):
   `docs/toolchain/m15-15-report.md`; source integration and release governance:
-  `docs/toolchain/m15-16-report.md`
+  `docs/toolchain/m15-16-report.md`; coordinated 3.4.0 candidate, exact registry
+  integrity and staged external acceptance: `docs/toolchain/m19-report.md`
 - **UI controls and forms** — `docs/toolchain/m17-report.md` (the six native
   controls, widened `FormValues`, async validation, submission lifecycle)
 - **Releasing** — `node scripts/release-build.mjs` → `release-check.mjs` →
