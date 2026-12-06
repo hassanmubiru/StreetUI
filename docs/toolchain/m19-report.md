@@ -1,7 +1,8 @@
 # M19 — Release readiness and external verification
 
-**Status:** `3.4.0` local candidate validation complete; release commit, PR/main
-CI and publication are still pending. Nothing has been pushed, merged, tagged,
+**Status:** `3.4.0` release commit created and pushed to `release-v3.4.0`; PR #8
+is open as a draft. The two Vercel preview checks now pass. GitHub Actions CI is
+still blocked by the account billing lock, so nothing has been merged, tagged,
 published, or promoted. Latest published npm remains `3.3.1`.
 
 This report distinguishes `local-workspace`, `local-packed`, `npm-registry`, and
@@ -14,6 +15,9 @@ This report distinguishes `local-workspace`, `local-packed`, `npm-registry`, and
 - Release branch: `release-v3.4.0`.
 - M15–M18 integration commit: **`fcbe6f3b`** (`feat: integrate framework and UI
   foundations (M15-M18)`), 105 source/docs/test/script paths.
+- `3.4.0` release commit: **`fb665905`** (`feat: release 3.4.0 — M15-M18
+  coordinated release`), version bump across 20 manifests plus M19 report,
+  CHANGELOG, README, roadmap and release-process updates.
 - Excluded: dependency installs, `dist`, `.turbo`, `.vite`, tarball metadata,
   benchmark outputs, `.kilo`, scratch probes, and the unrelated pre-existing
   wholesale `m15-12-report.md` rewrite.
@@ -85,9 +89,36 @@ required after the release commit and again after landing on main.
 | Packed Node matrix | **18, 20, 22, 24: PASS** |
 | Packed dashboard E2E | **3/3 VERIFIED** on Chromium 153.0.8010.12, Firefox 159.0 and WebKit 26.6; forms, navigation, filters, accessibility, theme, screenshots and clean consoles |
 
+## Release commit, pull request and deploy repair
+
+- `3.4.0` release commit `fb665905` created; `release-v3.4.0` pushed to origin.
+- Draft PR #8 (`release-v3.4.0` → `main`) opened. Head SHA tracks the branch.
+- Rebuilt `dist` from the release commit and repacked 19 tarballs. Compared to
+  the precommit pack: 18/19 are byte-identical; `streetui` differs only in
+  generated `.d.ts` comment formatting (Vercel/tsup build ordering), while the
+  runtime `index.js`/`server.js` bundles are byte-identical.
+- Vercel preview deploys were broken for both example projects and had been for
+  at least seven days (production included) — a pre-existing dashboard
+  misconfiguration, not a release regression. Repaired in `e79d5dad` and
+  `698e14b1`:
+  - `examples/streetjs-website/vercel.json`: perform a real build
+    (`node build.mjs`, `npm ci`) instead of `echo 'dist already built'` (since
+    `dist/` is gitignored), and route `/(.*)` to the `/api/render` serverless
+    function endpoint rather than the static `.mjs` file. Vercel project root was
+    corrected to `examples/streetjs-website` via the API.
+  - `examples/streetui-dashboard/package.json`: invoke
+    `node ./node_modules/@streetui/cli/dist/bin.js <cmd>` directly, avoiding the
+    documented `streetui` named-bin collision that produced
+    `streetui: command not found` on Vercel.
+- Verified live: `streetjs-website` preview returns HTTP 200 with real SSR HTML;
+  `streetui-dashboard` preview builds **Ready**. Both Vercel PR checks now pass.
+
 ## External gates (not run)
 
-- PR and main `github-actions` workflows on the exact landed release SHA.
+- PR and main `github-actions` workflows on the exact landed release SHA. Every
+  Actions job fails to start with the annotation "The job was not started because
+  your account is locked due to a billing issue." This is the sole blocker for
+  `mergeStateStatus: UNSTABLE`.
 - `3.4.0@next` publication and exact 19/19 registry reconciliation.
 - npm consumer smoke, Node matrix, dashboard E2E, registry E2E and compatibility.
 - Promotion to `latest`, fresh `npm create streetui@latest` acceptance, tag
