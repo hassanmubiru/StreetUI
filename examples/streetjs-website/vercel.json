@@ -22,7 +22,7 @@
     },
     {
       "src": "/(.*)",
-      "dest": "/api/render.mjs"
+      "dest": "/api/render"
     }
   ]
 }
