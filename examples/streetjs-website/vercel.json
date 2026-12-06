@@ -1,8 +1,8 @@
 {
   "version": 2,
-  "buildCommand": "echo 'dist already built'",
+  "buildCommand": "node build.mjs",
   "outputDirectory": ".",
-  "installCommand": "echo 'no install needed'",
+  "installCommand": "npm ci",
   "framework": null,
   "functions": {
     "api/render.mjs": {
