@@ -8,18 +8,18 @@
 > 1. PR #8 marked ready and **merged** → merge commit `0b1026861913f5c0d6c527d1f82f907efd508932` on `main`.
 > 2. Fresh `release-build.mjs --force` + `release-check.mjs` (`RELEASE CHECK OK`, 0 warnings) + `apply-publish-metadata.mjs --check` + `pack-tarballs.mjs` + `verify-tarballs.mjs` from the merged SHA → 19 tarballs, **byte-identical** to the preserved candidate.
 > 3. `publish-packages.mjs --tag next` → **19/19 published** (dry-run first; re-run confirmed all 19 "already published").
-> 4. Registry verification: **19/19** packuments show `3.4.0`, `next=3.4.0`, `latest=3.3.1`; `consumer-smoke.mjs --target npm --version 3.4.0` → **PASSED** (ESM/CJS/CLI/strict-TS from the live registry).
+> 4. Registry verification: **19/19** packuments showed `3.4.0`, `next=3.4.0`, `latest=3.3.1`; `consumer-smoke.mjs --target npm --version 3.4.0` → **PASSED** (ESM/CJS/CLI/strict-TS from the live registry).
 > 5. `promote-packages.mjs --version 3.4.0 --candidate <candidate> --tag latest` → reconciliation **19/19 MATCH**, **PROMOTION OK — 19 packages at latest@3.4.0**; live check: `latest: 3.4.0`.
 > 6. `git tag v3.4.0` pushed; GitHub Release <https://github.com/hassanmubiru/StreetUI/releases/tag/v3.4.0> created.
 >
-> Remaining follow-ups are unchanged (stale tracked `dist/` §4, website SSR §5,
-> CI green re-run once the billing lock clears).
+> Follow-up status: stale tracked `dist/` is being removed from Git in this
+> follow-up branch; website SSR routing was verified live and is already fixed;
+> CI re-run remains blocked by the account billing lock.
 
-The `3.4.0` candidate is verified and shippable from preserved artifacts. It
-cannot be published, tagged, or promoted until two external blockers clear (a
-GitHub Actions billing lock and owner approval), and one release-integrity
-finding should be resolved before the merge so the branch records the artifacts
-it was verified against.
+The `3.4.0` candidate was verified and published from preserved artifacts. All
+19 packages are live on npm at `3.4.0`, promoted to `latest`, and GitHub Release
+`v3.4.0` is published. CI could not run because of the external GitHub Actions
+billing lock; local and registry gates are recorded below.
 
 All evidence below is labelled by target. `local-workspace` and `local-packed`
 results are **not** `github-actions` or `npm-registry` evidence.
@@ -30,14 +30,12 @@ results are **not** `github-actions` or `npm-registry` evidence.
 
 | Item | Value |
 |---|---|
-| Branch | `release-v3.4.0` |
-| Head SHA | `6f09217b506598827d3990f95fe2e9b0d4439131` |
-| Base `main` | `eca76c3bd5bcacbbd5c8f8a969849cc2e40c369b` |
-| Divergence | `0 behind / 5 ahead` |
-| Release commit | `fb665905` (version bump across 19 packages) |
-| PR | #8 (draft) — `mergeable=MERGEABLE`, `mergeStateStatus=UNSTABLE` |
-| Published npm | `3.3.1` (unchanged; nothing promoted; `@streetui/cli@3.4.0` → E404 re-confirmed live 2026-12-06T09:26Z) |
-| Vercel | streetjs-website previews `Ready` (latest 5 h old); `Vercel Preview Comments` check SUCCESS on PR #8 |
+| Release branch | `release-v3.4.0` at `6f09217b506598827d3990f95fe2e9b0d4439131` |
+| Merged `main` SHA | `0b1026861913f5c0d6c527d1f82f907efd508932`; report commit `c17ed493` |
+| PR | #8 merged 2026-12-06T10:02:50Z |
+| Release tag | `v3.4.0` pushed; GitHub Release published |
+| npm registry | All 19 packages at `3.4.0`; `latest=3.4.0`, `next=3.4.0` |
+| Vercel website | SSR route checks live: root/docs/assets/robots/sitemap return expected content; unknown routes return SSR 404 |
 
 Commit chain on the branch: `fcbe6f3b` (M15–M18 integration) → `fb665905`
 (release 3.4.0) → `e79d5dad` / `698e14b1` (Vercel fixes) → `6f09217b` (report).
@@ -96,29 +94,26 @@ re-verified first (19/19 match, sha256 + sha512 + byte counts).
 | `toolchain-ssr-hydration.mjs --engines chromium,firefox,webkit` | **3/3 PASS** + dev SSR regeneration |
 | `toolchain-a11y-axe.mjs --engines chromium,firefox,webkit` | **3/3 verified**, 0 violations / 7 routes per engine |
 
-## 4. Release-integrity finding — stale tracked `dist/`
+## 4. Build output tracking cleanup
 
-`dist/` is listed in `.gitignore`, but 48 files under `packages/{cli,core,
-compiler,dom,dsl,forms,renderer,router,state}/dist/` are **still tracked** from
-earlier releases. At the branch head those tracked files are stale:
+`dist/` is listed in `.gitignore`, but the release tree contained **132 tracked
+build outputs across 27 `packages/`, `examples/`, and `apps/` dist directories**.
+The release verification found that some tracked package output was stale (the
+CLI dist said 3.3.1 and core dist lacked the M18 token catalog); the release
+pipeline rebuilt the sources before packing, so the published bytes were
+correct.
 
-- `packages/cli/dist/bin.js` and `packages/cli/dist/index.js` at `HEAD` report
-  `CLI_VERSION = "3.3.1"` (source and rebuilt output report `3.4.0`).
-- `packages/core/dist/index.js` at `HEAD` has **no** M18 token catalog
-  (`registerTokenVariables` / `restoreReferencedTokenDeclarations` absent),
-  while source and rebuilt output contain it.
+**Follow-up status:** branch `m19-followups` removes these 132 files from Git's
+index with `git rm --cached`; generated files remain locally but are ignored.
+After merging, clean checkouts will regenerate `dist/` through the build steps.
+The cleanup is staged and awaiting PR review/merge.
 
-Impact: a clean checkout of the branch is `git status`-clean yet ships stale
-build output. The release pipeline is not fooled — `release-build.mjs`,
-`pack-tarballs.mjs` (mtime staleness guard), and CI's `pnpm build` before
-`release-check` all rebuild — and the preserved candidate tarballs contain the
-**correct** 3.4.0 output (verified). So this is a reproducibility/cleanliness
-hazard, not a defect in the shipped bytes.
-
-Recommended fix before merge (owner decision, not applied here): either
-`git rm --cached` the legacy tracked `dist/` files so `dist/` is uniformly
-untracked build output, or commit the rebuilt `dist/` in the release commit.
-The former matches the documented `.gitignore` intent.
+**Separate repository hygiene finding:** the commit tree also contains 18,366
+paths under `node_modules/` and 87 paths under `.turbo/`, both listed in
+`.gitignore`. Vendored benchmark competitor dependencies are used by the offline
+competitor harness and were left untouched. Root pnpm-store files and Turbo logs
+are outside the approved `dist/` cleanup scope and need a separate review before
+removal.
 
 ## 5. Blockers
 
@@ -130,31 +125,31 @@ issue."* Affected runs include `ci.yml` `47607747240` and
 2026-12-06T09:30Z: latest runs on `6f09217b` still fail; all six jobs of run
 `47607747240` report `completed/failure` with `steps: []`, and `gh run view
 47607747240` shows the billing annotation on every job. This is the sole cause
-of `mergeStateStatus: UNSTABLE`. Owner action: <https://github.com/settings/billing>.
+of `mergeStateStatus: UNSTABLE`. Rechecked 2026-12-06: scheduled run
+`47641620915` on `main` still carried the same billing-lock annotation. Owner
+action: <https://github.com/settings/billing>.
 
-### B2 — Publication not started (gated on B1 + owner approval)
-No `npm publish --tag next`, registry reconciliation, `latest` promotion,
-`v3.4.0` tag, or GitHub Release has occurred. Staged promotion is mandatory:
+### B2 — Publication: resolved
+Owner approval was received. PR #8 was merged, all 19 packages were published
+with `next`, registry-verified, promoted to `latest`, and tagged/released as
+`v3.4.0`; full execution evidence is in the publication record above.
 
-1. Merge PR #8.
-2. Rebuild + repack from the merged `main` SHA (a commit-specific pack is required).
-3. `npm publish --tag next` for all 19 packages.
-4. External verification against `npm-registry` (consumer smoke, Node matrix,
-   dashboard E2E, registry E2E/compat).
-5. `promote-packages.mjs` / `npm dist-tag add latest`.
-6. `git tag v3.4.0` + GitHub Release.
-
-### Open follow-ups (non-blocking)
-- Website root still serves raw `api/render.mjs` source instead of rendered HTML
-  (`outputDirectory="."` + route resolves as a static asset; needs `rewrites` /
-  function wiring). Pre-existing, not a 3.4.0 regression.
-- Dashboard preview returns HTTP 302; redirect target unverified.
+### Open follow-ups
+- **CI re-run:** blocked until the GitHub account billing lock clears. The
+  scheduled main run `47641620915` failed before executing jobs; local and
+  `npm-registry` gates passed, but those are not GitHub Actions evidence.
+- **Tracked root pnpm store:** `node_modules/` contains 18,366 tracked paths in
+  the commit tree. Vendored benchmark competitor dependencies remain in use;
+  root-store removal needs a separate scope/impact review.
+- **Dashboard preview redirect:** previously returned HTTP 302; target remains
+  unverified.
 
 ## 6. Verdict
 
-The `3.4.0` candidate is **release-ready**: 19 tarballs verified, reproducible,
-and green across typecheck, tests, lint, packed consumer smoke, external
-install, three real browsers (dev + prod), Node 18/20/22/24, SSR hydration,
-managed styles, and axe. It is **not publishable** until B1 clears and the owner
-approves, and the stale tracked `dist/` finding (§4) should be resolved so the
-branch records the artifacts it was verified against.
+StreetUI `3.4.0` is **published**: all 19 packages are live on npm at `latest`,
+with registry tarball reconciliation and live-registry consumer smoke passing.
+The candidate also passed typecheck, tests, lint, packed consumer smoke, external
+install, three-browser E2E, Node 18/20/22/24, SSR hydration, managed styles, and
+axe. GitHub Actions remains unverified because the account billing lock prevented
+jobs from starting. The tracked `dist/` cleanup is prepared on the follow-up
+branch; website SSR routing was verified live and is already working.
