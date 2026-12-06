@@ -216,6 +216,7 @@ export function mountRouter(router: Router, options: MountRouterOptions): Mounte
       pattern: match.pattern,
       params: match.params,
       query: match.query,
+      meta: match.meta ?? {},
       onCleanup: (fn) => registry.add(fn),
     };
     const routeApp = streetui.app({ name: `route:${match.pattern}` });
@@ -228,7 +229,145 @@ export function mountRouter(router: Router, options: MountRouterOptions): Mounte
     return { registry, mounted, host: null, enterRun: null };
   };
 
-  const renderRoute = (match: RouteMatch): void => {
+  // Redirect chains are bounded so a misconfigured `redirect`/guard loop throws
+  // a clear error instead of recursing forever. The counter increments on each
+  // redirect and resets once a route actually mounts.
+  const MAX_REDIRECTS = 10;
+  let redirectDepth = 0;
+
+  // The location of the last route that actually mounted. A guard that aborts
+  // (or a redirect loop that throws) has already committed the *new* location to
+  // history and `currentRoute` by the time we find out — so without restoring,
+  // the URL and `isActive()` would disagree with what the outlet is showing.
+  let committedPath: string | null = null;
+  let committedSearch = '';
+  // Set while rewriting the location back to the committed route, so the
+  // resulting `currentRoute` notification does not re-run guards/render (the
+  // outlet already shows that route).
+  let restoring = false;
+
+  /** Current location as the router sees it (pathname + search, no leading `?`). */
+  const currentLocation = (): { path: string; search: string } => {
+    const m = router.currentRoute.peek();
+    return { path: m.path, search: m.query.toString() };
+  };
+
+  /**
+   * Put history and `currentRoute` back on the last mounted route after a
+   * navigation was aborted or threw. Uses `replace` so the blocked entry never
+   * lands in the back stack. No-op when nothing is mounted yet (abort on the
+   * very first render — there is no prior route to return to).
+   */
+  const restoreCommitted = (): void => {
+    if (committedPath === null) return;
+    const loc = currentLocation();
+    if (loc.path === committedPath && loc.search === committedSearch) return;
+    const target =
+      committedSearch.length > 0 ? `${committedPath}?${committedSearch}` : committedPath;
+    restoring = true;
+    try {
+      router.navigate(target, { replace: true });
+    } finally {
+      restoring = false;
+    }
+  };
+
+  /**
+   * Resolve `redirect` / `beforeEnter` for a match BEFORE any DOM work.
+   *
+   * Three outcomes:
+   *   - `render`   — no redirect/guard veto; render this match.
+   *   - `redirect` — a `navigate` was issued; the resulting subscription will
+   *                  re-enter this function with the new match.
+   *   - `abort`    — a guard returned `false`. Navigation must be rolled back to
+   *                  the previously committed route (the outlet still shows it).
+   *
+   * The guard's context has a no-op `onCleanup` — the guard runs before the
+   * route owns a cleanup registry, so there is nothing to attach to yet.
+   */
+  type NavigationDecision =
+    | { readonly kind: 'render'; readonly match: RouteMatch }
+    | { readonly kind: 'redirect' }
+    | { readonly kind: 'abort' };
+
+  const resolveNavigation = (match: RouteMatch): NavigationDecision => {
+    const redirect = match.route.redirect;
+    if (redirect !== undefined) {
+      redirectDepth++;
+      if (redirectDepth > MAX_REDIRECTS) {
+        redirectDepth = 0;
+        throw new Error(
+          `[Router] Redirect loop: more than ${MAX_REDIRECTS} redirects. ` +
+            `Last target was "${redirect}" (pattern "${match.pattern}").`,
+        );
+      }
+      router.navigate(redirect, { replace: true });
+      return { kind: 'redirect' };
+    }
+
+    const guard = match.route.beforeEnter;
+    if (guard !== undefined) {
+      const guardCtx: RouteContext = {
+        path: match.path,
+        pattern: match.pattern,
+        params: match.params,
+        query: match.query,
+        meta: match.meta ?? {},
+        onCleanup: () => { /* guards run before a route owns cleanup */ },
+      };
+      const decision = guard(guardCtx);
+      if (decision === false) {
+        redirectDepth = 0;
+        return { kind: 'abort' };
+      }
+      if (typeof decision === 'string') {
+        redirectDepth++;
+        if (redirectDepth > MAX_REDIRECTS) {
+          redirectDepth = 0;
+          throw new Error(
+            `[Router] Guard redirect loop: more than ${MAX_REDIRECTS} redirects. ` +
+              `Last target was "${decision}" (pattern "${match.pattern}").`,
+          );
+        }
+        router.navigate(decision, { replace: true });
+        return { kind: 'redirect' };
+      }
+    }
+
+    return { kind: 'render', match };
+  };
+
+  const renderRoute = (incoming: RouteMatch): void => {
+    // A rollback rewrote the location to the already-rendered route; the outlet
+    // is untouched, so there is nothing to re-render.
+    if (restoring) return;
+
+    let decision: NavigationDecision;
+    try {
+      decision = resolveNavigation(incoming);
+    } catch (err) {
+      // A redirect/guard loop has already committed the looping location to
+      // history and `currentRoute`; put them back on the route that is actually
+      // mounted before surfacing the error.
+      restoreCommitted();
+      throw err;
+    }
+
+    if (decision.kind === 'redirect') return;
+    if (decision.kind === 'abort') {
+      // The outlet still shows the committed route; roll the URL and
+      // `currentRoute` back so `isActive()` and the address bar agree with it.
+      restoreCommitted();
+      return;
+    }
+
+    const match = decision.match;
+    redirectDepth = 0;
+    // This route is about to own the outlet — record where we are so a later
+    // guard abort or loop throw can roll the location back to it.
+    committedPath = match.path;
+    committedSearch = match.query.toString();
+
     // Non-transitioned path — unchanged synchronous behaviour.
     if (routeTransition === undefined || txDom === undefined) {
       disposeActive();
@@ -289,9 +428,11 @@ export function mountRouter(router: Router, options: MountRouterOptions): Mounte
     }
   };
 
-  // Initial render, then react to every route change.
-  renderRoute(router.currentRoute.peek());
+  // Subscribe before the initial render: a `redirect` or `beforeEnter` string
+  // decision on the very first route calls `navigate`, whose `current.set`
+  // must reach a live subscriber or the target route would never mount.
   const stopRouteSub = router.currentRoute.subscribe((match) => renderRoute(match));
+  renderRoute(router.currentRoute.peek());
 
   // ── 3. Client-side link interception ─────────────────────────────────────────
   const onClick = (event: Event): void => {

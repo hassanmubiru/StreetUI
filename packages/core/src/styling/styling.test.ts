@@ -147,4 +147,28 @@ describe('createThemeTokens (§6/§7)', () => {
     createThemeTokens({ light: { a: '1' } });
     expect(styleRegistry.size).toBe(size);
   });
+
+  it('identity is independent of key insertion order (M18 C2)', () => {
+    styleRegistry.reset();
+    const a = createThemeTokens({
+      light: { color: { bg: '#fff', fg: '#000' }, space: { sm: '4px' } },
+      dark: { color: { bg: '#000' } },
+    });
+    const size = styleRegistry.size;
+    const b = createThemeTokens({
+      light: { space: { sm: '4px' }, color: { fg: '#000', bg: '#fff' } },
+      dark: { color: { bg: '#000' } },
+    });
+    expect(b.id).toBe(a.id);
+    expect(b.css).toBe(a.css);
+    expect(styleRegistry.size).toBe(size); // no duplicate block
+  });
+
+  it('still distinguishes genuinely different token values (M18 C2 negative)', () => {
+    styleRegistry.reset();
+    const a = createThemeTokens({ light: { color: { bg: '#fff' } } });
+    const b = createThemeTokens({ light: { color: { bg: '#eee' } } });
+    expect(b.id).not.toBe(a.id);
+    expect(styleRegistry.size).toBe(2);
+  });
 });

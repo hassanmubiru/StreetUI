@@ -87,6 +87,21 @@ for (const dir of PUBLIC_DIRS) {
     continue;
   }
 
+  // A package whose `build` script does more than `tsup` (e.g. `streetui`
+  // bundles internal packages and then scrubs internal names out of the emitted
+  // declarations) must have that post-step applied here too. Driving `tsup`
+  // directly is what keeps this script free of a package-manager dependency, so
+  // the post-step is discovered by convention instead: `scripts/scrub-dts.mjs`.
+  const postBuild = join(pkgDir, 'scripts', 'scrub-dts.mjs');
+  if (existsSync(postBuild)) {
+    try {
+      execFileSync(process.execPath, [postBuild], { cwd: pkgDir, stdio: 'inherit' });
+    } catch (error) {
+      failures.push(`${pkg.name}: post-build ${postBuild} failed (${error instanceof Error ? error.message.split('\n')[0] : String(error)})`);
+      continue;
+    }
+  }
+
   const missing = declaredDeclarations(pkg).filter((target) => !existsSync(join(pkgDir, target)));
   for (const target of missing) failures.push(`${pkg.name}: declared declaration ${target} was not emitted`);
 }

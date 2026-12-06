@@ -205,9 +205,18 @@ function serializeAttributes(el: ServerElement): string {
   // Read the raw backing field (may be null): most elements have no JS
   // properties, so skipping the whole loop avoids touching a store that was
   // never allocated (§5).
+  //
+  // `<textarea>` and `<select>` are special: `value` is NOT a valid attribute for
+  // either — a textarea's value is its text content and a select's is a JS
+  // property (the initial choice is expressed by `selected` on an `<option>`).
+  // The renderer sets the `.value` property for the live control and, for a
+  // select, marks the matching option `selected`; reflecting that property as an
+  // attribute would emit invalid/ignored `value="…"`, so suppress it here.
+  const suppressValue = el.tagName === 'textarea' || el.tagName === 'select';
   const props = el._properties;
   if (props !== null) {
     for (const [name, kind] of SERIALIZED_PROPERTY_ENTRIES) {
+      if (suppressValue && name === 'value') continue;
       if (!props.has(name)) continue;
       if (el.attributes.has(name)) continue; // an explicit attribute already won
       const raw = props.get(name);

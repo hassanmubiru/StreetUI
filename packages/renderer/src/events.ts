@@ -24,10 +24,19 @@ export function wireEvents(
     if (handler === undefined) continue;
 
     const domListener: EventListener = (domEvent: Event) => {
-      // For input events, pass the current value as first arg
+      // For input/change events the payload is derived per node type (D3):
+      // checkbox/radio report `checked` (boolean), a multiple <select> reports
+      // the selected values (string[]), everything else reports `value` (string)
+      // — so the existing `input()` contract is unchanged.
       if (eventDesc.type === 'input' || eventDesc.type === 'change') {
-        const input = domEvent.target as HTMLInputElement;
-        (handler as (v: string) => void)(input.value);
+        const target = domEvent.target as HTMLInputElement & HTMLSelectElement;
+        let payload: unknown = target.value;
+        if (node.type === 'checkbox' || node.type === 'radio') {
+          payload = target.checked;
+        } else if (node.type === 'select' && node.getProp('multiple') === true) {
+          payload = [...target.selectedOptions].map((o) => o.value);
+        }
+        (handler as (v: unknown) => void)(payload);
       } else if (eventDesc.type === 'submit') {
         domEvent.preventDefault();
         (handler as (e: Event) => void)(domEvent);

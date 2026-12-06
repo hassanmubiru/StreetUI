@@ -14,9 +14,14 @@
  *   --target packed  pack the worktree (all 19 artifacts) and install the tarballs
  *                    (no workspace symlinks — the only honest pre-publish proof)
  *
+ *   --tarballs <dir> use the already-packed tarballs in <dir> instead of re-packing
+ *                    the worktree, so the matrix exercises the exact verified
+ *                    candidate. Only meaningful with `--target packed`.
+ *
  * Usage:
  *   node scripts/toolchain-node-matrix.mjs [--versions 18,20,22,24]
  *                                          [--target npm|packed] [--version <v>]
+ *                                          [--tarballs <dir>]
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -42,6 +47,14 @@ const artifactVersion =
   JSON.parse(fs.readFileSync(path.join(repo, 'packages', 'streetui', 'package.json'), 'utf8')).version;
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'streetui-node-matrix-'));
+const tarballArg = arg('--tarballs');
+const tarballDir = tarballArg === undefined ? undefined : path.resolve(process.cwd(), tarballArg);
+if (tarballDir !== undefined && !fs.existsSync(tarballDir)) {
+  throw new Error(`--tarballs directory does not exist: ${tarballDir}`);
+}
+if (tarballDir !== undefined && target !== 'packed') {
+  throw new Error('--tarballs requires --target packed');
+}
 
 /** Pack every release artifact once; reused for every Node version. */
 function packArtifacts() {
@@ -54,7 +67,17 @@ function packArtifacts() {
   return fs.readdirSync(out).filter((f) => f.endsWith('.tgz')).map((f) => path.join(out, f));
 }
 
-const packedTarballs = target === 'packed' ? packArtifacts() : [];
+/** Use an already-verified candidate directory instead of re-packing. */
+function packedArtifactList() {
+  if (tarballDir === undefined) return packArtifacts();
+  const tarballs = fs.readdirSync(tarballDir)
+    .filter((f) => f.endsWith('.tgz'))
+    .map((f) => path.join(tarballDir, f));
+  if (tarballs.length === 0) throw new Error(`no tarballs in ${tarballDir}`);
+  return tarballs;
+}
+
+const packedTarballs = target === 'packed' ? packedArtifactList() : [];
 
 const report = {
   schema: 'streetui-node-matrix/v2',

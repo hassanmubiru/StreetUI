@@ -47,8 +47,8 @@ const EXPECTED_VERSION = OVERRIDE_VERSION ?? WORKSPACE_VERSION;
 assertNoUnknownSelectionFlags();
 const enginesArg = enginesFromArgv();
 
-const CLI_SPEC = `@streetui/cli@${WORKSPACE_VERSION}`;
-const EXPECTED_CLI_VERSION = WORKSPACE_VERSION;
+const CLI_SPEC = `@streetui/cli@${EXPECTED_VERSION}`;
+const EXPECTED_CLI_VERSION = EXPECTED_VERSION;
 
 const base = fs.mkdtempSync(path.join(os.tmpdir(), 'streetui-e2e-'));
 const cache = path.join(base, 'npm-cache');

@@ -74,6 +74,73 @@ describe('createTheme (§7)', () => {
     expect(() => t.dispose()).not.toThrow();
   });
 
+  it('tracks OS colour-scheme changes while the choice is "system" (C3)', () => {
+    // A holder object: assigning through a closure would leave TypeScript's
+    // control-flow analysis convinced the listener is still `null` at the call.
+    const media: { listener: (() => void) | null } = { listener: null };
+    let dark = false;
+    vi.stubGlobal('matchMedia', (q: string) =>
+      ({
+        matches: q.includes('dark') ? dark : false,
+        addEventListener: (_: string, cb: () => void) => { media.listener = cb; },
+        removeEventListener: () => { media.listener = null; },
+      }) as unknown as MediaQueryList,
+    );
+    const root = document.createElement('html');
+    const t = createTheme({ root, storage: memStorage('system') });
+    expect(t.resolved.get()).toBe('light');
+    expect(root.getAttribute('data-theme')).toBe('light');
+
+    dark = true;
+    media.listener?.();
+
+    expect(t.resolved.get()).toBe('dark');
+    expect(root.getAttribute('data-theme')).toBe('dark');
+    t.dispose();
+  });
+
+  it('stops tracking OS changes after dispose (C3)', () => {
+    const removals: string[] = [];
+    vi.stubGlobal('matchMedia', () =>
+      ({
+        matches: false,
+        addEventListener: () => {},
+        removeEventListener: () => { removals.push('change'); },
+      }) as unknown as MediaQueryList,
+    );
+    const t = createTheme({ root: document.createElement('html'), storage: memStorage('system') });
+    t.dispose();
+    expect(removals).toEqual(['change']);
+  });
+
+  it('ignores OS changes when the choice is explicit', () => {
+    const media: { listener: (() => void) | null } = { listener: null };
+    vi.stubGlobal('matchMedia', () =>
+      ({
+        matches: false,
+        addEventListener: (_: string, cb: () => void) => { media.listener = cb; },
+        removeEventListener: () => { media.listener = null; },
+      }) as unknown as MediaQueryList,
+    );
+    const root = document.createElement('html');
+    const t = createTheme({ root, storage: memStorage('light') });
+    media.listener?.();
+    expect(root.getAttribute('data-theme')).toBe('light');
+    t.dispose();
+  });
+
+  it('survives a storage read that throws SecurityError (C4)', () => {
+    const original = globalThis.localStorage;
+    vi.stubGlobal('localStorage', {
+      getItem: () => { throw new Error('SecurityError'); },
+      setItem: () => {},
+    });
+    const s = defaultThemeStorage('throws');
+    expect(s.read()).toBeNull();
+    expect(() => createTheme({ root: document.createElement('html'), storage: s })).not.toThrow();
+    vi.stubGlobal('localStorage', original);
+  });
+
   it('defaultThemeStorage is SSR-safe and round-trips in-memory when localStorage is absent', () => {
     const original = globalThis.localStorage;
     // Simulate absence of localStorage (SSR).

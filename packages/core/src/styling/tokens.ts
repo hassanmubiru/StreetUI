@@ -19,16 +19,37 @@ import { styleRegistry } from './registry.js';
 export type TokenLeaf = string | number;
 export interface TokenTree { readonly [key: string]: TokenLeaf | TokenTree; }
 
+/**
+ * Structural token-tree constraint: every leaf must be a {@link TokenLeaf} and
+ * every nested object a token tree.
+ *
+ * This is a *recursive structural* check rather than `L extends TokenTree`. A
+ * `TokenTree` index-signature constraint would reject named interfaces (they get
+ * no implicit index signature), so an author writing
+ *
+ *   interface Brand { color: { bg: string } }
+ *   createThemeTokens<Brand>({ light: … })
+ *
+ * would hit `TS2344` even though the shape is perfectly valid (M18 C7).
+ */
+export type TokenShape<T> = {
+  readonly [K in keyof T]: T[K] extends TokenLeaf
+    ? TokenLeaf
+    : T[K] extends object
+      ? TokenShape<T[K]>
+      : never;
+};
+
 /** The ref tree mirrors the input shape; every leaf becomes a `var(--…)` string. */
 export type TokenRefs<T> = {
   readonly [K in keyof T]: T[K] extends TokenLeaf
     ? string
-    : T[K] extends TokenTree
+    : T[K] extends object
       ? TokenRefs<T[K]>
       : never;
 };
 
-export interface ThemeTokenDef<L extends TokenTree> {
+export interface ThemeTokenDef<L> {
   /** Base (light) token values — required; defines the full token surface. */
   readonly light: L;
   /** Dark overrides — a partial subset; unlisted tokens inherit the light value. */
@@ -36,10 +57,14 @@ export interface ThemeTokenDef<L extends TokenTree> {
 }
 
 export type DeepPartial<T> = {
-  [K in keyof T]?: T[K] extends TokenLeaf ? TokenLeaf : T[K] extends TokenTree ? DeepPartial<T[K]> : never;
+  [K in keyof T]?: T[K] extends TokenLeaf
+    ? TokenLeaf
+    : T[K] extends object
+      ? DeepPartial<T[K]>
+      : never;
 };
 
-export interface ThemeTokens<L extends TokenTree> {
+export interface ThemeTokens<L> {
   /** Token references (`var(--…)`) mirroring the declared tree. */
   readonly ref: TokenRefs<L>;
   /** The generated CSS for `:root` and `[data-theme="dark"]`. */
@@ -81,33 +106,65 @@ function buildRefs(tree: TokenTree, path: readonly string[]): unknown {
   return out;
 }
 
-/** Deterministic identity for a token block (content hash of light+dark). */
-function tokenIdentity(def: ThemeTokenDef<TokenTree>): string {
-  const json = JSON.stringify({ light: def.light, dark: def.dark ?? null });
+/**
+ * Deterministic identity for a token block (content hash of light+dark).
+ *
+ * The hash walks a *canonical* serialization with keys sorted at every level, so
+ * two semantically identical token trees produce the same identity (and thus one
+ * `:root` block) regardless of object key insertion order (M18 C2). CSS output is
+ * already emitted in sorted-key order, so identity and CSS stay in agreement.
+ */
+function tokenIdentity(def: ThemeTokenDef<unknown>): string {
+  const tree = def.light as TokenTree;
+  const dark = def.dark as { readonly [key: string]: unknown } | undefined;
+  const json = JSON.stringify({
+    light: canonicalTokenTree(tree),
+    dark: dark === undefined ? null : canonicalTokenTree(dark as unknown as TokenTree),
+  });
   let h = 0x811c9dc5;
   for (let i = 0; i < json.length; i++) { h ^= json.charCodeAt(i); h = Math.imul(h, 0x01000193); }
   return `t-${(h >>> 0).toString(36)}`;
+}
+
+/** Serialize a token tree with keys sorted at each level (order-independent). */
+function canonicalTokenTree(tree: TokenTree): unknown {
+  const out: Record<string, unknown> = {};
+  for (const key of Object.keys(tree).sort()) {
+    const v = tree[key];
+    out[key] = isLeaf(v) ? v : canonicalTokenTree(v as TokenTree);
+  }
+  return out;
 }
 
 /**
  * Declare a set of design tokens. Returns typed references and registers the
  * generated `:root` / `[data-theme="dark"]` CSS in the shared registry (idempotent).
  */
-export function createThemeTokens<L extends TokenTree>(def: ThemeTokenDef<L>): ThemeTokens<L> {
-  const id = tokenIdentity(def);
+export function createThemeTokens<L extends TokenShape<L>>(def: ThemeTokenDef<L>): ThemeTokens<L> {
+  const id = tokenIdentity(def as ThemeTokenDef<unknown>);
 
   let root = '';
-  walkTokens(def.light, [], (name, value) => { root += `${name}:${value};`; });
+  const names: string[] = [];
+  walkTokens(def.light as unknown as TokenTree, [], (name, value) => {
+    root += `${name}:${value};`;
+    names.push(name);
+  });
   let dark = '';
-  if (def.dark) walkTokens(def.dark as TokenTree, [], (name, value) => { dark += `${name}:${value};`; });
+  if (def.dark) {
+    walkTokens(def.dark as unknown as TokenTree, [], (name, value) => { dark += `${name}:${value};`; });
+  }
 
   let css = root.length > 0 ? `:root{${root}}` : '';
   if (dark.length > 0) css += `[data-theme="dark"]{${dark}}`;
 
   styleRegistry.register(id, 'tokens', css);
+  // Remember the token surface this identity declares and the CSS block declaring
+  // it. The catalog survives registry resets so a reset that clears this CSS can
+  // restore it while `var(--…)` references remain in style rules (M18 C1/C3).
+  styleRegistry.registerTokenVariables(id, names, css);
 
   return {
-    ref: buildRefs(def.light, []) as TokenRefs<L>,
+    ref: buildRefs(def.light as unknown as TokenTree, []) as TokenRefs<L>,
     css,
     id,
   };

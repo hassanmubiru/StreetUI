@@ -29,6 +29,14 @@ import type {
   ListOptions,
   PortalOptions,
   OverlayOptions,
+  TextareaOptions,
+  SelectOptions,
+  OptionOptions,
+  ChoiceOptions,
+  LabelOptions,
+  LabelTarget,
+  SelectDSL,
+  LabelDSL,
   A11yOptions,
   Bindable,
   BindableText,
@@ -41,6 +49,7 @@ import type {
   ContainerBuilder as ContainerBuilderFn,
   FormBuilder,
   ListBuilder,
+  SelectBuilder as SelectBuilderFn,
 } from './dsl-types.js';
 import type {
   ComponentContext,
@@ -311,6 +320,17 @@ class ContentBuilderBase implements ContentDSL {
     if (options.placeholder !== undefined) props['placeholder'] = options.placeholder;
     if (options.class !== undefined) props['class'] = options.class;
     if (options.id !== undefined) props['id'] = options.id;
+    // Native form participation. `name` is what files the value under a key in
+    // `FormData`/autofill; the constraint attributes let the browser validate
+    // before submit. They are plain attributes applied by the renderer's generic
+    // attribute pass — no input-specific renderer code is involved.
+    if (options.name !== undefined) props['name'] = options.name;
+    if (options.required !== undefined) props['required'] = options.required;
+    if (options.autoComplete !== undefined) props['autocomplete'] = options.autoComplete;
+    if (options.min !== undefined) props['min'] = options.min;
+    if (options.max !== undefined) props['max'] = options.max;
+    if (options.step !== undefined) props['step'] = options.step;
+    if (options.inputMode !== undefined) props['inputmode'] = options.inputMode;
     applyA11yProps(props, options);
     const nodeOpts: { key?: string; props: Props; parent: GraphNode } = {
       props,
@@ -392,6 +412,153 @@ class ContentBuilderBase implements ContentDSL {
     applyA11yProps(props, options);
     const node = this._graph.createNode('code', { parent: this._node, props });
     const resolved = bindValue<TextValue>(this._graph, node, 'text', source);
+    node.setProp('text', resolved);
+  }
+
+  /**
+   * Multi-line text control (native `<textarea>`). The value rides the `value`
+   * prop like `input()`, but the mount branch writes it as **element text** —
+   * `value="…"` is invalid for `<textarea>` — and re-asserts the `.value`
+   * property. Controlled-only: `value` + `onChange`, no two-way `bind`.
+   */
+  textarea(options: TextareaOptions = {}): void {
+    const props: Props = {};
+    if (options.placeholder !== undefined) props['placeholder'] = options.placeholder;
+    if (options.name !== undefined) props['name'] = options.name;
+    if (options.required !== undefined) props['required'] = options.required;
+    if (options.autoComplete !== undefined) props['autocomplete'] = options.autoComplete;
+    if (options.rows !== undefined) props['rows'] = options.rows;
+    if (options.cols !== undefined) props['cols'] = options.cols;
+    if (options.maxLength !== undefined) props['maxlength'] = options.maxLength;
+    if (options.class !== undefined) props['class'] = options.class;
+    if (options.id !== undefined) props['id'] = options.id;
+    applyA11yProps(props, options);
+    const nodeOpts: { key?: string; props: Props; parent: GraphNode } = {
+      props,
+      parent: this._node,
+    };
+    if (options.id !== undefined) nodeOpts.key = options.id;
+    const node = this._graph.createNode('textarea', nodeOpts);
+
+    if (options.value !== undefined) {
+      const resolved = bindValue(this._graph, node, 'value', options.value);
+      node.setProp('value', resolved);
+    }
+    if (options.disabled !== undefined) {
+      const resolved = bindValue(this._graph, node, 'disabled', options.disabled);
+      node.setProp('disabled', resolved);
+    }
+    if (options.onChange !== undefined) {
+      const handlerKey = `change:${node.id}`;
+      this._graph.registerHandler(handlerKey, options.onChange as () => unknown);
+      node.addEvent({ type: 'change', handlerKey });
+    }
+  }
+
+  /**
+   * Native `<select>` whose choices are child `option()` nodes. The `change`
+   * event carries a `string`, or a `string[]` when `multiple` is set (derived in
+   * the renderer's event wiring from the node type + `multiple` prop).
+   */
+  select(builder: SelectBuilderFn, options: SelectOptions = {}): void {
+    const props: Props = {};
+    if (options.name !== undefined) props['name'] = options.name;
+    if (options.required !== undefined) props['required'] = options.required;
+    if (options.multiple !== undefined) props['multiple'] = options.multiple;
+    if (options.size !== undefined) props['size'] = options.size;
+    if (options.class !== undefined) props['class'] = options.class;
+    if (options.id !== undefined) props['id'] = options.id;
+    applyA11yProps(props, options);
+    const nodeOpts: { key?: string; props: Props; parent: GraphNode } = {
+      props,
+      parent: this._node,
+    };
+    if (options.id !== undefined) nodeOpts.key = options.id;
+    const node = this._graph.createNode('select', nodeOpts);
+
+    if (options.value !== undefined) {
+      const resolved = bindValue(this._graph, node, 'value', options.value);
+      node.setProp('value', resolved);
+    }
+    if (options.disabled !== undefined) {
+      const resolved = bindValue(this._graph, node, 'disabled', options.disabled);
+      node.setProp('disabled', resolved);
+    }
+    if (options.onChange !== undefined) {
+      const handlerKey = `change:${node.id}`;
+      this._graph.registerHandler(handlerKey, options.onChange as () => unknown);
+      node.addEvent({ type: 'change', handlerKey });
+    }
+
+    builder(new SelectBuilderImpl(node, this._graph));
+  }
+
+  /**
+   * Checkbox with a visible label. Emits a composite
+   * `<label><input type="checkbox"><span>label</span></label>`: a `label` node
+   * containing the `checkbox` input plus a text node. Wrapping gives the control
+   * an accessible name with no id juggling (see the label branch in mount.ts).
+   */
+  choice(label: BindableText, options: ChoiceOptions = {}): void {
+    this._choice('checkbox', label, options);
+  }
+
+  /** Radio button with a visible label. Same composite structure as `choice()`. */
+  radio(label: BindableText, options: ChoiceOptions = {}): void {
+    this._choice('radio', label, options);
+  }
+
+  private _choice(type: 'checkbox' | 'radio', label: BindableText, options: ChoiceOptions): void {
+    const labelProps: Props = {};
+    if (options.class !== undefined) labelProps['class'] = options.class;
+    if (options.id !== undefined) labelProps['id'] = options.id;
+    applyA11yProps(labelProps, options);
+    const labelNode = this._graph.createNode('label', { parent: this._node, props: labelProps });
+
+    const inputProps: Props = { inputType: type };
+    if (options.name !== undefined) inputProps['name'] = options.name;
+    if (options.value !== undefined) inputProps['value'] = options.value;
+    if (options.required !== undefined) inputProps['required'] = options.required;
+    const inputNode = this._graph.createNode(type, { parent: labelNode, props: inputProps });
+
+    if (options.checked !== undefined) {
+      const resolved = bindValue(this._graph, inputNode, 'checked', options.checked);
+      inputNode.setProp('checked', resolved);
+    }
+    if (options.disabled !== undefined) {
+      const resolved = bindValue(this._graph, inputNode, 'disabled', options.disabled);
+      inputNode.setProp('disabled', resolved);
+    }
+    if (options.onChange !== undefined) {
+      const handlerKey = `change:${inputNode.id}`;
+      this._graph.registerHandler(handlerKey, options.onChange as () => unknown);
+      inputNode.addEvent({ type: 'change', handlerKey });
+    }
+
+    // The visible label text: a text node sibling of the input, inside <label>.
+    const textNode = this._graph.createNode('text', { parent: labelNode });
+    const resolved = bindValue<TextValue>(this._graph, textNode, 'text', label);
+    textNode.setProp('text', resolved);
+  }
+
+  /**
+   * Native `<label>`. Two forms, disambiguated by the content's runtime type:
+   * a string/number/boolean (or a text signal) renders bare label text; a
+   * function is a child builder filling the label with arbitrary content.
+   */
+  label(content: LabelTarget, options: LabelOptions = {}): void {
+    const props: Props = {};
+    if (options.for !== undefined) props['for'] = options.for;
+    if (options.class !== undefined) props['class'] = options.class;
+    if (options.id !== undefined) props['id'] = options.id;
+    applyA11yProps(props, options);
+    const node = this._graph.createNode('label', { parent: this._node, props });
+
+    if (typeof content === 'function') {
+      content(new LabelBuilderImpl(node, this._graph));
+      return;
+    }
+    const resolved = bindValue<TextValue>(this._graph, node, 'text', content);
     node.setProp('text', resolved);
   }
 }
@@ -895,6 +1062,24 @@ class ContainerBuilderBase extends ContentBuilderBase implements ContainerDSL {
 export class SectionBuilderImpl extends ContainerBuilderBase implements SectionDSL {}
 export class ContainerBuilderImpl extends ContainerBuilderBase implements ContainerDSL {}
 export class FormBuilderImpl extends ContainerBuilderBase implements FormDSL {}
+class LabelBuilderImpl extends ContainerBuilderBase implements LabelDSL {}
+
+/** Child scope for `select()` — a content scope that also accepts `option()`. */
+class SelectBuilderImpl extends ContentBuilderBase implements SelectDSL {
+  option(label: BindableText, options: OptionOptions): void {
+    const props: Props = { value: options.value };
+    if (options.disabled !== undefined) props['disabled'] = options.disabled;
+    if (options.selected !== undefined) props['selected'] = options.selected;
+    if (options.class !== undefined) props['class'] = options.class;
+    if (options.id !== undefined) props['id'] = options.id;
+    applyA11yProps(props, options);
+    const node = this._graph.createNode('option', { parent: this._node, props });
+    // `label` is in SKIP_PROP_KEYS, so the option mount branch owns writing it
+    // as the element's text; a bound label flows through patch's `label` case.
+    const resolved = bindValue<TextValue>(this._graph, node, 'label', label);
+    node.setProp('label', resolved);
+  }
+}
 
 export class ListBuilderImpl extends ContentBuilderBase implements ListDSL {
   item(key: string, builder: ContainerBuilderFn, options: ContainerOptions = {}): void {

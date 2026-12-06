@@ -18,11 +18,26 @@
 export {
   renderToString,
   renderHead,
+  renderStyles,
   serializeState,
   readState,
   STATE_MARKER_ATTR,
 } from '@streetui/renderer';
-export type { RenderToStringOptions } from '@streetui/renderer';
+export type { RenderToStringOptions, RenderStylesOptions } from '@streetui/renderer';
+
+// Design tokens + the shared CSS rule registry: server entry points emit the
+// token variables/rules with `renderStyles()` and read the same registry the
+// authoring API populated, so SSR styling needs no browser-barrel import (M18 C5).
+export { createThemeTokens, tokens, styleRegistry, StyleRegistry } from '@streetui/core';
+export type {
+  ThemeTokenDef,
+  ThemeTokens,
+  TokenTree,
+  TokenRefs,
+  TokenLeaf,
+  DeepPartial,
+  StyleBand,
+} from '@streetui/core';
 
 // The DOM adapter used to render on the server (no live browser DOM).
 export { ServerDOMAdapter } from '@streetui/dom';

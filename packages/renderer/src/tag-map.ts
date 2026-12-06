@@ -13,6 +13,14 @@ const TAG_MAP: Partial<Record<SemanticNodeType, string>> = {
   text: 'span',
   button: 'button',
   input: 'input',
+  textarea: 'textarea',
+  select: 'select',
+  option: 'option',
+  // Checkbox and radio share the `<input>` element; the mount/hydrate branches
+  // set the distinguishing `type` attribute. One graph node → one element.
+  checkbox: 'input',
+  radio: 'input',
+  label: 'label',
   form: 'form',
   list: 'ul',
   'list-item': 'li',

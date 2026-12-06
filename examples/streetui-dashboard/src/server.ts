@@ -3,8 +3,7 @@
  * non-asset requests. It renders the requested route to HTML and embeds the
  * state snapshot used to hydrate the identical app in the browser.
  */
-import { renderToString, serializeState } from 'streetui/server';
-import { renderStyles } from 'streetui';
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
 import { createState, compileApp, snapshot, viewForPath, STATE_KEY } from './app.js';
 import { createServerDataSource } from './http-patterns.js';
 

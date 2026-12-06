@@ -104,8 +104,12 @@ Report: `benchmarks/results/toolchain/node-matrix.json`. Evidence label: `local-
 
 Now that 3.3.1 is published, the **delta pass** can execute:
 ```bash
-node scripts/reconcile-registry.mjs --mode delta --version 3.3.1 --tarballs /tmp/kilo/m15-14-candidate-3.3.1
+node scripts/reconcile-registry.mjs --version 3.3.1 --candidate /tmp/kilo/m15-14-candidate-3.3.1
 ```
+
+The script takes `--version`/`--candidate`/`--output`; there is no `--mode` or
+`--tarballs` flag — the baseline and delta passes are two invocations of the
+same command with different `--version`/`--candidate` pairs.
 
 ### 7.2 GitHub Actions Billing Lock
 

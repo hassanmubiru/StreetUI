@@ -29,15 +29,16 @@ If you host StreetUI inside your own server, render on the server via the
 ```ts
 // server
 import { compile } from 'streetui';
-import { renderToString, renderHead, serializeState, ServerDOMAdapter } from 'streetui/server';
+import { renderToString, renderHead, renderStyles, serializeState, ServerDOMAdapter } from 'streetui/server';
 
 const compiled = compile(app);
 const body = renderToString(compiled);      // HTML for #app
 const head = renderHead(compiled);           // <title>/<meta>/<link> from head()
+const styles = renderStyles();               // design-token variables + registered CSS rules
 const state = serializeState(/* … */);       // seed for hydration
 
 const html = `<!doctype html>
-<html><head>${head}</head>
+<html><head>${head}${styles}</head>
 <body><div id="app">${body}</div>
 <script type="module" src="/client.js"></script></body></html>`;
 ```
@@ -49,10 +50,10 @@ import { createRenderer, BrowserDOMAdapter, compile } from 'streetui';
 ```
 
 The public subpaths are `streetui` (client + shared), `streetui/server`
-(SSR: `renderToString`, `renderHead`, `serializeState`, `ServerDOMAdapter`) and
-`streetui/testing`. This checkout also adds `streetui/diagnostics` (opt-in
-compiler diagnostics, kept off the runtime barrel on purpose); that subpath is
-**unreleased and is not in npm 3.2.2**. Nothing else is public.
+(SSR: `renderToString`, `renderHead`, `renderStyles`, `serializeState`,
+`ServerDOMAdapter`, plus the design-token registry used to emit styling) and
+`streetui/testing`. `streetui/diagnostics` (opt-in compiler diagnostics, kept off
+the runtime barrel on purpose) is available since `3.3.0`. Nothing else is public.
 
 ## What must not reach the browser
 

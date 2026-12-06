@@ -128,14 +128,16 @@ export function buildSettings(page: PageDSL, deps: AppDeps): void {
       f.button(i18n.t('reset'), { id: 'settings-reset', onClick: () => form.reset() });
     }, { id: 'settings-form' });
 
-    // modal / dialog — mounted reactively via `when`
+    // Confirmation dialog — native overlay primitive (role=dialog, aria-modal,
+    // focus trap, Escape-to-close, portal to document.body).
     s.button(i18n.t('openModal'), { id: 'open-modal', onClick: () => modalOpen.set(true) });
-    s.when(modalOpen, (m) => {
-      m.section('modal', (d) => {
-        d.text('Are you sure?', { id: 'modal-body' });
-        d.button(i18n.t('confirm'), { id: 'modal-confirm', onClick: () => { deps.notify('confirmed'); modalOpen.set(false); } });
-        d.button(i18n.t('cancel'), { id: 'modal-cancel', onClick: () => modalOpen.set(false) });
-      }, { id: 'modal' });
+    s.dialog('settings-modal', {
+      open: modalOpen,
+      onClose: () => modalOpen.set(false),
+    }, (d) => {
+      d.text('Are you sure?', { id: 'modal-body' });
+      d.button(i18n.t('confirm'), { id: 'modal-confirm', onClick: () => { deps.notify('confirmed'); modalOpen.set(false); } });
+      d.button(i18n.t('cancel'), { id: 'modal-cancel', onClick: () => modalOpen.set(false) });
     });
   }, { id: 'route-settings' });
 }

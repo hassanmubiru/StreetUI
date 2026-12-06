@@ -9,6 +9,8 @@
  * SSR, hydration, the router, forms, i18n and context are all reachable and
  * functional from the single public surface.
  */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import {
   VERSION,
@@ -47,9 +49,13 @@ import { render, findByRole, waitFor } from 'streetui/testing';
 
 const flush = () => new Promise<void>((r) => setTimeout(r, 0));
 
+const expectedVersion = JSON.parse(
+  readFileSync(join(import.meta.dirname, '..', 'package.json'), 'utf8'),
+).version;
+
 describe('streetui — single import surface', () => {
   it('exposes the framework version', () => {
-    expect(VERSION).toBe('3.2.2');
+    expect(VERSION).toBe(expectedVersion);
   });
 
   it('exposes every headline API from one import (no @streetui/* needed)', () => {

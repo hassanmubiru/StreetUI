@@ -1,6 +1,6 @@
 {
   "name": "streetui",
-  "version": "3.3.1",
+  "version": "3.4.0",
   "private": true,
   "description": "StreetUI — TypeScript-first semantic application framework with its own renderer",
   "scripts": {
@@ -26,6 +26,8 @@
     "release:smoke": "node scripts/consumer-smoke.mjs",
     "release:publish": "node scripts/publish-packages.mjs",
     "release:publish:dry": "node scripts/publish-packages.mjs --dry-run",
+    "release:promote": "node scripts/promote-packages.mjs",
+    "release:promote:dry": "node scripts/promote-packages.mjs --dry-run",
     "release:browser": "node scripts/browser-harness.mjs",
     "check:bundle": "node scripts/bundle-budget.mjs",
     "readmes": "node scripts/generate-readmes.mjs"

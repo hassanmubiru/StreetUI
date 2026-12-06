@@ -43,6 +43,9 @@ describe('performance app — SSR + hydration', () => {
 
     const host = document.createElement('div');
     host.innerHTML = island.html; // <div id="app">…</div> + state script
+    // The real document (`renderDocument`) ships the managed stylesheet in the
+    // head; hydrate() adopts such a block instead of creating a new one.
+    document.head.insertAdjacentHTML('beforeend', island.styles);
     const app = host.querySelector('#app')!;
 
     const { adapter, c } = countingAdapter();
@@ -56,6 +59,7 @@ describe('performance app — SSR + hydration', () => {
     expect(c.createElement).toBe(0);
     expect(c.createTextNode).toBe(0);
     handle.unmount();
+    document.head.querySelector('style[data-streetui-css]')?.remove();
   });
 });
 
@@ -103,5 +107,32 @@ describe('performance app — form + fine-grained controls', () => {
     expect(deps.toggledCount.peek()).toBe(1);
     expect(deps.toggles[3]!.peek()).toBe(true);
     expect(deps.toggles[0]!.peek()).toBe(false);
+  });
+});
+
+describe('performance app — settings confirmation dialog', () => {
+  it('opens a portaled modal dialog and closes it via the cancel button', () => {
+    const deps = createDeps(SMALL);
+    const container = document.createElement('div');
+    document.body.appendChild(container);
+    const applet = mountPerfApp(container, { path: '/settings', deps });
+
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+
+    (document.getElementById('open-modal') as HTMLButtonElement).click();
+
+    const panel = document.body.querySelector('[role="dialog"]');
+    expect(panel).not.toBeNull();
+    expect(panel!.getAttribute('aria-modal')).toBe('true');
+    // Dialog content is portaled to the body, not nested in the app container.
+    expect(container.contains(document.getElementById('modal-body'))).toBe(false);
+    expect(document.getElementById('modal-body')).not.toBeNull();
+
+    (document.getElementById('modal-cancel') as HTMLButtonElement).click();
+    expect(document.body.querySelector('[role="dialog"]')).toBeNull();
+    expect(deps.modalOpen.peek()).toBe(false);
+
+    applet.unmount();
+    container.remove();
   });
 });

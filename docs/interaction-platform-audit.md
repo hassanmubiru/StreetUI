@@ -1,5 +1,13 @@
 # StreetUI — Interaction Platform Capability Audit (§1)
 
+> **SUPERSEDED.** This document is a dated record and is internally
+> inconsistent: it reports overlay transitions as shipped COMPLETE in one section
+> and all transitions as MISSING in another. Every capability it lists as MISSING
+> now ships with tests. See
+> [`roadmap/m16-framework-completion.md`](./roadmap/m16-framework-completion.md)
+> for the current capability record. The body below is kept unmodified as a
+> historical record.
+
 **Scope:** transitions, animation lifecycle, accessibility primitives, keyboard
 interaction, focus orchestration, live regions, component interaction state,
 and DevTools interaction inspection — the surface targeted by the "Transitions,

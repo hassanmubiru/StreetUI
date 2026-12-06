@@ -84,6 +84,7 @@ export function createRouter(options: RouterOptions): Router {
         params: matched.params,
         query,
         route: matched.route,
+        meta: matched.route.meta ?? {},
         // A catch-all `*` match is the 404 route whether user-supplied or built-in.
         isFallback: matched.route.path === '*',
       };
@@ -98,6 +99,7 @@ export function createRouter(options: RouterOptions): Router {
       params: fallbackParams,
       query,
       route: fallback,
+      meta: fallback.meta ?? {},
       isFallback: true,
     };
   };

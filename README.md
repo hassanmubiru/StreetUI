@@ -14,7 +14,7 @@ No React. No Vue. No virtual DOM. No JSX. No second reactive system.
 DSL → Compiler → Semantic Application Graph → Runtime → Renderer → DOM
 ```
 
-Current version: **3.2.2** · [Changelog](CHANGELOG.md) · [npm](https://www.npmjs.com/package/streetui) · [GitHub](https://github.com/hassanmubiru/StreetUI)
+Current coordinated version: **3.4.0** (release candidate; latest npm release remains **3.3.1**) · [Changelog](CHANGELOG.md) · [npm](https://www.npmjs.com/package/streetui) · [GitHub](https://github.com/hassanmubiru/StreetUI)
 
 ---
 
@@ -40,9 +40,9 @@ import {
 
 Curated subpaths (still just `npm install streetui`):
 
-- `streetui/server` — `renderToString`, `renderHead`, `ServerDOMAdapter`, `inspectComponents`, `inspectInteractions`, `renderDevToolsReport`
+- `streetui/server` — `renderToString`, `renderHead`, `renderStyles`, `ServerDOMAdapter`, `inspectComponents`, `inspectInteractions`, `renderDevToolsReport`
 - `streetui/testing` — `render`, `findByRole`, `waitFor`, `renderServerThenHydrate`, `renderComponent`, `findComponent`, `trigger`
-- `streetui/diagnostics` — **unreleased in this checkout; not in npm 3.2.2**. Opt-in compiler diagnostics: `analyzeGraph`, `inspectCompilation`, `formatInspection` (kept out of the runtime barrel). A verified example is in [`packages/streetui/README.md`](packages/streetui/README.md#unreleased-diagnostics-example).
+- `streetui/diagnostics` — opt-in compiler diagnostics: `analyzeGraph`, `inspectCompilation`, `formatInspection` (kept out of the runtime barrel). Available since `3.3.0`. A verified example is in [`packages/streetui/README.md`](packages/streetui/README.md#diagnostics-example).
 
 ---
 
@@ -324,11 +324,12 @@ server DOM in place), and per-route `<head>` metadata.
 
 ```ts
 // server
-import { renderToString, renderHead } from 'streetui/server';
+import { renderToString, renderHead, renderStyles } from 'streetui/server';
 
 const compiled = compile(app);
 const html = renderToString(compiled);
 const head = renderHead(compiled, { title: 'My App' });
+const styles = renderStyles(); // token variables + registered CSS; emit in <head>
 
 // client — adopts server DOM, no recreation
 import { hydrate } from 'streetui';
@@ -451,26 +452,20 @@ results are never reported as GitHub CI.
 ## Versioning & release
 
 Every public package shares one coordinated version. The v1.0 public surface is
-frozen; every addition since then is purely additive. This checkout is currently
-at **3.2.2** across the public packages (`streetui`, `@streetui/cli`, …).
+frozen; every addition since then is purely additive. The published release is
+**3.3.1** across the public packages (`streetui`, `@streetui/cli`, …).
 
 ```bash
 npm install streetui            # latest published release on npm
-npm install streetui@3.2.2      # pin a specific published release
+npm install streetui@3.3.1      # pin a specific published release
 ```
 
-`3.2.2` is published on npm and verified from the real registry on Node 18, 20,
-22 and 24. It fixes the Node 18 SSR defect that `3.2.1` shipped
-(`docs/toolchain/m13-report.md`) and the release-pipeline defects that let it ship
-(`docs/toolchain/m14-report.md`). Changes after this release are **unreleased** —
-see `CHANGELOG.md`.
-
-Unreleased work since `3.2.2` is verification and hardening, not a new release:
-one real declaration defect (`streetui/diagnostics` was referenced but not
-declared), the `mutation` cancellation contract, real HTTP integration in the
-dashboard reference app, shared exit semantics for every harness, dependency and
-public-API audits, and sampled performance measurement. Details:
-`docs/toolchain/m15-report.md`.
+`3.3.1` is published on npm. It carries the M13–M15 hardening work: the Node 18
+SSR dependency fix (`docs/toolchain/m13-report.md`), the release-integrity gates
+(`docs/toolchain/m14-report.md`), the CI/ecosystem reliability work
+(`docs/toolchain/m15-report.md`), and the `streetui/diagnostics` declaration
+defect fix. `3.3.0` (2026-11-26) introduced `streetui/diagnostics` and the
+`mutation` cancellation contract; see `CHANGELOG.md` for the full history.
 
 - [Changelog](CHANGELOG.md)
 - [Public API statement](docs/api-v1.0.md)

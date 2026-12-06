@@ -58,3 +58,35 @@ describe.each([50, 100, 200])('form memory stress — %i instances', (N) => {
     }
   });
 });
+
+describe('form memory — async validator installed', () => {
+  it('dispose releases every observer and in-flight async work', async () => {
+    let resolveCheck: ((verdict: string | undefined) => void) | undefined;
+    const validate = (): Promise<string | undefined> =>
+      new Promise<string | undefined>((resolve) => {
+        resolveCheck = resolve;
+      });
+
+    const form = createForm({
+      initialValues: { handle: '' },
+      validators: { handle: validate },
+      onSubmit: async () => {},
+    });
+    form.field('handle').value.set('pending');
+    expect(form.field('handle').pending.get()).toBe(true);
+
+    // Force the deriveds to register as consumers before tearing down.
+    form.errors.get();
+    form.valid.get();
+    form.values.get();
+
+    form.dispose();
+    expect(observerCount(form.field('handle').value)).toBe(0);
+
+    // A late resolution must not throw or write into the disposed form.
+    resolveCheck?.('late');
+    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    expect(form.field('handle').asyncError.get()).toBeUndefined();
+    expect(form.field('handle').pending.get()).toBe(false);
+  });
+});

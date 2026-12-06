@@ -1,5 +1,13 @@
 # StreetUI Component & Composition Model — Audit (§2)
 
+> **SUPERSEDED.** This document is a dated record. Its central claim — that there
+> is "no component primitive in use anywhere" — no longer holds: `component()` is
+> implemented in `packages/dsl/src/component.ts` and used by the dashboard and
+> website examples. See
+> [`roadmap/m16-framework-completion.md`](./roadmap/m16-framework-completion.md)
+> for the current capability record. The body below is kept unmodified as a
+> historical record.
+
 **Purpose.** Before designing or implementing any component abstraction, inspect how the
 existing StreetUI applications actually compose reusable UI, and identify the *real*
 pain points that a first-class component model would remove. Per the mission's §2

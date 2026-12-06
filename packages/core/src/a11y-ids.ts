@@ -37,8 +37,12 @@ export interface A11yIds {
   readonly title: string;
   /**
    * Id for a control that triggers a popup (button/summary). Pair with
-   * `controls` on the popup it opens (`ariaControls: ids.controls`,
-   * `ariaExpanded: open`).
+   * `controls` on the popup it opens (`ariaControls: ids.controls`).
+   *
+   * `ariaExpanded` is a **static** boolean attribute: pass the current boolean
+   * (`ariaExpanded: isOpen`), not a signal. Reactive ARIA (binding an
+   * `aria-expanded` attribute to a signal) is not supported yet; re-render the
+   * node when the state changes, or set the attribute imperatively.
    */
   readonly trigger: string;
   /** Id for a popup/region a `trigger` controls (target of `aria-controls`). */
@@ -59,10 +63,12 @@ export interface A11yIds {
  * text('Email', { id: ids.label });
  *
  * @example
- * // A menu button that controls its popup, wired by shared ids:
+ * // A menu button that controls its popup, wired by shared ids.
+ * // ARIA attributes are static: pass a plain boolean, not a signal.
+ * let open = false;
  * const m = a11yIds('actions');
  * button('Actions', { id: m.trigger, ariaControls: m.controls, ariaExpanded: open });
- * page.dropdown('menu', { open, id: m.controls }, (d) => { … });
+ * page.dropdown('menu', { open: () => open, id: m.controls }, (d) => { … });
  */
 export function a11yIds(base: string): A11yIds {
   const token = toIdToken(base);

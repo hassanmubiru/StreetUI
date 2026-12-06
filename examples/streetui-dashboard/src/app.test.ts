@@ -93,6 +93,24 @@ describe('SSR', () => {
     expect(html).toContain('id="profile-submit"');
   });
 
+  it('renders the workspace textarea, select options, and checkbox controls', async () => {
+    const html = await renderView('settings');
+    expect(html).toContain('<textarea');
+    expect(html).toContain('id="workspace-bio-input"');
+    expect(html).toContain('rows="4"');
+    expect(html).toContain('id="workspace-visibility-input"');
+    expect(html).toContain('<option value="public">Public</option>');
+    expect(html).toContain('<option value="members" selected>Members only</option>');
+    expect(html).toContain('<option value="private">Private</option>');
+    expect(html).toContain('id="workspace-notify-email"');
+    expect(html).toContain('id="workspace-notify-digest"');
+    expect(html).toContain('type="checkbox"');
+    expect(html).toContain('Email notifications');
+    expect(html).toContain('Weekly digest');
+    // A <textarea> must never carry a value attribute (invalid HTML).
+    expect(/<textarea[^>]*value=/.test(html)).toBe(false);
+  });
+
   it('renders the 404 view for unknown routes', async () => {
     const html = await renderView('not-found');
     expect(html).toContain('Page not found');
@@ -139,5 +157,39 @@ describe('forms', () => {
     state.passwordForm.field('next').value.set('long-enough-secret');
     await state.passwordForm.submit();
     expect(state.passwordSaved.get()).toContain('Password updated');
+  });
+
+  it('carries a select value and a checkbox boolean through to onSubmit', async () => {
+    const state = createState({ view: 'settings' });
+    const ws = state.workspaceForm;
+    ws.field('organization').value.set('Acme');
+    ws.field('slug').value.set('acme-org');
+    ws.field('bio').value.set('We ship dashboards.');
+    ws.field('visibility').value.set('private');
+    ws.field('notifyDigest').value.set(true);
+    expect(ws.field('notifyEmail').value.get()).toBe(true);
+
+    await ws.submit();
+
+    expect(Object.keys(ws.errors.get()).length).toBe(0);
+    expect(ws.status.get()).toBe('success');
+    const saved = state.workspaceSaved.get();
+    expect(saved).toContain('visibility: private');
+    expect(saved).toContain('notifications: email + digest');
+    expect(saved).toContain('bio: “We ship dashboards.”');
+  });
+
+  it('rejects a workspace bio longer than 280 characters', async () => {
+    const state = createState({ view: 'settings' });
+    const ws = state.workspaceForm;
+    ws.field('organization').value.set('Acme');
+    ws.field('slug').value.set('acme-org');
+    ws.field('bio').value.set('x'.repeat(281));
+
+    await ws.submit();
+
+    expect(ws.status.get()).toBe('validationFailed');
+    expect(ws.errors.get().bio).toBeDefined();
+    expect(state.workspaceSaved.get()).toBe('');
   });
 });

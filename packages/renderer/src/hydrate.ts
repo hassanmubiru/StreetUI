@@ -36,6 +36,7 @@ import {
   buttonUpdate,
   linkUpdate,
 } from './mount.js';
+import { textareaUpdate, optionUpdate } from './update-factories.js';
 
 /** Hydrate the whole application graph against `ctx.container`. */
 export function hydrateGraph(ctx: RenderContext): NodeInstance {
@@ -116,6 +117,80 @@ function hydrateNode(
       wireEvents(dom, graph, graphNode, domNode, instance);
       if (graphNode.stateRefs.length !== 0) {
         wireSignalBindings(ctx, graphNode, instance, buttonUpdate(dom, domNode));
+      }
+      return instance;
+    }
+
+    case 'textarea': {
+      // Server wrote the value as element text; adopt it, then re-assert the live
+      // `.value` property so it matches the bound value exactly.
+      const instance = new NodeInstance(graphNode, domNode);
+      ctx.instances.set(graphNode.id, instance);
+      const value = graphNode.getProp('value');
+      if (value !== undefined) dom.setProperty(domNode, 'value', String(value));
+      wireEvents(dom, graph, graphNode, domNode, instance);
+      if (graphNode.stateRefs.length !== 0) {
+        wireSignalBindings(ctx, graphNode, instance, textareaUpdate(dom, domNode));
+      }
+      return instance;
+    }
+
+    case 'select': {
+      // Adopt the <select>, hydrate its <option> children positionally, then
+      // re-assert `.value` and wire change/bindings.
+      const instance = new NodeInstance(graphNode, domNode);
+      ctx.instances.set(graphNode.id, instance);
+      hydrateChildren(ctx, graphNode, instance, domNode, path);
+      const value = graphNode.getProp('value');
+      if (value !== undefined && !Array.isArray(value)) {
+        dom.setProperty(domNode, 'value', String(value));
+      }
+      wireEvents(dom, graph, graphNode, domNode, instance);
+      if (graphNode.stateRefs.length !== 0) {
+        wireSignalBindings(ctx, graphNode, instance, inputUpdate(dom, domNode));
+      }
+      return instance;
+    }
+
+    case 'option': {
+      // Leaf <option>. The `selected` property/attribute is already in the server
+      // markup; re-assert it as a property when the prop says so.
+      const instance = new NodeInstance(graphNode, domNode);
+      ctx.instances.set(graphNode.id, instance);
+      if (graphNode.getProp('selected') === true) dom.setProperty(domNode, 'selected', true);
+      if (graphNode.stateRefs.length !== 0) {
+        wireSignalBindings(ctx, graphNode, instance, optionUpdate(dom, domNode));
+      }
+      return instance;
+    }
+
+    case 'checkbox':
+    case 'radio': {
+      // Bare <input>. `value` was serialized as an attribute; re-assert `checked`
+      // as a live property (a static checked is already in the markup).
+      const instance = new NodeInstance(graphNode, domNode);
+      ctx.instances.set(graphNode.id, instance);
+      if (graphNode.getProp('checked') === true) dom.setProperty(domNode, 'checked', true);
+      wireEvents(dom, graph, graphNode, domNode, instance);
+      if (graphNode.stateRefs.length !== 0) {
+        wireSignalBindings(ctx, graphNode, instance, inputUpdate(dom, domNode));
+      }
+      return instance;
+    }
+
+    case 'label': {
+      // Text-form labels carry the `text` prop; builder-form labels have children
+      // to hydrate. Adopt the <label>, recurse into children when present.
+      const instance = new NodeInstance(graphNode, domNode);
+      ctx.instances.set(graphNode.id, instance);
+      if (graphNode.children.length === 0) {
+        const text = graphNode.getProp('text');
+        if (text !== undefined) dom.setTextContent(domNode, String(text));
+      } else {
+        hydrateChildren(ctx, graphNode, instance, domNode, path);
+      }
+      if (graphNode.stateRefs.length !== 0) {
+        wireSignalBindings(ctx, graphNode, instance, headingUpdate(dom, domNode));
       }
       return instance;
     }

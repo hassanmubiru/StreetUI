@@ -31,7 +31,7 @@ The release set is defined once in `scripts/lib/public-packages.mjs`:
 
 `streetui` subpaths: `.`, `./server`, `./testing`, `./diagnostics`,
 `./package.json`. `@streetui/compiler` also exposes `./diagnostics`. The unified
-`streetui/diagnostics` entry is unreleased source and is not in npm 3.2.2. Every
+`streetui/diagnostics` entry is published from `3.3.0` onward. Every
 declared subpath must resolve for an external strict-TypeScript consumer; this is
 enforced by `scripts/consumer-smoke.mjs`.
 
@@ -223,3 +223,18 @@ server-only Bearer injection, read retry/`Retry-After`, and multipart upload.
 Docs: `docs/toolchain/http-integration.md`, `m15-api-consistency.md`,
 `m15-report.md`, and the controlled integration/release-preparation record in
 `m15-12-report.md`.
+
+M18 (UI foundation integrity): the renderer owns managed styles by default
+(`managedStyles: true`): mount installs one `style[data-streetui-css]` block and
+hydrate adopts the SSR block without duplicating or rewriting it;
+`managedStyles: false` is the explicit compatibility escape hatch. Use
+`installClientStyles()` / `synchronizeClientStyles()` rather than app-specific
+injectors, and `renderStyles()` from `streetui/server` for SSR emission. Token
+identity is canonical/order-independent, token declarations survive registry
+`reset()`, `system` themes track OS changes, and form/token generic constraints
+are structural rather than index-signature based. Verify C1/C3 in real browsers
+with `scripts/toolchain-managed-styles.mjs --engines chromium,firefox,webkit
+--mode both`; the packed SSR/token/type-surface proof is
+`node scripts/m18-c5-packed-check.mjs` after packing tarballs. The C1–C9 register
+and evidence are in `docs/roadmap/m18-ui-foundation-integrity.md`; it is a
+source-derived replacement register, not a recovered original review.
