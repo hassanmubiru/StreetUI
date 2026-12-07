@@ -12,10 +12,11 @@
 > 5. `promote-packages.mjs --version 3.4.0 --candidate <candidate> --tag latest` → reconciliation **19/19 MATCH**, **PROMOTION OK — 19 packages at latest@3.4.0**; live check: `latest: 3.4.0`.
 > 6. `git tag v3.4.0` pushed; GitHub Release <https://github.com/hassanmubiru/StreetUI/releases/tag/v3.4.0> created.
 >
-> Follow-up status (checked 2026-12-07T04:43–04:48Z): PR #9 merged as
-> `1925dfa83c10588b55d4d9433c13407c144ca512`; the tracked `dist/` cleanup is on
-> `main`. Website SSR remains healthy in live checks. Latest Actions runs on
-> `main` still fail before job steps because the account billing lock remains.
+> Follow-up status (checked 2026-12-07T11:24–11:51Z): PR #9 and PR #10 are
+> merged; `main` is at `9069f43128cc4e19ab6b7a71461669de807970e2` carrying the
+> tracked `dist/` cleanup and this report. Website SSR remains healthy in live
+> checks. Fresh Actions runs on final `main` still fail before job steps because
+> the account billing lock remains.
 
 The `3.4.0` candidate was verified and published from preserved artifacts. All
 19 packages are live on npm at `3.4.0`, promoted to `latest`, and GitHub Release
@@ -32,9 +33,9 @@ results are **not** `github-actions` or `npm-registry` evidence.
 | Item | Value |
 |---|---|
 | Release branch | `release-v3.4.0` at `6f09217b506598827d3990f95fe2e9b0d4439131` |
-| Main SHA | `1925dfa83c10588b55d4d9433c13407c144ca512` (PR #9 merge commit) |
+| Main SHA | `9069f43128cc4e19ab6b7a71461669de807970e2` (PR #10 merge commit) |
 | Release merge | `0b1026861913f5c0d6c527d1f82f907efd508932`; PR #8 merged 2026-12-06T10:02:50Z |
-| Follow-up | PR #9 merged 2026-12-06T20:23:56Z; generated `dist/` cleanup applied |
+| Follow-ups | PR #9 merged 2026-12-06T20:23:56Z (`dist/` cleanup); PR #10 merged 2026-12-07 (report refresh) |
 | Release tag | `v3.4.0` pushed; GitHub Release published |
 | npm registry | Sampled core, CLI, `streetui`, and `create-streetui` remain at `3.4.0`; `latest=3.4.0`, `next=3.4.0` |
 | Vercel website | Live checks 2026-12-07: `/` 200 text/html, 65,513 B; `/docs` 200 text/html, 52,729 B |
@@ -125,11 +126,13 @@ Turbo logs need a separate scope/impact review before removal.
 ### B1 — GitHub Actions billing lock (external, hard)
 Every Actions job fails to start in 2–3 s with `steps: []` and the annotation
 *"The job was not started because your account is locked due to a billing
-issue."* Reconfirmed 2026-12-07 using the public GitHub API on merged `main`
-(`1925dfa8`): CI run `47697394502` and Browser validation run `47697394521`
-failed at 2026-12-06T20:23:58Z. Every executed job has zero steps; the CI job
-annotations explicitly report the billing lock. This is the sole cause of the
-current `UNSTABLE` check state. Owner action:
+issue."* Reconfirmed 2026-12-07T11:24–11:51Z using the public GitHub API on
+final `main` (`9069f431`): CI run `47809705466` and Browser validation run
+`47809705439` failed at 2026-12-07T11:24:02Z; the report-refresh branch runs
+`47809674371` / `47809674373` failed the same way at 11:23:51Z. Every executed
+job has zero steps, and job annotations explicitly report the billing lock
+(previously verified in detail on runs `47607747240` and `47697394502`). This is
+the sole cause of the current `UNSTABLE` check state. Owner action:
 <https://github.com/settings/billing>.
 
 ### B2 — Publication: resolved
@@ -139,8 +142,9 @@ with `next`, registry-verified, promoted to `latest`, and tagged/released as
 
 ### Open follow-ups
 - **CI re-run:** blocked until the GitHub account billing lock clears. Runs
-  `47697394502` and `47697394521` failed before executing jobs; local and
-  `npm-registry` gates passed, but those are not GitHub Actions evidence.
+  `47809705466` and `47809705439` on final `main` failed before executing jobs
+  (2026-12-07T11:24Z); local and `npm-registry` gates passed, but those are not
+  GitHub Actions evidence.
 - **Tracked ignored paths:** root `node_modules/` has 9,611 tracked paths and
   `.turbo/` has 87. Vendored benchmark dependencies remain in use; root-store
   and Turbo-log cleanup need a separate scope/impact review.
@@ -154,5 +158,6 @@ with registry tarball reconciliation and live-registry consumer smoke passing.
 The candidate also passed typecheck, tests, lint, packed consumer smoke, external
 install, three-browser E2E, Node 18/20/22/24, SSR hydration, managed styles, and
 axe. GitHub Actions remains unverified because the account billing lock prevented
-jobs from starting. The tracked `dist/` cleanup is merged on `main` and verified;
+jobs from starting, most recently on final `main` (`9069f431`) at
+2026-12-07T11:24Z. The tracked `dist/` cleanup is merged on `main` and verified;
 website SSR routing was verified live and remains healthy.
