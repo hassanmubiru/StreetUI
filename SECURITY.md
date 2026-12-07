@@ -13,7 +13,7 @@ fix before public disclosure.
 ## Supported versions
 
 The latest coordinated release line is supported for security fixes. Check
-`CHANGELOG.md` for the current version (3.3.1 on npm).
+`CHANGELOG.md` for the current version (3.4.0 on npm).
 
 ## Scope and security model
 

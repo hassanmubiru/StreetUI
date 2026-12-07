@@ -8,7 +8,7 @@ transitions, accessibility platform, forms, context, i18n, SSR with static-plan
 acceleration, hydration, testing utilities, DevTools, and a CLI —
 as **one package, one import**.
 
-Current coordinated version: **3.4.0** (release candidate; latest npm release remains **3.3.1**) · [Changelog](https://github.com/hassanmubiru/StreetUI/blob/main/CHANGELOG.md)
+Current published version: **3.4.0** · [Changelog](https://github.com/hassanmubiru/StreetUI/blob/main/CHANGELOG.md)
 
 You install one thing:
 

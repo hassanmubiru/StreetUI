@@ -10,7 +10,7 @@
     "test:scripts": "node --test scripts/lib/*.test.mjs",
     "audit:workflow": "node scripts/ci-workflow-audit.mjs",
     "audit:dependencies": "node scripts/dependency-audit.mjs",
-    "audit:api": "node scripts/api-inventory.mjs",
+    "audit:docs": "node scripts/docs-verify.mjs",
     "audit:sync": "node scripts/toolchain-sync-audit.mjs",
     "perf:toolchain": "node scripts/toolchain-perf.mjs",
     "typecheck": "turbo run typecheck",

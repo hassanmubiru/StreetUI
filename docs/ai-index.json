@@ -1,0 +1,530 @@
+{
+  "schemaVersion": 1,
+  "framework": "StreetUI",
+  "version": "3.4.0",
+  "sourceOfTruth": "docs/handbook/*.md front matter",
+  "entries": [
+    {
+      "id": "introduction",
+      "path": "handbook/01-introduction.md",
+      "subsystem": "overview",
+      "imports": [],
+      "publicApis": [
+        "streetui",
+        "VERSION"
+      ],
+      "prerequisites": [],
+      "example": "why-streetui.md",
+      "testing": [],
+      "related": [
+        "02-installation.md",
+        "03-core-concepts.md"
+      ]
+    },
+    {
+      "id": "installation",
+      "path": "handbook/02-installation.md",
+      "subsystem": "setup",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "VERSION"
+      ],
+      "prerequisites": [
+        "Node.js 18 or newer"
+      ],
+      "example": "../../examples/basic-app/",
+      "testing": [
+        "scripts/toolchain-external-install.mjs"
+      ],
+      "related": [
+        "03-core-concepts.md",
+        "17-cli.md"
+      ]
+    },
+    {
+      "id": "core-concepts",
+      "path": "handbook/03-core-concepts.md",
+      "subsystem": "architecture",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "streetui",
+        "compile",
+        "createRenderer",
+        "BrowserDOMAdapter"
+      ],
+      "prerequisites": [
+        "02-installation.md"
+      ],
+      "example": "getting-started.md",
+      "testing": [
+        "examples/basic-app"
+      ],
+      "related": [
+        "04-components.md",
+        "05-reactivity.md",
+        "13-ssr.md"
+      ]
+    },
+    {
+      "id": "components",
+      "path": "handbook/04-components.md",
+      "subsystem": "composition",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "streetui",
+        "component"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "components.md",
+      "testing": [
+        "examples/streetui-dashboard"
+      ],
+      "related": [
+        "05-reactivity.md",
+        "09-context.md"
+      ]
+    },
+    {
+      "id": "reactivity",
+      "path": "handbook/05-reactivity.md",
+      "subsystem": "state",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "signal",
+        "derived",
+        "effect",
+        "batch",
+        "createStore"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "reactivity.md",
+      "testing": [
+        "packages/state"
+      ],
+      "related": [
+        "06-data.md",
+        "08-forms.md",
+        "10-internationalization.md"
+      ]
+    },
+    {
+      "id": "data",
+      "path": "handbook/06-data.md",
+      "subsystem": "async-state",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "resource",
+        "mutation",
+        "createClient"
+      ],
+      "prerequisites": [
+        "05-reactivity.md"
+      ],
+      "example": "data.md",
+      "testing": [
+        "examples/streetui-dashboard"
+      ],
+      "related": [
+        "05-reactivity.md",
+        "07-routing.md",
+        "08-forms.md"
+      ]
+    },
+    {
+      "id": "routing",
+      "path": "handbook/07-routing.md",
+      "subsystem": "navigation",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "createRouter",
+        "mountRouter",
+        "routerOutlet"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "routing.md",
+      "testing": [
+        "packages/router"
+      ],
+      "related": [
+        "06-data.md",
+        "13-ssr.md",
+        "18-deployment.md"
+      ]
+    },
+    {
+      "id": "forms",
+      "path": "handbook/08-forms.md",
+      "subsystem": "forms",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "createForm",
+        "required",
+        "email",
+        "minLength"
+      ],
+      "prerequisites": [
+        "05-reactivity.md"
+      ],
+      "example": "forms.md",
+      "testing": [
+        "packages/forms",
+        "examples/streetui-dashboard"
+      ],
+      "related": [
+        "06-data.md",
+        "12-accessibility.md"
+      ]
+    },
+    {
+      "id": "context",
+      "path": "handbook/09-context.md",
+      "subsystem": "dependency-scope",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "createContext"
+      ],
+      "prerequisites": [
+        "04-components.md"
+      ],
+      "example": "integration.md",
+      "testing": [
+        "packages/context"
+      ],
+      "related": [
+        "04-components.md",
+        "05-reactivity.md"
+      ]
+    },
+    {
+      "id": "internationalization",
+      "path": "handbook/10-internationalization.md",
+      "subsystem": "localization",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "createI18n",
+        "MessageMap",
+        "I18nConfig"
+      ],
+      "prerequisites": [
+        "05-reactivity.md"
+      ],
+      "example": "integration.md",
+      "testing": [
+        "packages/i18n"
+      ],
+      "related": [
+        "09-context.md",
+        "13-ssr.md",
+        "14-hydration.md"
+      ]
+    },
+    {
+      "id": "styling",
+      "path": "handbook/11-styling.md",
+      "subsystem": "styling",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "style",
+        "cx",
+        "styleVariants",
+        "createThemeTokens",
+        "tokens",
+        "installClientStyles",
+        "synchronizeClientStyles"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "architecture/styling-system.md",
+      "testing": [
+        "scripts/toolchain-managed-styles.mjs"
+      ],
+      "related": [
+        "12-accessibility.md",
+        "13-ssr.md"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "path": "handbook/12-accessibility.md",
+      "subsystem": "accessibility",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "a11yIds",
+        "createAnnouncer"
+      ],
+      "prerequisites": [
+        "04-components.md"
+      ],
+      "example": "accessibility.md",
+      "testing": [
+        "scripts/toolchain-a11y-axe.mjs",
+        "scripts/visual-a11y-axe.mjs"
+      ],
+      "related": [
+        "08-forms.md",
+        "11-styling.md",
+        "15-testing.md"
+      ]
+    },
+    {
+      "id": "ssr",
+      "path": "handbook/13-ssr.md",
+      "subsystem": "server-rendering",
+      "imports": [
+        "streetui/server"
+      ],
+      "publicApis": [
+        "renderToString",
+        "renderHead",
+        "renderStyles",
+        "serializeState",
+        "readState"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "ssr.md",
+      "testing": [
+        "scripts/toolchain-ssr-hydration.mjs",
+        "examples/streetui-ssr"
+      ],
+      "related": [
+        "14-hydration.md",
+        "18-deployment.md"
+      ]
+    },
+    {
+      "id": "hydration",
+      "path": "handbook/14-hydration.md",
+      "subsystem": "hydration",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "createRenderer",
+        "readState"
+      ],
+      "prerequisites": [
+        "13-ssr.md"
+      ],
+      "example": "hydration.md",
+      "testing": [
+        "scripts/toolchain-ssr-hydration.mjs"
+      ],
+      "related": [
+        "10-internationalization.md",
+        "11-styling.md",
+        "13-ssr.md"
+      ]
+    },
+    {
+      "id": "testing",
+      "path": "handbook/15-testing.md",
+      "subsystem": "testing",
+      "imports": [
+        "streetui/testing"
+      ],
+      "publicApis": [
+        "render",
+        "findByRole",
+        "waitFor",
+        "renderServerThenHydrate"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "testing.md",
+      "testing": [
+        "packages/testing",
+        "packages/streetui"
+      ],
+      "related": [
+        "12-accessibility.md",
+        "14-hydration.md"
+      ]
+    },
+    {
+      "id": "diagnostics",
+      "path": "handbook/16-diagnostics.md",
+      "subsystem": "diagnostics",
+      "imports": [
+        "streetui/diagnostics"
+      ],
+      "publicApis": [
+        "inspectCompilation",
+        "formatInspection"
+      ],
+      "prerequisites": [
+        "03-core-concepts.md"
+      ],
+      "example": "devtools.md",
+      "testing": [
+        "packages/compiler",
+        "packages/devtools"
+      ],
+      "related": [
+        "15-testing.md",
+        "17-cli.md"
+      ]
+    },
+    {
+      "id": "cli",
+      "path": "handbook/17-cli.md",
+      "subsystem": "command-line",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "defineConfig"
+      ],
+      "prerequisites": [
+        "02-installation.md"
+      ],
+      "example": "../../packages/cli/README.md",
+      "testing": [
+        "scripts/toolchain-agent-workflow.mjs",
+        "scripts/toolchain-external-install.mjs"
+      ],
+      "related": [
+        "18-deployment.md",
+        "20-troubleshooting.md"
+      ]
+    },
+    {
+      "id": "deployment",
+      "path": "handbook/18-deployment.md",
+      "subsystem": "deployment",
+      "imports": [
+        "streetui/server"
+      ],
+      "publicApis": [
+        "renderToString"
+      ],
+      "prerequisites": [
+        "13-ssr.md",
+        "17-cli.md"
+      ],
+      "example": "deployment.md",
+      "testing": [
+        "scripts/toolchain-external-install.mjs",
+        "scripts/toolchain-node-matrix.mjs"
+      ],
+      "related": [
+        "06-data.md",
+        "13-ssr.md",
+        "20-troubleshooting.md"
+      ]
+    },
+    {
+      "id": "api-reference",
+      "path": "handbook/19-api-reference.md",
+      "subsystem": "reference",
+      "imports": [
+        "streetui",
+        "streetui/server",
+        "streetui/testing",
+        "streetui/diagnostics"
+      ],
+      "publicApis": [
+        "VERSION",
+        "signal",
+        "derived",
+        "streetui",
+        "compile",
+        "createRenderer",
+        "createRouter",
+        "createForm",
+        "createI18n",
+        "createContext"
+      ],
+      "prerequisites": [
+        "02-installation.md"
+      ],
+      "example": "api-v1.0.md",
+      "testing": [
+        "scripts/api-inventory.mjs",
+        "scripts/consumer-smoke.mjs"
+      ],
+      "related": [
+        "03-core-concepts.md",
+        "15-testing.md"
+      ]
+    },
+    {
+      "id": "troubleshooting",
+      "path": "handbook/20-troubleshooting.md",
+      "subsystem": "support",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "VERSION"
+      ],
+      "prerequisites": [
+        "02-installation.md"
+      ],
+      "example": "toolchain/m12-compatibility.md",
+      "testing": [
+        "node_modules/@streetui/cli/dist/bin.js doctor"
+      ],
+      "related": [
+        "17-cli.md",
+        "18-deployment.md"
+      ]
+    },
+    {
+      "id": "performance",
+      "path": "handbook/21-performance.md",
+      "subsystem": "performance",
+      "imports": [
+        "streetui"
+      ],
+      "publicApis": [
+        "signal",
+        "derived",
+        "batch"
+      ],
+      "prerequisites": [
+        "05-reactivity.md"
+      ],
+      "example": "performance.md",
+      "testing": [
+        "scripts/toolchain-perf.mjs",
+        "scripts/toolchain-browser-tests.mjs"
+      ],
+      "related": [
+        "05-reactivity.md",
+        "15-testing.md"
+      ]
+    }
+  ]
+}

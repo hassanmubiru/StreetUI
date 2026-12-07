@@ -303,7 +303,7 @@ a bubbling DOM event. See [Testing](./testing.md).
 If you come from React or Vue you may expect free-standing element factories such
 as `div(...)` or `button(...)`. StreetUI intentionally does not export those; the
 builder DSL is the composition model. See the
-[v1.3 report](../V1.3-REAL-WORLD-PERFORMANCE-REPORT.md) for the ergonomics audit
+[performance guide](./performance.md) for the ergonomics audit
 that examined this and concluded the builder model carried the real application
 without gaps that justified adding a parallel element API.
 
