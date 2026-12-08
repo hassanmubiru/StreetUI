@@ -56,7 +56,7 @@ src/
 ## Real HTTP integration
 
 The framework primitives (`createClient`, `resource`, `mutation`) are published
-in npm `3.3.1`. The additional helpers in `http-patterns.ts` are **example code**,
+in npm `3.4.0`. The additional helpers in `http-patterns.ts` are **example code**,
 not APIs published by the `streetui` package; their real-socket tests live in this
 example's own test suite.
 
