@@ -48,7 +48,7 @@ export function websiteShell(shell: PageDSL, ctx: ShellContext): void {
     n.container('nav-inner', (inner) => {
 
       // Left: brand wordmark as a plain link (not a heading)
-      inner.link('StreetUI', { href: '/', id: 'brand', class: ds.brand });
+      inner.link('StreetUI', { href: '/', id: 'nav-brand', class: ds.brand });
 
       // Right: links + controls
       inner.container('nav-right', (right) => {
