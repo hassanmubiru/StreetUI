@@ -14,7 +14,6 @@
 import { derived, type Signal } from 'streetui';
 import type { RouteContext, RouteDefinition } from 'streetui';
 import { pageLayout, codeExample, breadcrumb } from './components.js';
-import { pageHead } from './metadata.js';
 import { buildPlayground, type PlaygroundState } from './playground.js';
 import { ds } from './design-system.js';
 import {
@@ -33,17 +32,10 @@ export function buildRoutes(deps: RoutesDeps): RouteDefinition[] {
   const home: RouteDefinition = {
     path: '/',
     builder: (page) => {
-      // The redesigned home uses a custom layout rather than pageLayout(), but it
-      // must declare the same per-route metadata as every other indexable page.
-      page.head(pageHead({
-        title: 'Build UIs from a semantic graph',
-        description: 'A TypeScript-first UI framework with its own fine-grained reactivity and a keyed real-DOM reconciler. No virtual DOM. One package.',
-        path: '/',
-      }));
       // Dark hero band
       page.section('home-hero', (hero) => {
         hero.container('home-hero-inner', (inner) => {
-          inner.text('v3.4.0 — coordinated release', { id: 'home-eyebrow', class: ds.heroEyebrow });
+          inner.text('v3.3.1 — now on npm', { id: 'home-eyebrow', class: ds.heroEyebrow });
           inner.heading('Build UIs from a semantic graph', { level: 1, id: 'home-title', class: ds.heroTitle });
           inner.text('A TypeScript-first UI framework with its own fine-grained reactivity and a keyed real-DOM reconciler. No virtual DOM. One package.', { id: 'home-lead', class: ds.heroLead });
           inner.container('home-cta', (cta) => {
