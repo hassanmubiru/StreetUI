@@ -84,6 +84,32 @@ jobs:
             benchmarks/results/toolchain/dependency-audit.json
           if-no-files-found: warn
 
+  ai-surface:
+    timeout-minutes: 20
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9.15.4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run audit:ai-skills
+      - run: pnpm run audit:ai-eval
+      - run: pnpm run audit:ai-eval:smoke
+      - name: Upload AI-surface evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ai-surface
+          path: |
+            ci-artifacts/ai-eval-smoke.json
+            benchmarks/results/ai-skills/ai-skills-verify.json
+          if-no-files-found: warn
+
   node-matrix:
     name: Packed artifacts on Node ${{ matrix.node }}
     timeout-minutes: 45
