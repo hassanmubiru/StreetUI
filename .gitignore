@@ -35,6 +35,7 @@ Thumbs.db
 
 # ── Benchmark results & temp ──────────────────────────────────────────────
 benchmarks/results/
+scripts/ai-eval/results/
 /tmp/
 
 # ── StreetUI toolchain cache ──────────────────────────────────────────────
