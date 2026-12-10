@@ -1,0 +1,19 @@
+{
+  "name": "streetui-eval-template",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "streetui dev",
+    "build": "streetui build",
+    "preview": "streetui preview",
+    "start": "streetui start"
+  },
+  "dependencies": {
+    "streetui": "workspace:*"
+  },
+  "devDependencies": {
+    "@streetui/cli": "workspace:*",
+    "typescript": "^5.0.0"
+  }
+}
