@@ -11,6 +11,10 @@ export function scoreApiCorrectness(taskId, files) {
       // Unreadable files cannot be used as evidence.
     }
   }
+  return scoreApiSources(taskId, sources);
+}
+
+export function scoreApiSources(taskId, sources) {
   if (!sources.length) return 0;
 
   const source = sources.join('\n');
