@@ -1,14 +1,15 @@
 #!/usr/bin/env node
-import { spawn } from 'node:child_process';
-import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, rmSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, rmSync, readdirSync, statSync, symlinkSync, lstatSync } from 'node:fs';
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createHash } from 'node:crypto';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
 const templateDir = join(__dirname, 'templates/streetui-eval-template');
 const resultsDir = join(__dirname, 'results');
 const tasksDir = join(__dirname, 'tasks');
+const skillsRoot = join(root, '.kilo/skills');
 const TASK_IDS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10'];
 
 const TASK_NAMES = {
@@ -25,33 +26,89 @@ const TASK_FILES = {
   '10': '10-rendering-defect.md'
 };
 
+const PROMPT_REVISION = 'm25-1';
+const SKILL_HOST_FILES = ['CLAUDE.md', '.github/copilot-instructions.md', '.codex/instructions.md'];
+
+function hashFiles(files) {
+  const hash = createHash('sha256');
+  for (const file of [...files].sort()) {
+    hash.update(file);
+    hash.update('\0');
+    hash.update(readFileSync(file));
+    hash.update('\0');
+  }
+  return hash.digest('base64url');
+}
+
+function walkFiles(dir) {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  const walk = (current) => {
+    for (const entry of readdirSync(current)) {
+      const full = join(current, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else out.push(full);
+    }
+  };
+  walk(dir);
+  return out;
+}
+
+function skillRevision() {
+  if (!existsSync(skillsRoot)) return 'none';
+  const files = walkFiles(skillsRoot).filter((file) => file.endsWith('.md'));
+  return files.length ? hashFiles(files) : 'none';
+}
+
+function taskSetHash() {
+  return hashFiles(TASK_IDS.map((id) => join(tasksDir, TASK_FILES[id])).filter((file) => existsSync(file)));
+}
+
+function provenance(condition) {
+  return {
+    taskSetHash: taskSetHash(),
+    promptRevision: PROMPT_REVISION,
+    skillRevision: condition === 'skills' ? skillRevision() : 'none',
+    condition
+  };
+}
+
 function printHelp() {
   console.log(`Usage: node harness.mjs [options]
 Options:
-  --mode <sim|live|recorded>   Execution mode (default: sim)
+  --mode <sim|live|recorded>    Execution mode (default: sim)
   --agent <claude|copilot|codex>  AI agent for live mode (default: claude)
-  --compare <agent,agent,...>  Run the same tasks with two or more agents
-  --replay <path>              Recording JSON or directory for recorded mode
-  --recording <path>           Recording output for a single-agent run
-  --tasks <01,02,...>          Filter tasks to run (default: all)
-  --skip-build                 Do not run production builds
-  --skip-typecheck             Do not run TypeScript checks
-  --skip-verify                Skip both build and TypeScript checks
-  --output <path>              JSON report path (default: results/eval-<timestamp>.json)
-  --help                       Show this help
+  --compare <agent,agent,...>   Run the same tasks with two or more agents
+  --condition <skills|no-skills> Skill condition for live runs (default: skills)
+  --run-id <id>                 Isolated run directory identifier
+  --repeat <n>                  Repeat the task set n times (distinct run ids)
+  --agent-timeout <ms>          Per-task live agent timeout (default: 600000)
+  --replay <path>               Recording JSON or directory for recorded mode
+  --recording <path>            Recording output for a single-agent run
+  --tasks <01,02,...>           Filter tasks to run (default: all)
+  --skip-build                  Do not run production builds (sim/recorded only)
+  --skip-typecheck              Do not run TypeScript checks (sim/recorded only)
+  --skip-verify                 Skip both build and TypeScript checks (sim/recorded only)
+  --output <path>               JSON report path (default: results/eval-<timestamp>.json)
+  --help                        Show this help
 
-Single-agent sim/live runs write results/recording.json by default. Compare runs
-write results/recording-<agent>.json. Replay never spawns an agent or rebuilds.`);
+Live runs require full verification and reject skip flags. Single-agent sim/live
+runs write results/recording.json by default; compare writes recording-<agent>.json.
+Replay never spawns an agent or rebuilds.`);
 }
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const opts = { mode: 'sim', agent: 'claude', compare: null, replay: null, recording: null, taskFilter: null, skipBuild: false, skipTypecheck: false, output: null };
+  const opts = { mode: 'sim', agent: 'claude', compare: null, condition: 'skills', runId: null, repeat: 1, agentTimeoutMs: 600000, replay: null, recording: null, taskFilter: null, skipBuild: false, skipTypecheck: false, output: null };
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--mode' && args[i + 1]) opts.mode = args[++i];
     else if (arg === '--agent' && args[i + 1]) opts.agent = args[++i];
     else if (arg === '--compare' && args[i + 1]) opts.compare = [...new Set(args[++i].split(',').map((agent) => agent.trim()).filter(Boolean))];
+    else if (arg === '--condition' && args[i + 1]) opts.condition = args[++i];
+    else if (arg === '--run-id' && args[i + 1]) opts.runId = args[++i];
+    else if (arg === '--repeat' && args[i + 1]) opts.repeat = Number.parseInt(args[++i], 10);
+    else if (arg === '--agent-timeout' && args[i + 1]) opts.agentTimeoutMs = Number.parseInt(args[++i], 10);
     else if (arg === '--replay' && args[i + 1]) opts.replay = args[++i];
     else if (arg === '--recording' && args[i + 1]) opts.recording = args[++i];
     else if (arg === '--tasks' && args[i + 1]) opts.taskFilter = args[++i].split(',').map((n) => n.padStart(2, '0'));
@@ -63,14 +120,22 @@ function parseArgs() {
     else throw new Error(`Unknown or incomplete argument: ${arg}`);
   }
   if (!['sim', 'live', 'recorded'].includes(opts.mode)) throw new Error(`Invalid mode: ${opts.mode}`);
+  if (!['skills', 'no-skills'].includes(opts.condition)) throw new Error(`Invalid condition: ${opts.condition}`);
+  if (!Number.isInteger(opts.repeat) || opts.repeat < 1) throw new Error(`Invalid repeat count: ${opts.repeat}`);
+  if (!Number.isInteger(opts.agentTimeoutMs) || opts.agentTimeoutMs <= 0) throw new Error(`Invalid agent timeout: ${opts.agentTimeoutMs}`);
+  if (opts.runId && !/^[A-Za-z0-9._-]+$/.test(opts.runId)) throw new Error(`Invalid run id: ${opts.runId}`);
   const agents = opts.compare ?? [opts.agent];
   const invalidAgents = agents.filter((agent) => !['claude', 'copilot', 'codex'].includes(agent));
   if (invalidAgents.length) throw new Error(`Invalid agent(s): ${invalidAgents.join(', ')}`);
   if (opts.compare && opts.compare.length < 2) throw new Error('--compare requires at least two distinct agents');
   if (opts.compare && opts.mode === 'recorded') throw new Error('--compare cannot be combined with recorded mode');
+  if (opts.compare && opts.repeat > 1) throw new Error('--repeat cannot be combined with --compare in M25');
   if (opts.compare && opts.recording) throw new Error('--recording is only supported for single-agent runs');
   if (opts.mode === 'recorded' && !opts.replay) throw new Error('Recorded mode requires --replay <recording.json|directory>');
   if (opts.replay && opts.mode !== 'recorded') throw new Error('--replay requires --mode recorded');
+  if (opts.mode === 'live' && (opts.skipBuild || opts.skipTypecheck)) {
+    throw new Error('Live final measurements must run full verification; remove --skip-build/--skip-typecheck/--skip-verify');
+  }
   const invalidTasks = (opts.taskFilter ?? []).filter((id) => !TASK_FILES[id]);
   if (invalidTasks.length) throw new Error(`Unknown task(s): ${invalidTasks.join(', ')}`);
   return opts;
@@ -81,57 +146,42 @@ function loadTask(taskId) {
   return existsSync(taskPath) ? readFileSync(taskPath, 'utf8') : null;
 }
 
-function setupTask(taskId) {
-  const taskDir = join(resultsDir, `task-${taskId}`);
+function linkRepoDependencies(projectDir) {
+  const modulesDir = join(projectDir, 'node_modules');
+  mkdirSync(join(modulesDir, '.bin'), { recursive: true });
+  mkdirSync(join(modulesDir, '@streetui'), { recursive: true });
+  const links = [
+    [join(root, 'packages/streetui'), join(modulesDir, 'streetui')],
+    [join(root, 'packages/cli'), join(modulesDir, '@streetui/cli')],
+    [join(root, 'node_modules/typescript'), join(modulesDir, 'typescript')]
+  ];
+  for (const [target, link] of links) {
+    if (existsSync(target) && !existsSync(link) && !lstatSync(link, { throwIfNoEntry: false })) {
+      symlinkSync(target, link, 'dir');
+    }
+  }
+  const binLink = join(modulesDir, '.bin/streetui');
+  if (!existsSync(binLink)) symlinkSync(join('..', '@streetui/cli/dist/bin.js'), binLink);
+}
+
+export function setupRunDir(agent, taskId, condition, runId) {
+  const taskDir = join(resultsDir, 'runs', runId, agent, condition, `task-${taskId}`);
+  const projectDir = join(taskDir, 'project');
   if (existsSync(taskDir)) rmSync(taskDir, { recursive: true });
   mkdirSync(taskDir, { recursive: true });
-  cpSync(templateDir, join(taskDir, 'project'), { recursive: true });
+  cpSync(templateDir, projectDir, { recursive: true });
+  linkRepoDependencies(projectDir);
+  if (condition === 'skills') {
+    for (const file of SKILL_HOST_FILES) {
+      const source = join(root, file);
+      if (!existsSync(source)) continue;
+      const destination = join(projectDir, file);
+      mkdirSync(dirname(destination), { recursive: true });
+      cpSync(source, destination);
+    }
+    writeFileSync(join(projectDir, 'SKILLS.md'), `# StreetUI skill revision\n\n${skillRevision()}\n`);
+  }
   return taskDir;
-}
-
-export function spawnProcess(cmd, args, cwd, input = '', timeoutMs = 120000) {
-  return new Promise((resolveResult) => {
-    const result = { stdout: '', stderr: '', exitCode: null, errorCode: null, events: [] };
-    let child;
-    try {
-      child = spawn(cmd, args, { cwd, stdio: ['pipe', 'pipe', 'pipe'] });
-    } catch (error) {
-      resolveResult({ ...result, exitCode: -1, errorCode: error.code ?? null, stderr: error.message });
-      return;
-    }
-
-    let settled = false;
-    const timer = setTimeout(() => {
-      child.kill('SIGTERM');
-      finish({ ...result, exitCode: -2, stderr: `${result.stderr}\nTimed out after ${timeoutMs}ms`.trim() });
-    }, timeoutMs);
-
-    function finish(value) {
-      if (settled) return;
-      settled = true;
-      clearTimeout(timer);
-      resolveResult(value);
-    }
-
-    child.stdout.on('data', (data) => {
-      result.stdout += data.toString();
-      result.events.push(data.toString());
-    });
-    child.stderr.on('data', (data) => { result.stderr += data.toString(); });
-    child.stdin.on('error', (error) => { result.stderr += `${error.message}\n`; });
-    child.on('error', (error) => {
-      finish({ ...result, exitCode: -1, errorCode: error.code ?? null, stderr: `${result.stderr}${error.message}` });
-    });
-    child.on('close', (code) => { finish({ ...result, exitCode: code }); });
-    child.stdin.end(input);
-  });
-}
-
-function runLiveAgent(agent, taskDir, taskPrompt) {
-  const projectDir = join(taskDir, 'project');
-  if (agent === 'claude') return spawnProcess('claude', ['--print', '--output-format', 'stream-json'], projectDir, taskPrompt);
-  if (agent === 'copilot') return spawnProcess('gh', ['copilot', 'invoke'], projectDir, taskPrompt);
-  return spawnProcess('codex', ['--print'], projectDir, taskPrompt);
 }
 
 function skippedVerification(reason) {
@@ -140,19 +190,21 @@ function skippedVerification(reason) {
 
 async function verifyTypecheck(taskDir, skip) {
   if (skip) return skippedVerification('--skip-typecheck');
+  const { runProcess } = await import('./process.mjs');
   const projectDir = join(taskDir, 'project');
   const localTsc = join(projectDir, 'node_modules/typescript/bin/tsc');
   const rootTsc = join(root, 'node_modules/typescript/bin/tsc');
   const tscBin = existsSync(localTsc) ? localTsc : rootTsc;
   if (!existsSync(tscBin)) return skippedVerification('TypeScript is not installed');
-  const result = await spawnProcess(process.execPath, [tscBin, '--noEmit', '-p', 'tsconfig.json'], projectDir, '', 60000);
+  const result = await runProcess(process.execPath, [tscBin, '--noEmit', '-p', 'tsconfig.json'], { cwd: projectDir, timeoutMs: 60000 });
   return { ...result, output: `${result.stdout}${result.stderr}` };
 }
 
 async function verifyBuild(taskDir, skip) {
   if (skip) return skippedVerification('--skip-build');
+  const { runProcess } = await import('./process.mjs');
   const projectDir = join(taskDir, 'project');
-  const result = await spawnProcess('npm', ['run', 'build'], projectDir, '', 120000);
+  const result = await runProcess('npm', ['run', 'build'], { cwd: projectDir, timeoutMs: 120000 });
   return { ...result, output: `${result.stdout}${result.stderr}` };
 }
 
@@ -178,14 +230,32 @@ function extractTaskPrompt(taskContent) {
   return `You are a StreetUI expert. Complete the following task using the public StreetUI API:\n\n${scenario}\n\nTask: ${task}\n\nWhen done, ensure npm run build succeeds.`;
 }
 
-async function scoreTask(taskId, sourceFiles, typecheckResult, buildResult) {
+function templateSourceFingerprint() {
+  return hashFiles(walkFiles(join(templateDir, 'src')).filter((file) => /\.(ts|tsx|js|jsx)$/.test(file)));
+}
+
+function sourceChanged(sourceFiles) {
+  const fingerprint = templateSourceFingerprint();
+  const hash = createHash('sha256');
+  for (const file of [...sourceFiles].sort((a, b) => a.path.localeCompare(b.path))) {
+    hash.update(`${file.path}\0${file.content}\0`);
+  }
+  return hash.digest('base64url') !== fingerprint;
+}
+
+async function scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { sourceModified }) {
   const { scoreApiSources, scoreTypeScript, scoreBuild } = await import('./scorer.mjs');
+  if (!sourceModified) {
+    // An untouched template means the agent produced no task evidence:
+    // API 0, and TypeScript/build are not assessed as agent work.
+    return { taskId, api: 0, typescript: null, build: null, total: 0, maxScore: 3, sourceModified };
+  }
   const api = scoreApiSources(taskId, sourceFiles.map((file) => file.content));
   const typescript = scoreTypeScript(typecheckResult);
   const build = scoreBuild(buildResult);
   const total = api + (typescript ?? 0) + (build ?? 0);
   const maxScore = 3 + (typescript === null ? 0 : 3) + (build === null ? 0 : 3);
-  return { taskId, api, typescript, build, total, maxScore };
+  return { taskId, api, typescript, build, total, maxScore, sourceModified };
 }
 
 function verificationLabel(result) {
@@ -211,14 +281,19 @@ function buildSummary(results) {
   }, { scored: 0, totalApi: 0, totalTs: 0, totalBuild: 0, totalScore: 0, maxApi: 0, maxTs: 0, maxBuild: 0, maxScore: 0 });
 }
 
-function recordingEntries(results) {
-  return results.filter((result) => result.scoreResult).map((result) => ({
-    taskId: result.taskId,
-    agentResult: result.agentResult,
-    typecheckResult: result.typecheckResult,
-    buildResult: result.buildResult,
-    sourceFiles: result.sourceFiles
-  }));
+async function recordingEntries(results) {
+  const { redact } = await import('./agents.mjs');
+  return results.filter((result) => result.scoreResult).map((result) => {
+    const safe = redact({
+      taskId: result.taskId,
+      agentResult: result.agentResult,
+      typecheckResult: result.typecheckResult,
+      buildResult: result.buildResult,
+      sourceFiles: result.sourceFiles,
+      sourceModified: result.scoreResult.sourceModified
+    });
+    return { ...safe.value, redactions: safe.redactions };
+  });
 }
 
 function writeJson(path, value) {
@@ -226,7 +301,7 @@ function writeJson(path, value) {
   writeFileSync(path, `${JSON.stringify(value, null, 2)}\n`);
 }
 
-function loadRecording(replayPath) {
+export function loadRecording(replayPath) {
   const resolved = resolve(replayPath);
   const file = existsSync(resolved) && statSync(resolved).isDirectory() ? join(resolved, 'recording.json') : resolved;
   if (!existsSync(file)) throw new Error(`Recording not found: ${file}`);
@@ -248,15 +323,16 @@ function loadRecording(replayPath) {
         !Array.isArray(entry.sourceFiles)) {
       throw new Error(`Recording task ${entry.taskId} is missing results or source evidence`);
     }
-    if (entry.sourceFiles.some((file) => !file || typeof file.path !== 'string' || typeof file.content !== 'string')) {
+    if (entry.sourceFiles.some((fileEntry) => !fileEntry || typeof fileEntry.path !== 'string' || typeof fileEntry.content !== 'string')) {
       throw new Error(`Recording task ${entry.taskId} contains malformed source evidence`);
     }
     byTask.set(entry.taskId, entry);
   }
-  return byTask;
+  return { byTask, recording };
 }
 
-async function runEvaluation(opts, agent, replay = null) {
+async function runEvaluation(opts, agent, runId, replay = null) {
+  const { runAgent } = await import('./agents.mjs');
   const tasks = opts.taskFilter ?? TASK_IDS;
   const results = [];
   for (const taskId of tasks) {
@@ -264,7 +340,6 @@ async function runEvaluation(opts, agent, replay = null) {
     if (!taskContent) throw new Error(`Task file not found: ${TASK_FILES[taskId]}`);
     console.log(`\n[${taskId}] ${TASK_NAMES[taskId]}`);
 
-    let taskDir = null;
     let agentResult;
     let typecheckResult;
     let buildResult;
@@ -272,23 +347,23 @@ async function runEvaluation(opts, agent, replay = null) {
     let status = 'SCORED';
 
     if (opts.mode === 'recorded') {
-      const entry = replay.get(taskId);
+      const entry = replay.byTask.get(taskId);
       if (!entry) throw new Error(`Task ${taskId} is not present in the recording`);
       ({ agentResult, typecheckResult, buildResult, sourceFiles } = entry);
       status = 'REPLAYED';
       console.log(`  replay: ${agentResult.events?.length ?? 0} recorded events`);
     } else {
-      taskDir = setupTask(taskId);
+      const taskDir = setupRunDir(agent, taskId, opts.condition, runId);
       const taskPrompt = extractTaskPrompt(taskContent);
       if (opts.mode === 'sim') {
         const { runSimulation } = await import('./simulator.mjs');
         agentResult = await runSimulation(taskId, taskDir, taskPrompt);
         console.log(`  sim: ${agentResult.events.length} events`);
       } else {
-        agentResult = await runLiveAgent(agent, taskDir, taskPrompt);
-        if (agentResult.errorCode === 'ENOENT') {
-          console.log(`  agent: BLOCKED (${agent} CLI is not installed)`);
-          results.push({ taskId, mode: opts.mode, agent, status: 'BLOCKED', agentResult });
+        agentResult = await runAgent(agent, { cwd: join(taskDir, 'project'), prompt: taskPrompt, timeoutMs: opts.agentTimeoutMs });
+        if (agentResult.blockedReason) {
+          console.log(`  agent: BLOCKED (${agentResult.blockedReason})`);
+          results.push({ taskId, mode: opts.mode, agent, condition: opts.condition, status: 'BLOCKED', agentResult });
           continue;
         }
         console.log(`  agent: exit=${agentResult.exitCode}, events=${agentResult.events.length}`);
@@ -300,11 +375,14 @@ async function runEvaluation(opts, agent, replay = null) {
 
     console.log(`  typecheck: ${verificationLabel(typecheckResult)}`);
     console.log(`  build: ${verificationLabel(buildResult)}`);
-    const scoreResult = await scoreTask(taskId, sourceFiles, typecheckResult, buildResult);
+    const modified = opts.mode === 'recorded'
+      ? (replay.byTask.get(taskId)?.sourceModified ?? sourceChanged(sourceFiles))
+      : sourceChanged(sourceFiles);
+    const scoreResult = await scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { sourceModified: modified });
     console.log(`  score: api=${scoreResult.api} ts=${scoreResult.typescript ?? 'skip'} build=${scoreResult.build ?? 'skip'} total=${scoreResult.total}/${scoreResult.maxScore}`);
-    results.push({ taskId, mode: opts.mode, agent, status, scoreResult, sourceFiles, agentResult, typecheckResult, buildResult });
+    results.push({ taskId, mode: opts.mode, agent, condition: opts.condition, status, scoreResult, sourceFiles, agentResult, typecheckResult, buildResult });
   }
-  return { agent, results, summary: buildSummary(results) };
+  return { agent, condition: opts.condition, runId, results, summary: buildSummary(results) };
 }
 
 function printSummary(run, taskCount, mode) {
@@ -324,6 +402,8 @@ function printSummary(run, taskCount, mode) {
 export function buildComparison(runs) {
   return runs.map((run) => ({
     agent: run.agent,
+    condition: run.condition,
+    evidence: run.results.some((result) => result.status === 'BLOCKED') && run.summary.scored === 0 ? 'blocked' : (run.results[0]?.mode === 'live' ? 'live-agent' : 'simulated'),
     scored: run.summary.scored,
     blocked: run.results.length - run.summary.scored,
     totalScore: run.summary.totalScore,
@@ -334,47 +414,89 @@ export function buildComparison(runs) {
   }));
 }
 
+async function detectionReport(agents) {
+  const { detectAgent, redact } = await import('./agents.mjs');
+  const reports = [];
+  for (const agent of agents) {
+    const detected = await detectAgent(agent);
+    reports.push(redact({
+      ...detected,
+      helpText: detected.helpText?.slice(0, 500)
+    }).value);
+  }
+  return reports;
+}
+
 async function main() {
   const opts = parseArgs();
+  const { SCORER_VERSION } = await import('./scorer.mjs');
+  const { redact } = await import('./agents.mjs');
   console.log(`\n=== StreetUI AI Evaluation Harness ===`);
-  console.log(`Mode: ${opts.mode} | Agent: ${opts.compare ? opts.compare.join(',') : opts.agent}\n`);
+  console.log(`Mode: ${opts.mode} | Agent: ${opts.compare ? opts.compare.join(',') : opts.agent} | Condition: ${opts.condition}\n`);
   mkdirSync(resultsDir, { recursive: true });
   const replay = opts.mode === 'recorded' ? loadRecording(opts.replay) : null;
   const taskCount = (opts.taskFilter ?? TASK_IDS).length;
   const reportFile = opts.output ? resolve(opts.output) : join(resultsDir, `eval-${Date.now()}.json`);
+  const baseRunId = opts.runId ?? new Date().toISOString().replace(/[:.]/g, '-');
+  const allRuns = [];
 
   if (opts.compare) {
-    const runs = [];
     for (const agent of opts.compare) {
       console.log(`\n=== Agent: ${agent} ===`);
-      const run = await runEvaluation(opts, agent);
-      runs.push(run);
+      const run = await runEvaluation(opts, agent, `${baseRunId}-${agent}`);
+      const detection = await detectionReport([agent]);
+      allRuns.push({ ...run, detection: detection[0], provenance: provenance(opts.condition) });
       printSummary(run, taskCount, opts.mode);
       const recordingPath = join(resultsDir, `recording-${agent}.json`);
-      writeJson(recordingPath, { schema: 'streetui-ai-eval-recording/v1', mode: opts.mode, agent, tasks: recordingEntries(run.results) });
+      writeJson(recordingPath, redact({
+        schema: 'streetui-ai-eval-recording/v2',
+        generatedAt: new Date().toISOString(),
+        mode: opts.mode,
+        agent: { id: agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? agent, authAvailable: detection[0]?.authAvailable ?? 'unknown' },
+        provenance: { ...provenance(opts.condition), scorerVersion: SCORER_VERSION },
+        tasks: await recordingEntries(run.results)
+      }).value);
     }
-    const comparison = buildComparison(runs);
+    const comparison = buildComparison(allRuns);
     console.log('\n=== Agent Comparison ===');
-    for (const row of comparison) console.log(`  ${row.agent}: ${row.totalScore}/${row.maxScore}, scored=${row.scored}, blocked=${row.blocked}`);
-    writeJson(reportFile, { timestamp: new Date().toISOString(), mode: opts.mode, agents: opts.compare, comparison, runs });
+    for (const row of comparison) console.log(`  ${row.agent} [${row.condition}/${row.evidence}]: ${row.totalScore}/${row.maxScore}, scored=${row.scored}, blocked=${row.blocked}`);
+    writeJson(reportFile, redact({ timestamp: new Date().toISOString(), mode: opts.mode, agents: opts.compare, comparison, runs: allRuns }).value);
     console.log(`\nResults: ${reportFile}`);
-    if (runs.every((run) => run.summary.scored === 0)) process.exitCode = 1;
+    if (allRuns.every((run) => run.summary.scored === 0)) process.exitCode = 1;
     return;
   }
 
-  const run = await runEvaluation(opts, opts.agent, replay);
-  printSummary(run, taskCount, opts.mode);
-  if (opts.mode !== 'recorded') {
-    const recordingPath = opts.recording ? resolve(opts.recording) : join(resultsDir, 'recording.json');
-    writeJson(recordingPath, { schema: 'streetui-ai-eval-recording/v1', mode: opts.mode, agent: opts.agent, tasks: recordingEntries(run.results) });
-    console.log(`Recording: ${recordingPath}`);
+  for (let repeat = 1; repeat <= opts.repeat; repeat++) {
+    const runId = opts.repeat > 1 ? `${baseRunId}-r${repeat}` : baseRunId;
+    const run = await runEvaluation(opts, opts.agent, runId, replay);
+    const detection = opts.mode === 'live' ? await detectionReport([opts.agent]) : [];
+    allRuns.push({ ...run, detection: detection[0], provenance: provenance(opts.condition) });
+    printSummary(run, taskCount, opts.mode);
+    if (opts.mode !== 'recorded') {
+      const recordingPath = opts.recording ? resolve(opts.recording) : join(resultsDir, 'recording.json');
+      writeJson(recordingPath, redact({
+        schema: 'streetui-ai-eval-recording/v2',
+        generatedAt: new Date().toISOString(),
+        mode: opts.mode,
+        agent: { id: opts.agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? opts.agent, authAvailable: detection[0]?.authAvailable ?? 'unknown' },
+        provenance: { ...provenance(opts.condition), scorerVersion: SCORER_VERSION },
+        tasks: await recordingEntries(run.results)
+      }).value);
+      console.log(`Recording: ${recordingPath}`);
+    }
   }
-  writeJson(reportFile, { timestamp: new Date().toISOString(), mode: opts.mode, agent: opts.agent, results: run.results, summary: run.summary });
+
+  writeJson(reportFile, redact({ timestamp: new Date().toISOString(), mode: opts.mode, agent: opts.agent, results: allRuns[0]?.results, summary: allRuns[0]?.summary, runs: allRuns }).value);
   console.log(`\nResults: ${reportFile}`);
-  if (!run.summary.scored) process.exitCode = 1;
+  if (allRuns.every((run) => run.summary.scored === 0)) process.exitCode = 1;
 }
 
 const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+export async function spawnProcess(cmd, args, cwd, input = '', timeoutMs = 120000) {
+  const { runProcess } = await import('./process.mjs');
+  return runProcess(cmd, args, { cwd, input, timeoutMs });
+}
 if (isMain) {
   main().catch((error) => {
     console.error(`ERROR: ${error.message}`);

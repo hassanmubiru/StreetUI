@@ -62,6 +62,19 @@ test('recorded replay reproduces scores without running an agent or verification
   assert.deepEqual(after.results[0].scoreResult, before.results[0].scoreResult);
   assert.match(replay.stdout, /offline re-score of recorded evidence/);
   assert.doesNotMatch(replay.stdout, /  sim:/);
+  const recordingJson = JSON.parse(readFileSync(recording, 'utf8'));
+  assert.equal(recordingJson.schema, 'streetui-ai-eval-recording/v2');
+  assert.equal(typeof recordingJson.agent, 'object');
+  assert.match(recordingJson.provenance.taskSetHash, /^[A-Za-z0-9_-]+$/);
+  assert.match(recordingJson.provenance.skillRevision, /^[A-Za-z0-9_-]+$/);
+  assert.match(recordingJson.provenance.scorerVersion, /^m22-\d+$/);
+});
+
+test('live mode rejects skipped verification for final measurements', async () => {
+  const harness = join(evalDir, 'harness.mjs');
+  const result = await spawnProcess(process.execPath, [harness, '--mode', 'live', '--skip-verify', '--tasks', '01'], evalDir, '', 2000);
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /full verification/);
 });
 
 test('recorded replay rejects tasks absent from the recording', async (t) => {
@@ -107,5 +120,5 @@ test('comparison rows preserve blocked agents without scoring them', () => {
     results: [{ status: 'BLOCKED' }],
     summary: { scored: 0, totalScore: 0, maxScore: 0, totalApi: 0, totalTs: 0, totalBuild: 0 }
   }]);
-  assert.deepEqual(comparison, [{ agent: 'claude', scored: 0, blocked: 1, totalScore: 0, maxScore: 0, api: 0, typescript: 0, build: 0 }]);
+  assert.deepEqual(comparison, [{ agent: 'claude', condition: undefined, evidence: 'blocked', scored: 0, blocked: 1, totalScore: 0, maxScore: 0, api: 0, typescript: 0, build: 0 }]);
 });

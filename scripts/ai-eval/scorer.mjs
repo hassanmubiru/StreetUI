@@ -2,6 +2,8 @@ import { readFileSync } from 'node:fs';
 
 const COMPILE_REQUIRED_TASKS = new Set(['01', '08']);
 
+export const SCORER_VERSION = 'm22-1';
+
 export function scoreApiCorrectness(taskId, files) {
   const sources = [];
   for (const file of files) {
