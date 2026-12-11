@@ -1,0 +1,1075 @@
+{
+  "schema": "streetui-ai-eval-benchmark/v1",
+  "generatedAt": "2026-12-11T14:43:34.961Z",
+  "recordings": [
+    {
+      "file": "m26-codex-skills-r1-recording.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m26-codex-skills-r2-recording.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "recording.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "recording.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "recording.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "cliVersion": "0.177.1",
+      "authAvailable": true,
+      "mode": "live",
+      "evidence": "live-agent",
+      "repeats": 2,
+      "runFiles": [
+        "recording.json",
+        "recording.json"
+      ],
+      "tasksScored": 20,
+      "blockedTasks": 0,
+      "meanRunScore": 82.5,
+      "totalScore": 165,
+      "maxScore": 180,
+      "apiMeanPerTask": 2.8,
+      "typescriptSuccessRate": 0.6,
+      "buildSuccessRate": 1,
+      "perTask": {
+        "10": {
+          "scores": [
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "01": {
+          "scores": [
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "02": {
+          "scores": [
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "03": {
+          "scores": [
+            9,
+            8
+          ],
+          "mean": 8.5,
+          "variance": 0.25,
+          "min": 8,
+          "max": 9
+        },
+        "04": {
+          "scores": [
+            7,
+            9
+          ],
+          "mean": 8,
+          "variance": 1,
+          "min": 7,
+          "max": 9
+        },
+        "05": {
+          "scores": [
+            8,
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        },
+        "06": {
+          "scores": [
+            7,
+            7
+          ],
+          "mean": 7,
+          "variance": 0,
+          "min": 7,
+          "max": 7
+        },
+        "07": {
+          "scores": [
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "08": {
+          "scores": [
+            6,
+            7
+          ],
+          "mean": 6.5,
+          "variance": 0.25,
+          "min": 6,
+          "max": 7
+        },
+        "09": {
+          "scores": [
+            8,
+            9
+          ],
+          "mean": 8.5,
+          "variance": 0.25,
+          "min": 8,
+          "max": 9
+        }
+      }
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "cliVersion": "0.177.1",
+      "authAvailable": true,
+      "mode": "live",
+      "evidence": "live-agent",
+      "repeats": 3,
+      "runFiles": [
+        "m26-codex-skills-r1-recording.json",
+        "m26-codex-skills-r2-recording.json",
+        "recording.json"
+      ],
+      "tasksScored": 30,
+      "blockedTasks": 0,
+      "meanRunScore": 82.33333333333333,
+      "totalScore": 247,
+      "maxScore": 270,
+      "apiMeanPerTask": 2.8,
+      "typescriptSuccessRate": 0.4666666666666667,
+      "buildSuccessRate": 1,
+      "perTask": {
+        "10": {
+          "scores": [
+            8,
+            8,
+            9
+          ],
+          "mean": 8.333333333333334,
+          "variance": 0.2222222222222222,
+          "min": 8,
+          "max": 9
+        },
+        "01": {
+          "scores": [
+            9,
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "02": {
+          "scores": [
+            9,
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "03": {
+          "scores": [
+            8,
+            8,
+            9
+          ],
+          "mean": 8.333333333333334,
+          "variance": 0.2222222222222222,
+          "min": 8,
+          "max": 9
+        },
+        "04": {
+          "scores": [
+            8,
+            7,
+            9
+          ],
+          "mean": 8,
+          "variance": 0.6666666666666666,
+          "min": 7,
+          "max": 9
+        },
+        "05": {
+          "scores": [
+            8,
+            8,
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        },
+        "06": {
+          "scores": [
+            8,
+            8,
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        },
+        "07": {
+          "scores": [
+            8,
+            8,
+            9
+          ],
+          "mean": 8.333333333333334,
+          "variance": 0.2222222222222222,
+          "min": 8,
+          "max": 9
+        },
+        "08": {
+          "scores": [
+            7,
+            6,
+            7
+          ],
+          "mean": 6.666666666666667,
+          "variance": 0.22222222222222224,
+          "min": 6,
+          "max": 7
+        },
+        "09": {
+          "scores": [
+            8,
+            9,
+            9
+          ],
+          "mean": 8.666666666666666,
+          "variance": 0.2222222222222222,
+          "min": 8,
+          "max": 9
+        }
+      }
+    }
+  ],
+  "skillsDelta": [
+    {
+      "agent": "codex",
+      "modelSkills": "gpt-6-luna",
+      "modelNoSkills": "gpt-6-luna",
+      "meanScoreSkills": 82.33333333333333,
+      "meanScoreNoSkills": 82.5,
+      "delta": -0.1666666666666714,
+      "apiDeltaPerTask": 0
+    }
+  ],
+  "taskRows": [
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r1-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "m26-codex-skills-r2-recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "file": "recording.json"
+    }
+  ]
+}

@@ -70,7 +70,7 @@ test('detectAgent reports a missing claude CLI as blocked, never as available', 
   const originalPath = process.env.PATH;
   process.env.PATH = emptyDir;
   t.after(() => { process.env.PATH = originalPath; });
-  const detected = await detectAgent('claude');
+  const detected = await detectAgent('claude', { augmentPath: false });
   assert.equal(detected.available, false);
   assert.equal(detected.reason, 'cli-not-installed');
 });
@@ -98,7 +98,7 @@ test('runAgent maps ENOENT to a blocked reason', async (t) => {
   const originalPath = process.env.PATH;
   process.env.PATH = emptyDir;
   t.after(() => { process.env.PATH = originalPath; });
-  const result = await runAgent('codex', { cwd: emptyDir, prompt: 'x', timeoutMs: 1000 });
+  const result = await runAgent('codex', { cwd: emptyDir, prompt: 'x', timeoutMs: 1000, augmentPath: false });
   assert.equal(result.exitCode, -1);
   assert.equal(result.blockedReason, 'cli-not-installed');
 });
