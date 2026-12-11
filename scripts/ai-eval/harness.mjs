@@ -452,7 +452,7 @@ async function main() {
         schema: 'streetui-ai-eval-recording/v2',
         generatedAt: new Date().toISOString(),
         mode: opts.mode,
-        agent: { id: agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? agent, authAvailable: detection[0]?.authAvailable ?? 'unknown' },
+        agent: { id: agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? agent, authAvailable: detection[0]?.authAvailable ?? 'unknown', model: run.results.find((r) => r.agentResult?.model)?.agentResult.model ?? null },
         provenance: { ...provenance(opts.condition), scorerVersion: SCORER_VERSION },
         tasks: await recordingEntries(run.results)
       }).value);
@@ -478,7 +478,7 @@ async function main() {
         schema: 'streetui-ai-eval-recording/v2',
         generatedAt: new Date().toISOString(),
         mode: opts.mode,
-        agent: { id: opts.agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? opts.agent, authAvailable: detection[0]?.authAvailable ?? 'unknown' },
+        agent: { id: opts.agent, cliVersion: detection[0]?.cliVersion ?? null, adapter: detection[0]?.adapter ?? opts.agent, authAvailable: detection[0]?.authAvailable ?? 'unknown', model: run.results.find((r) => r.agentResult?.model)?.agentResult.model ?? null },
         provenance: { ...provenance(opts.condition), scorerVersion: SCORER_VERSION },
         tasks: await recordingEntries(run.results)
       }).value);
