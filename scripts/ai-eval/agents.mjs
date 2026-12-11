@@ -63,8 +63,9 @@ function extractVersion(text) {
 async function detectAuth(id) {
   if (id === 'codex') {
     const result = await runProcess('codex', ['login', 'status'], { timeoutMs: 15000 });
-    if (/logged in/i.test(result.stdout) && !/not logged in/i.test(result.stdout)) return { authAvailable: true, authMethod: 'codex login status' };
-    if (/not logged in/i.test(result.stdout)) return { authAvailable: false, authMethod: 'codex login status' };
+    const output = `${result.stdout}${result.stderr}`;
+    if (/logged in/i.test(output) && !/not logged in/i.test(output)) return { authAvailable: true, authMethod: 'codex login status' };
+    if (/not logged in/i.test(output)) return { authAvailable: false, authMethod: 'codex login status' };
     return { authAvailable: 'unknown', authMethod: 'codex login status' };
   }
   if (id === 'copilot') {
