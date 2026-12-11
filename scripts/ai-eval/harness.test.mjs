@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawnProcess } from './harness.mjs';
+import { buildComparison, spawnProcess } from './harness.mjs';
 
 const evalDir = dirname(fileURLToPath(import.meta.url));
 const resultsDir = join(evalDir, 'results');
@@ -37,9 +37,75 @@ test('fast simulation produces a complete machine-readable smoke report', async 
   assert.match(result.stdout, /infrastructure smoke test only/);
 });
 
-test('recorded mode fails explicitly instead of fabricating a run', async () => {
+test('recorded mode requires an explicit recording instead of fabricating a run', async () => {
   const harness = join(evalDir, 'harness.mjs');
   const result = await spawnProcess(process.execPath, [harness, '--mode', 'recorded'], evalDir, '', 1000);
   assert.equal(result.exitCode, 1);
-  assert.match(result.stderr, /Recorded mode is not implemented/);
+  assert.match(result.stderr, /Recorded mode requires --replay/);
+});
+
+test('recorded replay reproduces scores without running an agent or verification', async (t) => {
+  const tempDir = mkdtempSync(join(resultsDir, 'replay-test-'));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const harness = join(evalDir, 'harness.mjs');
+  const recording = join(tempDir, 'recording.json');
+  const originalOutput = join(tempDir, 'original.json');
+  const replayOutput = join(tempDir, 'replay.json');
+  const original = await spawnProcess(process.execPath, [harness, '--mode', 'sim', '--tasks', '01', '--skip-verify', '--recording', recording, '--output', originalOutput], evalDir, '', 10000);
+  assert.equal(original.exitCode, 0, original.stderr);
+  const replay = await spawnProcess(process.execPath, [harness, '--mode', 'recorded', '--replay', recording, '--tasks', '01', '--output', replayOutput], evalDir, '', 10000);
+  assert.equal(replay.exitCode, 0, replay.stderr);
+  const before = JSON.parse(readFileSync(originalOutput, 'utf8'));
+  const after = JSON.parse(readFileSync(replayOutput, 'utf8'));
+  assert.equal(after.mode, 'recorded');
+  assert.equal(after.results[0].status, 'REPLAYED');
+  assert.deepEqual(after.results[0].scoreResult, before.results[0].scoreResult);
+  assert.match(replay.stdout, /offline re-score of recorded evidence/);
+  assert.doesNotMatch(replay.stdout, /  sim:/);
+});
+
+test('recorded replay rejects tasks absent from the recording', async (t) => {
+  const tempDir = mkdtempSync(join(resultsDir, 'replay-missing-'));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const recording = join(tempDir, 'recording.json');
+  writeFileSync(recording, JSON.stringify({ schema: 'streetui-ai-eval-recording/v1', tasks: [] }));
+  const harness = join(evalDir, 'harness.mjs');
+  const result = await spawnProcess(process.execPath, [harness, '--mode', 'recorded', '--replay', recording, '--tasks', '01'], evalDir, '', 1000);
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /Task 01 is not present in the recording/);
+});
+
+test('recorded replay rejects malformed source evidence', async (t) => {
+  const tempDir = mkdtempSync(join(resultsDir, 'replay-invalid-'));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const recording = join(tempDir, 'recording.json');
+  writeFileSync(recording, JSON.stringify({ tasks: [{ taskId: '01', agentResult: {}, typecheckResult: {}, buildResult: {}, sourceFiles: [{ path: 'app.ts' }] }] }));
+  const harness = join(evalDir, 'harness.mjs');
+  const result = await spawnProcess(process.execPath, [harness, '--mode', 'recorded', '--replay', recording, '--tasks', '01'], evalDir, '', 1000);
+  assert.equal(result.exitCode, 1);
+  assert.match(result.stderr, /malformed source evidence/);
+});
+
+test('compare mode produces per-agent summaries in simulation', async (t) => {
+  const tempDir = mkdtempSync(join(resultsDir, 'compare-test-'));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const output = join(tempDir, 'compare.json');
+  const harness = join(evalDir, 'harness.mjs');
+  const result = await spawnProcess(process.execPath, [harness, '--mode', 'sim', '--compare', 'claude,copilot', '--tasks', '01', '--skip-verify', '--output', output], evalDir, '', 10000);
+  assert.equal(result.exitCode, 0, result.stderr);
+  const report = JSON.parse(readFileSync(output, 'utf8'));
+  assert.deepEqual(report.agents, ['claude', 'copilot']);
+  assert.equal(report.comparison.length, 2);
+  assert.equal(report.runs.length, 2);
+  assert.ok(report.comparison.every((entry) => entry.scored === 1 && entry.blocked === 0));
+  assert.match(result.stdout, /=== Agent Comparison ===/);
+});
+
+test('comparison rows preserve blocked agents without scoring them', () => {
+  const comparison = buildComparison([{
+    agent: 'claude',
+    results: [{ status: 'BLOCKED' }],
+    summary: { scored: 0, totalScore: 0, maxScore: 0, totalApi: 0, totalTs: 0, totalBuild: 0 }
+  }]);
+  assert.deepEqual(comparison, [{ agent: 'claude', scored: 0, blocked: 1, totalScore: 0, maxScore: 0, api: 0, typescript: 0, build: 0 }]);
 });
