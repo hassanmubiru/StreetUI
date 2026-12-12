@@ -259,6 +259,7 @@ async function scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { so
 }
 
 function verificationLabel(result) {
+  if (!result) return 'recorded (stored score)';
   if (result.skipped) return `SKIP (${result.reason})`;
   if (result.exitCode === null) return 'BLOCKED';
   return `exit=${result.exitCode}`;
@@ -317,10 +318,16 @@ export function loadRecording(replayPath) {
   for (const entry of entries) {
     if (!entry || !TASK_FILES[entry.taskId]) throw new Error(`Recording contains an unknown task: ${entry?.taskId}`);
     if (byTask.has(entry.taskId)) throw new Error(`Recording contains duplicate task: ${entry.taskId}`);
-    if (!entry.agentResult || typeof entry.agentResult !== 'object' ||
-        !entry.typecheckResult || typeof entry.typecheckResult !== 'object' ||
-        !entry.buildResult || typeof entry.buildResult !== 'object' ||
-        !Array.isArray(entry.sourceFiles)) {
+    const hasSourceEvidence = Array.isArray(entry.sourceFiles);
+    const hasScoreResult = entry.scoreResult && typeof entry.scoreResult === 'object';
+    const hasVerification = entry.typecheckResult && typeof entry.typecheckResult === 'object' &&
+      entry.buildResult && typeof entry.buildResult === 'object';
+    if (!entry.agentResult || typeof entry.agentResult !== 'object') {
+      throw new Error(`Recording task ${entry.taskId} is missing agentResult`);
+    }
+    // A recording entry is replayable when it carries either fresh verification
+    // results (live capture) or stored source + score evidence (offline rescore).
+    if (!hasSourceEvidence || (!hasVerification && !hasScoreResult)) {
       throw new Error(`Recording task ${entry.taskId} is missing results or source evidence`);
     }
     if (entry.sourceFiles.some((fileEntry) => !fileEntry || typeof fileEntry.path !== 'string' || typeof fileEntry.content !== 'string')) {
@@ -344,12 +351,14 @@ async function runEvaluation(opts, agent, runId, replay = null) {
     let typecheckResult;
     let buildResult;
     let sourceFiles;
+    let storedScore = null;
     let status = 'SCORED';
 
     if (opts.mode === 'recorded') {
       const entry = replay.byTask.get(taskId);
       if (!entry) throw new Error(`Task ${taskId} is not present in the recording`);
       ({ agentResult, typecheckResult, buildResult, sourceFiles } = entry);
+      storedScore = entry.scoreResult ?? null;
       status = 'REPLAYED';
       console.log(`  replay: ${agentResult.events?.length ?? 0} recorded events`);
     } else {
@@ -378,8 +387,13 @@ async function runEvaluation(opts, agent, runId, replay = null) {
     const modified = opts.mode === 'recorded'
       ? (replay.byTask.get(taskId)?.sourceModified ?? sourceChanged(sourceFiles))
       : sourceChanged(sourceFiles);
-    const scoreResult = await scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { sourceModified: modified });
-    console.log(`  score: api=${scoreResult.api} ts=${scoreResult.typescript ?? 'skip'} build=${scoreResult.build ?? 'skip'} total=${scoreResult.total}/${scoreResult.maxScore}`);
+    // A stored score (offline rescore) is trusted only when the recording has
+    // no fresh verification evidence to re-derive it from.
+    const hasVerification = typecheckResult && buildResult;
+    const scoreResult = storedScore && !hasVerification
+      ? { taskId, ...storedScore }
+      : await scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { sourceModified: modified });
+    console.log(`  score: api=${scoreResult.api} ts=${scoreResult.typescript ?? 'skip'} build=${scoreResult.build ?? 'skip'} total=${scoreResult.total}/${scoreResult.maxScore}${storedScore && !hasVerification ? ' (stored)' : ''}`);
     results.push({ taskId, mode: opts.mode, agent, condition: opts.condition, status, scoreResult, sourceFiles, agentResult, typecheckResult, buildResult });
   }
   return { agent, condition: opts.condition, runId, results, summary: buildSummary(results) };

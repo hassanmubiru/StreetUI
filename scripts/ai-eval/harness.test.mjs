@@ -99,6 +99,32 @@ test('recorded replay rejects malformed source evidence', async (t) => {
   assert.match(result.stderr, /malformed source evidence/);
 });
 
+test('recorded replay accepts offline-rescored entries with stored scores', async (t) => {
+  const tempDir = mkdtempSync(join(resultsDir, 'replay-rescored-'));
+  t.after(() => rmSync(tempDir, { recursive: true, force: true }));
+  const recording = join(tempDir, 'recording.json');
+  const output = join(tempDir, 'replay.json');
+  const stored = { taskId: '05', api: 3, typescript: 2, build: 3, total: 8, maxScore: 9, sourceModified: true };
+  writeFileSync(recording, JSON.stringify({
+    schema: 'streetui-ai-eval-recording/v2',
+    tasks: [{
+      taskId: '05',
+      agentResult: { exitCode: 0, events: [] },
+      sourceFiles: [{ path: 'app.ts', content: 'import { streetui } from \'streetui\';' }],
+      sourceModified: true,
+      scoreResult: stored,
+      rescored: true
+    }]
+  }));
+  const harness = join(evalDir, 'harness.mjs');
+  const result = await spawnProcess(process.execPath, [harness, '--mode', 'recorded', '--replay', recording, '--tasks', '05', '--output', output], evalDir, '', 10000);
+  assert.equal(result.exitCode, 0, result.stderr);
+  const replay = JSON.parse(readFileSync(output, 'utf8'));
+  assert.equal(replay.results[0].scoreResult.total, 8);
+  assert.equal(replay.results[0].scoreResult.maxScore, 9);
+  assert.match(result.stdout, /stored/);
+});
+
 test('compare mode produces per-agent summaries in simulation', async (t) => {
   const tempDir = mkdtempSync(join(resultsDir, 'compare-test-'));
   t.after(() => rmSync(tempDir, { recursive: true, force: true }));
