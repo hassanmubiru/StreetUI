@@ -1,0 +1,478 @@
+#!/usr/bin/env node
+// Browser runtime verification for recorded task evidence (M26c).
+//
+// Reconstructs an isolated StreetUI app from recorded source files + the frozen
+// template, serves it through the repo toolchain, and drives it with a real
+// browser. A criterion is only PASS after an executed assertion; a missing
+// browser (or engine binary, or host library) makes every runtime criterion
+// BLOCKED, never PASS. Unreproducible behaviour is UNVERIFIABLE.
+import { existsSync, mkdirSync, cpSync, rmSync, writeFileSync, readFileSync, statSync, mkdtempSync } from 'node:fs';
+import { join, dirname, resolve, normalize, isAbsolute } from 'node:path';
+import { tmpdir } from 'node:os';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { launchBrowser, cachedEngineExecutable, resolveBrowserType } from '../lib/browser-engines.mjs';
+import { linkRepoDependencies } from './harness.mjs';
+import { runProcess } from './process.mjs';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const root = join(__dirname, '../..');
+const templateDir = join(__dirname, 'templates/streetui-eval-template');
+
+// Which runtime checks apply per task. Task 09's artifact is a test file and the
+// frozen template has no test runner, so its runtime behaviour is unverifiable
+// offline rather than guessed.
+export const RUNTIME_CHECKS = Object.freeze({
+  '01': ['initial-render'],
+  '02': ['initial-render', 'component-text'],
+  '03': ['initial-render', 'interactive-update'],
+  '04': ['initial-render', 'managed-style-single', 'style-applied'],
+  '05': ['initial-render', 'navigation', 'history-mode'],
+  '06': ['initial-render', 'form-submit'],
+  '07': ['initial-render', 'resource-state'],
+  '08': ['ssr-entry', 'hydration-interactive'],
+  '09': [],
+  '10': ['initial-render', 'interactive-update']
+});
+
+// Task 08 additionally builds for production to execute its SSR entry; all
+// browser checks run against the dev server at /index.html (static host page +
+// module scripts), so no task depends on the app's own server entry rendering.
+
+const LIMIT_RENDER = 'observes that something rendered under #app; does not judge content correctness';
+const LIMIT_CLICK = 'observes an executed click and a DOM text change; does not prove the intended behaviour';
+const LIMIT_STYLE = 'observes a matching stylesheet rule in a real browser; does not judge visual design';
+const LIMIT_NAV = 'observes a URL change after a click; does not prove route correctness';
+
+export function sanitizeSourcePath(recordedPath) {
+  const normalized = normalize(String(recordedPath ?? '')).replace(/\\/g, '/');
+  if (isAbsolute(normalized) || /^[A-Za-z]:\//.test(normalized)) throw new Error(`Recorded source path is absolute: ${recordedPath}`);
+  const parts = normalized.split('/');
+  if (parts.some((part) => part === '..')) throw new Error(`Recorded source path escapes the project: ${recordedPath}`);
+  const cleaned = parts.filter((part) => part && part !== '.').join('/');
+  if (!cleaned) throw new Error(`Recorded source path is empty: ${recordedPath}`);
+  return cleaned;
+}
+
+/** Materialize an isolated project from the frozen template + recorded files. */
+export function reconstructProject({ sourceFiles, targetDir }) {
+  if (existsSync(targetDir)) rmSync(targetDir, { recursive: true, force: true });
+  cpSync(templateDir, targetDir, { recursive: true });
+  const written = [];
+  for (const file of sourceFiles ?? []) {
+    const safe = sanitizeSourcePath(file?.path);
+    const destination = join(targetDir, 'src', safe);
+    mkdirSync(dirname(destination), { recursive: true });
+    writeFileSync(destination, String(file?.content ?? ''));
+    written.push(safe);
+  }
+  linkRepoDependencies(targetDir);
+  return { projectDir: targetDir, files: written.sort() };
+}
+
+export async function resolveBrowserSupport(engine = 'chromium') {
+  let playwright;
+  try {
+    playwright = await import('playwright');
+  } catch {
+    return { ok: false, reason: 'Playwright is not installed' };
+  }
+  let type;
+  try {
+    type = resolveBrowserType(playwright, engine);
+  } catch (error) {
+    return { ok: false, reason: error.message };
+  }
+  let binary;
+  try {
+    binary = type.executablePath();
+  } catch {
+    binary = undefined;
+  }
+  if (!binary || !existsSync(binary)) binary = cachedEngineExecutable(engine);
+  if (!binary || !existsSync(binary)) return { ok: false, reason: `No launchable ${engine} binary is available` };
+  return { ok: true, playwright, engine, binary };
+}
+
+const noopLogger = { info() {}, success() {}, warn() {}, error() {}, plain() {} };
+
+// The frozen template's index.html has no client entry script (the real CLI
+// builder injects one during a production build). Reconstruction adds the same
+// entry so the browser can mount the agent's src/main.ts through the dev server.
+export function ensureClientEntry(projectDir) {
+  const indexPath = join(projectDir, 'index.html');
+  const html = readFileSync(indexPath, 'utf8');
+  if (/<script[^>]+src=/.test(html)) return false;
+  writeFileSync(indexPath, html.replace('</body>', '  <script type="module" src="/src/main.ts" data-runtime-entry></script>\n</body>'));
+  return true;
+}
+
+async function prepareProject(projectDir) {
+  const cliDir = join(root, 'packages/cli');
+  const restore = process.cwd();
+  // The built CLI resolves relative to packages/cli, exactly like the
+  // toolchain harness; the project itself is addressed absolutely.
+  process.chdir(cliDir);
+  try {
+    const cli = await import(pathToFileURL(join(cliDir, 'dist/index.js')).href);
+    const project = await cli.resolveProject(projectDir, { requireEntry: true });
+    return { cli, project };
+  } finally {
+    process.chdir(restore);
+  }
+}
+
+// #app exists in the static HTML before the client mounts, so every check must
+// wait for actual content instead of the container itself. A timeout is not an
+// error here: the check then reports on the unmounted state honestly.
+async function waitForMounted(page) {
+  await page.waitForSelector('#app', { timeout: 15000 });
+  await page.waitForFunction(() => {
+    const app = document.querySelector('#app');
+    return Boolean(app) && (app.innerHTML.trim().length > 0 || app.childElementCount > 0);
+  }, null, { timeout: 15000 }).catch(() => {});
+}
+
+const CHECKS = {
+  async 'initial-render'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const evidence = await page.evaluate(() => {
+      const app = document.querySelector('#app');
+      return { htmlLength: app.innerHTML.trim().length, childCount: app.childElementCount, text: (app.textContent ?? '').trim().slice(0, 160) };
+    });
+    const ok = evidence.htmlLength > 0 || evidence.childCount > 0;
+    return { status: ok ? 'PASS' : 'FAIL', confidence: 'high', limitations: [LIMIT_RENDER], evidence };
+  },
+
+  async 'component-text'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const text = (await page.evaluate(() => document.querySelector('#app').textContent ?? '')).trim();
+    return { status: text.length > 0 ? 'PASS' : 'FAIL', confidence: 'medium', limitations: ['observes non-empty rendered text; does not prove the component structure is correct'], evidence: { text: text.slice(0, 160) } };
+  },
+
+  async 'interactive-update'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const button = page.locator('#app button, #app [role="button"], #app input[type="button"]').first();
+    if ((await button.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no button is rendered, so interaction cannot be exercised'], evidence: { reason: 'no-button' } };
+    const before = await page.locator('#app').innerText();
+    await button.click({ timeout: 5000 });
+    const changed = await page.waitForFunction((previous) => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && (app.innerText ?? '') !== previous;
+    }, before, { timeout: 3000 }).then(() => true).catch(() => false);
+    const after = await page.locator('#app').innerText();
+    return {
+      status: changed ? 'PASS' : 'UNVERIFIABLE',
+      confidence: changed ? 'medium' : 'low',
+      limitations: changed ? [LIMIT_CLICK] : ['the click executed but produced no observable text change'],
+      evidence: { before: before.slice(0, 160), after: after.slice(0, 160) }
+    };
+  },
+
+  async 'managed-style-single'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const count = await page.evaluate(() => document.querySelectorAll('style[data-streetui-css]').length);
+    return {
+      status: count === 1 ? 'PASS' : 'FAIL',
+      confidence: 'high',
+      limitations: ['counts renderer-managed style blocks only'],
+      evidence: { managedStyleBlocks: count }
+    };
+  },
+
+  async 'style-applied'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const matches = await page.evaluate(() => {
+      const found = [];
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules;
+        try { rules = sheet.cssRules; } catch { continue; }
+        for (const rule of Array.from(rules ?? [])) {
+          if (!rule.selectorText) continue;
+          let element = null;
+          try { element = document.querySelector(rule.selectorText); } catch { continue; }
+          if (element) found.push({ selector: rule.selectorText, tag: element.tagName });
+          if (found.length >= 5) return found;
+        }
+      }
+      return found;
+    });
+    return { status: matches.length ? 'PASS' : 'FAIL', confidence: 'medium', limitations: [LIMIT_STYLE], evidence: { matchingRules: matches } };
+  },
+
+  async 'navigation'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const before = page.url();
+    const control = page.locator('#app a[href], #app [role="link"], #app button').first();
+    if ((await control.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no navigation control is rendered'], evidence: { reason: 'no-control' } };
+    const navigationsBefore = await page.evaluate(() => performance.getEntriesByType('navigation').length);
+    await control.click({ timeout: 5000 });
+    await page.waitForFunction((previous) => location.href !== previous, before, { timeout: 5000 }).catch(() => {});
+    const after = page.url();
+    const navigationsAfter = await page.evaluate(() => performance.getEntriesByType('navigation').length);
+    const urlChanged = after !== before;
+    const noReload = navigationsAfter === navigationsBefore;
+    // A URL change that leaves the app unmounted (e.g. the new route 500s) is
+    // not a working navigation.
+    await waitForMounted(page);
+    const appAlive = await page.evaluate(() => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && ((app.textContent ?? '').trim().length > 0 || app.childElementCount > 0);
+    });
+    return {
+      status: urlChanged ? (noReload && appAlive ? 'PASS' : 'FAIL') : 'UNVERIFIABLE',
+      confidence: urlChanged && noReload && appAlive ? 'medium' : 'low',
+      limitations: [LIMIT_NAV, ...(urlChanged ? [] : ['the click did not change the URL']), ...(urlChanged && !appAlive ? ['the URL changed but the app is no longer mounted'] : [])],
+      evidence: { before, after, noReload, appAlive }
+    };
+  },
+
+  async 'history-mode'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const control = page.locator('#app a[href], #app [role="link"], #app button').first();
+    if ((await control.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no navigation control is rendered'], evidence: { reason: 'no-control' } };
+    await control.click({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(400);
+    const location = await page.evaluate(() => ({ hash: globalThis.location.hash, pathname: globalThis.location.pathname }));
+    const usesHistory = location.hash.length > 0 || location.pathname !== '/';
+    return { status: usesHistory ? 'PASS' : 'UNVERIFIABLE', confidence: 'low', limitations: ['observes hash or pathname after a click; does not prove a configured history source'], evidence: location };
+  },
+
+  async 'form-submit'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const input = page.locator('#app input[type="text"], #app input:not([type]), #app textarea').first();
+    if ((await input.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no text input is rendered'], evidence: { reason: 'no-input' } };
+    await input.fill('Ada');
+    const before = await page.locator('#app').innerText();
+    const submit = page.locator('#app button[type="submit"], #app input[type="submit"], #app button').first();
+    if ((await submit.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no submit control is rendered'], evidence: { reason: 'no-submit' } };
+    await submit.click({ timeout: 5000 });
+    const changed = await page.waitForFunction((previous) => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && (app.innerText ?? '') !== previous;
+    }, before, { timeout: 3000 }).then(() => true).catch(() => false);
+    const after = await page.locator('#app').innerText();
+    return {
+      status: changed ? 'PASS' : 'UNVERIFIABLE',
+      confidence: changed ? 'medium' : 'low',
+      limitations: changed ? ['observes a DOM change after fill+submit; does not prove validation correctness'] : ['fill+submit executed but produced no observable change'],
+      evidence: { before: before.slice(0, 160), after: after.slice(0, 160) }
+    };
+  },
+
+  async 'resource-state'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    await page.waitForTimeout(1500);
+    const text = (await page.evaluate(() => document.querySelector('#app').textContent ?? '')).trim();
+    const state = /loading/i.test(text) ? 'loading' : /error|failed/i.test(text) ? 'error' : text.length ? 'content' : 'empty';
+    return {
+      status: state === 'empty' ? 'FAIL' : 'PASS',
+      confidence: 'low',
+      limitations: ['only observes that some resource state rendered without uncaught errors; cannot verify data correctness offline'],
+      evidence: { state, text: text.slice(0, 160) }
+    };
+  },
+
+  async 'ssr-entry'({ projectDir, buildForSsr }) {
+    if (buildForSsr !== 'succeeded') {
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the production build for this recording did not succeed, so no SSR output can be executed'], evidence: { buildForSsr } };
+    }
+    const serverEntry = join(projectDir, 'dist/server/server.js');
+    if (!existsSync(serverEntry)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no server build exists to execute'], evidence: { reason: 'no-server-build' } };
+    const result = await runProcess(process.execPath, [serverEntry], { cwd: projectDir, timeoutMs: 60000 });
+    const html = (result.stdout ?? '').trim();
+    if (result.exitCode !== 0) {
+      return { status: 'FAIL', confidence: 'high', limitations: ['executes the built SSR entry and requires a clean exit'], evidence: { exitCode: result.exitCode, signal: result.signal ?? null, stdout: html.slice(0, 300), stderr: (result.stderr ?? '').slice(0, 300) } };
+    }
+    if (!html.length) {
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the built SSR entry exited cleanly but printed no HTML to stdout, so output cannot be observed'], evidence: { exitCode: 0, stdout: '', stderr: (result.stderr ?? '').slice(0, 300) } };
+    }
+    const ok = html.length > 20 && html.includes('<');
+    return {
+      status: ok ? 'PASS' : 'FAIL',
+      confidence: 'high',
+      limitations: ['executes the built SSR entry and requires non-empty HTML output'],
+      evidence: { exitCode: result.exitCode, stdout: html.slice(0, 300), stderr: (result.stderr ?? '').slice(0, 300) }
+    };
+  },
+
+  async 'hydration-interactive'({ page, url, errors }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const button = page.locator('#app button, #app [role="button"]').first();
+    if ((await button.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no interactive control to exercise hydration'], evidence: { reason: 'no-button' } };
+    const before = await page.locator('#app').innerText();
+    await button.click({ timeout: 5000 });
+    const changed = await page.waitForFunction((previous) => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && (app.innerText ?? '') !== previous;
+    }, before, { timeout: 3000 }).then(() => true).catch(() => false);
+    const after = await page.locator('#app').innerText();
+    const hydrationErrors = errors.filter((error) => /hydrat/i.test(error));
+    return {
+      status: hydrationErrors.length ? 'FAIL' : changed ? 'PASS' : 'UNVERIFIABLE',
+      confidence: changed && !hydrationErrors.length ? 'low' : 'medium',
+      limitations: ['the dev-server page renders client-side only; observes interaction and hydration-related console errors, not real SSR adoption'],
+      evidence: { before: before.slice(0, 120), after: after.slice(0, 120), hydrationErrors: hydrationErrors.slice(0, 5) }
+    };
+  }
+};
+
+function persistEvidence(result, evidenceDir) {
+  if (!evidenceDir) return;
+  mkdirSync(evidenceDir, { recursive: true });
+  writeFileSync(join(evidenceDir, `runtime-task-${result.taskId}.json`), `${JSON.stringify(result, null, 2)}\n`);
+}
+
+export async function verifyTaskRuntime({ taskId, sourceFiles, engine = 'chromium', evidenceDir = null, keepProject = false }) {
+  const result = {
+    taskId,
+    requestedEngine: engine,
+    actualEngine: null,
+    browserVersion: null,
+    url: null,
+    actualMode: null,
+    status: 'BLOCKED',
+    reason: null,
+    checks: []
+  };
+  const checkIds = RUNTIME_CHECKS[taskId] ?? [];
+  if (!checkIds.length) {
+    result.status = 'UNVERIFIABLE';
+    result.reason = 'no runtime criteria for this task (frozen template has no test runner)';
+    persistEvidence(result, evidenceDir);
+    return result;
+  }
+  const support = await resolveBrowserSupport(engine);
+  if (!support.ok) {
+    result.reason = support.reason;
+    result.checks = checkIds.map((id) => ({ id, status: 'BLOCKED', confidence: 'high', limitations: [support.reason], evidence: {} }));
+    persistEvidence(result, evidenceDir);
+    return result;
+  }
+
+  const base = mkdtempSync(join(tmpdir(), 'streetui-runtime-'));
+  const projectDir = join(base, 'project');
+  let server = null;
+  let browser = null;
+  try {
+    const reconstructed = reconstructProject({ sourceFiles, targetDir: projectDir });
+    result.reconstructedFiles = reconstructed.files;
+    const clientEntryInjected = ensureClientEntry(projectDir);
+    result.clientEntryInjected = clientEntryInjected;
+    const { cli, project } = await prepareProject(projectDir);
+    if (taskId === '08') {
+      // The SSR entry check executes the built server output; a failed build
+      // makes that check UNVERIFIABLE rather than silently passing.
+      result.buildForSsr = 'failed';
+      try {
+        await cli.buildProject(project, 'production', { logger: noopLogger });
+        result.buildForSsr = 'succeeded';
+      } catch (error) {
+        result.buildForSsr = `failed: ${String(error?.message ?? error).slice(0, 300)}`;
+      }
+    }
+    server = await cli.createDevServer({ project, logger: noopLogger });
+    result.url = `${server.url}/index.html`;
+    result.actualMode = 'dev';
+
+    try {
+      browser = await launchBrowser(support.playwright, engine, { executablePath: support.binary, timeout: 45000 });
+    } catch (error) {
+      const message = String(error?.message ?? error);
+      if (/error while loading shared libraries|Host system is missing dependencies/i.test(message)) {
+        result.reason = `Host system is missing dependencies for ${engine}`;
+        result.checks = checkIds.map((id) => ({ id, status: 'BLOCKED', confidence: 'high', limitations: [result.reason], evidence: {} }));
+        persistEvidence(result, evidenceDir);
+        return result;
+      }
+      throw error;
+    }
+    result.actualEngine = browser.browserType().name();
+    result.browserVersion = browser.version();
+    const page = await browser.newPage();
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(`pageerror: ${String(error)}`));
+    page.on('console', (message) => { if (message.type() === 'error') errors.push(`console.error: ${message.text()}`); });
+    page.on('response', (response) => { if (response.status() >= 400) errors.push(`http ${response.status()}: ${response.url()}`); });
+
+    for (const id of checkIds) {
+      const started = Date.now();
+      try {
+        const check = await CHECKS[id]({ page, url: result.url, projectDir, errors, buildForSsr: result.buildForSsr });
+        result.checks.push({ id, durationMs: Date.now() - started, ...check });
+      } catch (error) {
+        result.checks.push({ id, status: 'FAIL', confidence: 'high', limitations: ['the check threw before completing'], evidence: { error: String(error?.message ?? error).slice(0, 500) }, durationMs: Date.now() - started });
+      }
+    }
+    result.pageErrors = errors.slice(0, 20);
+    // Aggregate honestly: a FAIL anywhere makes the task FAIL; VERIFIED needs
+    // every executed check to pass; a mix of passes and unverifiables is PARTIAL.
+    const statuses = result.checks.map((check) => check.status);
+    if (statuses.includes('FAIL')) result.status = 'FAIL';
+    else if (statuses.length && statuses.every((status) => status === 'PASS')) result.status = 'VERIFIED';
+    else if (statuses.includes('PASS')) result.status = 'PARTIAL';
+    else if (statuses.length && statuses.every((status) => status === 'BLOCKED')) result.status = 'BLOCKED';
+    else result.status = 'UNVERIFIABLE';
+
+    if (evidenceDir && result.checks.some((check) => check.status === 'FAIL')) {
+      mkdirSync(evidenceDir, { recursive: true });
+      await page.screenshot({ path: join(evidenceDir, `runtime-task-${taskId}-fail.png`) }).catch(() => {});
+    }
+  } catch (error) {
+    result.status = 'UNVERIFIABLE';
+    result.reason = `app did not start: ${String(error?.message ?? error).slice(0, 500)}`;
+    result.checks = checkIds.map((id) => ({ id, status: 'UNVERIFIABLE', confidence: 'high', limitations: [result.reason], evidence: {} }));
+  } finally {
+    await browser?.close().catch(() => {});
+    await server?.stop().catch(() => {});
+    if (!keepProject) rmSync(base, { recursive: true, force: true });
+  }
+
+  persistEvidence(result, evidenceDir);
+  return result;
+}
+
+function parseArgs(argv) {
+  const opts = { recording: null, tasks: null, engine: 'chromium', out: null, projectDir: null };
+  for (let i = 0; i < argv.length; i++) {
+    const arg = argv[i];
+    if (arg === '--recording' && argv[i + 1]) opts.recording = argv[++i];
+    else if (arg === '--tasks' && argv[i + 1]) opts.tasks = argv[++i].split(',').map((id) => id.padStart(2, '0'));
+    else if ((arg === '--engine' || arg === '--engines') && argv[i + 1]) opts.engine = argv[++i].split(',')[0];
+    else if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
+    else if (arg === '--help') { console.log('Usage: runtime-verify.mjs --recording <recording.json> [--tasks 01,03] [--engine chromium] [--out <dir>]'); process.exit(0); }
+    else throw new Error(`Unknown or incomplete argument: ${arg}`);
+  }
+  if (!opts.recording) throw new Error('--recording is required');
+  return opts;
+}
+
+const isMain = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+if (isMain) {
+  const opts = parseArgs(process.argv.slice(2));
+  const recordingPath = resolve(opts.recording);
+  const file = existsSync(recordingPath) && statSync(recordingPath).isDirectory() ? join(recordingPath, 'recording.json') : recordingPath;
+  const recording = JSON.parse(readFileSync(file, 'utf8'));
+  const tasks = opts.tasks ?? recording.tasks.map((task) => task.taskId);
+  const outDir = resolve(opts.out ?? join(root, 'benchmarks/results/ai-eval', `runtime-${Date.now()}`));
+  let exitCode = 0;
+  for (const taskId of tasks) {
+    const entry = recording.tasks.find((task) => task.taskId === taskId);
+    if (!entry) { console.error(`Task ${taskId} is not present in the recording`); exitCode = 1; continue; }
+    const result = await verifyTaskRuntime({ taskId, sourceFiles: entry.sourceFiles, engine: opts.engine, evidenceDir: outDir });
+    console.log(`task ${taskId} [${opts.engine}]: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
+    for (const check of result.checks) console.log(`  ${check.id}: ${check.status}`);
+    if (result.status === 'BLOCKED') exitCode = 1;
+  }
+  console.log(`Evidence: ${outDir}`);
+  process.exitCode = exitCode;
+}

@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { buildComparison, spawnProcess } from './harness.mjs';
+import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash } from './task-identity.mjs';
 
 const evalDir = dirname(fileURLToPath(import.meta.url));
 const resultsDir = join(evalDir, 'results');
@@ -66,6 +67,9 @@ test('recorded replay reproduces scores without running an agent or verification
   assert.equal(recordingJson.schema, 'streetui-ai-eval-recording/v2');
   assert.equal(typeof recordingJson.agent, 'object');
   assert.match(recordingJson.provenance.taskSetHash, /^[A-Za-z0-9_-]+$/);
+  assert.equal(recordingJson.provenance.taskSetHashSchema, TASK_SET_HASH_SCHEMA);
+  assert.equal(recordingJson.provenance.taskSetHash, canonicalTaskSetHash(join(evalDir, 'tasks'), join(evalDir, '../..')));
+  assert.match(recordingJson.provenance.taskSetHashLegacy, /^[A-Za-z0-9_-]+$/);
   assert.match(recordingJson.provenance.skillRevision, /^[A-Za-z0-9_-]+$/);
   assert.match(recordingJson.provenance.scorerVersion, /^m22-\d+$/);
 });
