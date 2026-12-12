@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { SCORER_V2_VERSION, scoreApiSourcesV2, analyzeTypeScript, classifyBuild, scoreTaskV2 } from './scorer-v2.mjs';
+import { scoreBuild } from './scorer.mjs';
 
 test('m22-2 SSR template-literal HTML is not flagged as JSX', () => {
   const ssr = `import { compile } from 'streetui';
@@ -86,7 +87,11 @@ test('m22-2 TypeScript analysis mirrors m22-1 bands with structured diagnostics'
 test('m22-2 build classification separates implementation from infrastructure failures', () => {
   assert.equal(classifyBuild(null).score, null);
   assert.equal(classifyBuild({ skipped: true, exitCode: null }).classification, 'unavailable');
-  assert.deepEqual(classifyBuild({ exitCode: 0, output: '' }), { score: 3, classification: 'pass', signal: null, timedOut: false });
+  const pass = classifyBuild({ exitCode: 0, output: '' });
+  assert.equal(pass.score, 3);
+  assert.equal(pass.classification, 'pass');
+  assert.equal(pass.timedOut, false);
+  assert.equal(pass.output, '');
   const timeout = classifyBuild({ exitCode: 1, output: 'error: build failed', timedOut: true });
   assert.equal(timeout.classification, 'timeout');
   const killed = classifyBuild({ exitCode: -2, output: '', signal: 'SIGKILL' });
@@ -100,6 +105,30 @@ test('m22-2 build classification separates implementation from infrastructure fa
   const warningOnly = classifyBuild({ exitCode: 1, output: 'warning: large module' });
   assert.equal(warningOnly.score, 2);
   assert.equal(warningOnly.classification, 'implementation-failure');
+});
+
+test('m22-2 build matrix covers every required failure class', () => {
+  const cases = {
+    success: { result: { exitCode: 0, output: 'built in 1s' }, classification: 'pass' },
+    typescriptCompilationFailure: { result: { exitCode: 2, output: 'src/app.ts(1,1): error TS2322: bad type' }, classification: 'implementation-failure' },
+    missingDependency: { result: { exitCode: 1, output: "Error: Cannot find module 'typescript'" }, classification: 'infrastructure-failure' },
+    missingModuleAppRelative: { result: { exitCode: 1, output: "Error: Cannot find module './missing'" }, classification: 'implementation-failure' },
+    buildTimeout: { result: { exitCode: 1, output: 'error: build failed', timedOut: true }, classification: 'timeout' },
+    signalTermination: { result: { exitCode: -2, output: '', signal: 'SIGTERM' }, classification: 'timeout' },
+    processExecutionFailure: { result: { exitCode: null, errorCode: 'ENOENT', output: '' }, classification: 'process-error' },
+    infrastructureFailure: { result: { exitCode: 1, output: 'npm ERR! enoent ENOENT: no such file or directory' }, classification: 'infrastructure-failure' },
+    warningOnlySuccess: { result: { exitCode: 1, output: 'warning: chunk size limit exceeded' }, classification: 'implementation-failure' },
+    skipped: { result: { skipped: true, exitCode: null }, classification: 'unavailable' }
+  };
+  for (const [name, { result, classification }] of Object.entries(cases)) {
+    const actual = classifyBuild(result);
+    assert.equal(actual.classification, classification, `${name}: classification`);
+    // Numeric parity with the frozen production scorer on the same result.
+    assert.equal(actual.score, scoreBuild(result), `${name}: score parity with m22-1`);
+  }
+  assert.equal(classifyBuild(cases.warningOnlySuccess.result).score, 2);
+  assert.equal(classifyBuild(cases.typescriptCompilationFailure.result).score, 1);
+  assert.equal(classifyBuild(cases.processExecutionFailure.result).score, null);
 });
 
 test('m22-2 scoreTaskV2 mirrors the untouched-template semantics', () => {

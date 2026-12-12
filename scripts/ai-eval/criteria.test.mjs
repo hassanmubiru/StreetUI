@@ -10,9 +10,21 @@ test('criteria registry covers all 10 tasks with evidence classes', () => {
       assert.equal(criterion.taskId, taskId);
       assert.ok(['static-api', 'type-level', 'structural', 'runtime'].includes(criterion.evidence));
       assert.equal(typeof criterion.verify, 'function');
+      assert.ok(['high', 'medium', 'low'].includes(criterion.confidence), `task ${taskId} criterion ${criterion.id} declares confidence`);
+      assert.ok(Array.isArray(criterion.limitations), `task ${taskId} criterion ${criterion.id} declares limitations`);
     }
     assert.ok(criteria.some((criterion) => criterion.evidence === 'runtime'), `task ${taskId} has an honest runtime criterion`);
   }
+});
+
+test('runtime criteria resolve only from executed runtime results', () => {
+  const offline = runCriteria('03', [], null);
+  const offlineRow = offline.find((row) => row.id === '03-counter-click');
+  assert.equal(offlineRow.status, 'UNVERIFIABLE');
+  const executed = runCriteria('03', [], null, new Map([['interactive-update', 'PASS']]));
+  assert.equal(executed.find((row) => row.id === '03-counter-click').status, 'PASS');
+  const failed = runCriteria('03', [], null, new Map([['interactive-update', 'FAIL']]));
+  assert.equal(failed.find((row) => row.id === '03-counter-click').status, 'FAIL');
 });
 
 test('runtime criteria are UNVERIFIABLE offline', () => {
@@ -90,4 +102,19 @@ test('createSourceIndex exposes honest AST helpers', () => {
   assert.equal(index.hasJsx(), false);
   assert.equal(index.hasImportFrom('streetui'), true);
   assert.equal(index.hasInternalImport(), false);
+});
+
+test('usage-aware helpers separate presence from use', () => {
+  const index = createSourceIndex([{ path: 'a.ts', content: `import { tokens } from 'streetui';
+const theme = createThemeTokens({ primary: '#000' });
+const count = signal(0);
+page.text(\`\${count()}\`);
+page.button({ onClick: () => count.set(1) });
+streetui.app({ name: 'demo' });` }]);
+  // 'tokens' only appears in the import: not a reference.
+  assert.equal(index.referencesOutsideImports('tokens'), false);
+  assert.equal(index.referencesOutsideImports('count'), true);
+  assert.equal(index.hasCallWithObjectArg('app'), true);
+  assert.equal(index.hasCallWithObjectArg('signal'), false);
+  assert.equal(index.signalReadInText(), true);
 });

@@ -133,12 +133,18 @@ export function analyzeTypeScript(result) {
   return { score, diagnostics, rawCount };
 }
 
-const INFRASTRUCTURE_SIGNAL = /npm ERR! enoent|cannot find module ['"]?typescript|command not found|not found: tsc|spawn .* ENOENT/i;
+const INFRASTRUCTURE_SIGNAL = /npm ERR! enoent|cannot find module ['"]?(typescript|@streetui\/)|command not found|not found: tsc|spawn .* ENOENT/i;
+const APP_RELATIVE_MISSING_MODULE = /cannot find module ['"]\.{1,2}\//i;
 
 export function classifyBuild(result) {
-  if (!result || result.skipped || result.exitCode === null || result.errorCode === 'ENOENT') {
-    return { score: null, classification: 'unavailable', signal: null, timedOut: false };
+  const base = { score: null, classification: 'unavailable', signal: null, timedOut: false, exitCode: result?.exitCode ?? null, errorCode: result?.errorCode ?? null, output: null };
+  if (!result || result.skipped) return base;
+  if (result.errorCode === 'ENOENT' || (result.error && result.exitCode === null)) {
+    // The process never executed (spawn failure): distinct from a build that
+    // ran and failed.
+    return { ...base, classification: 'process-error' };
   }
+  if (result.exitCode === null) return base;
   const output = result.output ?? `${result.stdout ?? ''}${result.stderr ?? ''}`;
   const timedOut = Boolean(result.timedOut) || (typeof result.signal === 'string' && /^SIG(TERM|KILL)$/.test(result.signal));
   let score;
@@ -151,10 +157,10 @@ export function classifyBuild(result) {
   let classification;
   if (result.exitCode === 0) classification = 'pass';
   else if (timedOut) classification = 'timeout';
-  else if (INFRASTRUCTURE_SIGNAL.test(output)) classification = 'infrastructure-failure';
+  else if (INFRASTRUCTURE_SIGNAL.test(output) && !APP_RELATIVE_MISSING_MODULE.test(output)) classification = 'infrastructure-failure';
   else classification = 'implementation-failure';
   const signal = typeof result.signal === 'string' ? result.signal : null;
-  return { score, classification, signal, timedOut };
+  return { score, classification, signal, timedOut, exitCode: result.exitCode, errorCode: result.errorCode ?? null, output };
 }
 
 // Same 0-3 bands and null-for-skipped semantics as the production scorer, but

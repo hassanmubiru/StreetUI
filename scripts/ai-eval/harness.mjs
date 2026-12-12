@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, rmSync, rea
 import { join, dirname, resolve, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
+import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash, legacyTaskSetHash } from './task-identity.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -60,13 +61,11 @@ function skillRevision() {
   return files.length ? hashFiles(files) : 'none';
 }
 
-function taskSetHash() {
-  return hashFiles(TASK_IDS.map((id) => join(tasksDir, TASK_FILES[id])).filter((file) => existsSync(file)));
-}
-
 function provenance(condition) {
   return {
-    taskSetHash: taskSetHash(),
+    taskSetHash: canonicalTaskSetHash(tasksDir, root),
+    taskSetHashSchema: TASK_SET_HASH_SCHEMA,
+    taskSetHashLegacy: legacyTaskSetHash(tasksDir),
     promptRevision: PROMPT_REVISION,
     skillRevision: condition === 'skills' ? skillRevision() : 'none',
     condition
@@ -146,7 +145,7 @@ function loadTask(taskId) {
   return existsSync(taskPath) ? readFileSync(taskPath, 'utf8') : null;
 }
 
-function linkRepoDependencies(projectDir) {
+export function linkRepoDependencies(projectDir) {
   const modulesDir = join(projectDir, 'node_modules');
   mkdirSync(join(modulesDir, '.bin'), { recursive: true });
   mkdirSync(join(modulesDir, '@streetui'), { recursive: true });

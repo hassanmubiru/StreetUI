@@ -1,0 +1,5421 @@
+{
+  "generatedAt": "2026-12-12T10:18:28.763Z",
+  "tool": "scripts/ai-eval/calibrate.mjs",
+  "scorers": {
+    "production": "m22-1",
+    "experimental": "m22-2"
+  },
+  "taskSet": {
+    "schema": "streetui-task-set/v2",
+    "contentHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+    "unchangedSinceBase": true,
+    "baseCommit": "d994d7a7",
+    "note": "taskSetHash is canonical (repo-relative POSIX paths + content); legacy absolute-path hashes are identified per recording and accepted only with unchanged task content"
+  },
+  "adoption": {
+    "decision": "APPROVED FOR FUTURE ADOPTION",
+    "runs": [
+      {
+        "label": "m26-codex-skills-r1-recording",
+        "onlyTask08Changed": true,
+        "tsParity": true,
+        "buildParity": true,
+        "maxScoreParityOutside08": true,
+        "replayWorks": true,
+        "replayTotal": 81,
+        "calibrationTotal": 81,
+        "replayMatchesCalibration": true,
+        "replayMatchesExpected": true
+      },
+      {
+        "label": "m26-codex-skills-r2-recording",
+        "onlyTask08Changed": true,
+        "tsParity": true,
+        "buildParity": true,
+        "maxScoreParityOutside08": true,
+        "replayWorks": true,
+        "replayTotal": 80,
+        "calibrationTotal": 80,
+        "replayMatchesCalibration": true,
+        "replayMatchesExpected": true
+      },
+      {
+        "label": "m26-codex-skills-r3-recording",
+        "onlyTask08Changed": true,
+        "tsParity": true,
+        "buildParity": true,
+        "maxScoreParityOutside08": true,
+        "replayWorks": true,
+        "replayTotal": 86,
+        "calibrationTotal": 86,
+        "replayMatchesCalibration": true,
+        "replayMatchesExpected": true
+      },
+      {
+        "label": "m26-codex-no-skills-r1-recording",
+        "onlyTask08Changed": true,
+        "tsParity": true,
+        "buildParity": true,
+        "maxScoreParityOutside08": true,
+        "replayWorks": true,
+        "replayTotal": 81,
+        "calibrationTotal": 81,
+        "replayMatchesCalibration": true,
+        "replayMatchesExpected": true,
+        "m26ReportTotal": 82,
+        "discrepancy": "M26 report lists 82; replay of the corrected recording yields 81 (pair mean unchanged at 82.5)"
+      },
+      {
+        "label": "m26-codex-no-skills-r2-recording",
+        "onlyTask08Changed": true,
+        "tsParity": true,
+        "buildParity": true,
+        "maxScoreParityOutside08": true,
+        "replayWorks": true,
+        "replayTotal": 84,
+        "calibrationTotal": 84,
+        "replayMatchesCalibration": true,
+        "replayMatchesExpected": true,
+        "m26ReportTotal": 83,
+        "discrepancy": "M26 report lists 83; replay of the corrected recording yields 84 (pair mean unchanged at 82.5)"
+      }
+    ]
+  },
+  "recordings": [
+    {
+      "file": "benchmarks/results/ai-eval/m26-codex-skills-r1-recording.json",
+      "label": "m26-codex-skills-r1-recording",
+      "sha256": "addfc8147af8b8c44a385db2133cc85a723632b175a4dc0f3cd2490c8a756691",
+      "schema": "streetui-ai-eval-recording/v2",
+      "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+      "taskSetHashIdentity": "legacy-absolute",
+      "promptRevision": "m25-1",
+      "scorerVersion": "m22-1",
+      "condition": "skills",
+      "agent": "codex",
+      "tasks": 10,
+      "failures": [],
+      "taskRows": [
+        {
+          "taskId": "01",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "01-barrel-import",
+              "taskId": "01",
+              "description": "Imports use the streetui barrel, not @streetui/* internals",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-app-page",
+              "taskId": "01",
+              "description": "streetui.app() used with a page",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-compile",
+              "taskId": "01",
+              "description": "compile(app) called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-main-mount",
+              "taskId": "01",
+              "description": "main.ts mounts with createRenderer + BrowserDOMAdapter",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-server-ssr",
+              "taskId": "01",
+              "description": "server.ts renders with renderToString",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-no-jsx",
+              "taskId": "01",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-ts-clean",
+              "taskId": "01",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "01-browser-render",
+              "taskId": "01",
+              "description": "App renders in the browser",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: initial-render"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "VERIFIED",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "02",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "02-component",
+              "taskId": "02",
+              "description": "component() defines the reusable component",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-builder-dsl",
+              "taskId": "02",
+              "description": "Builder DSL used (section/heading/text/button)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-page-component",
+              "taskId": "02",
+              "description": "Component composed into a page via page.component()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-no-jsx",
+              "taskId": "02",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-ts-clean",
+              "taskId": "02",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "02-render-browser",
+              "taskId": "02",
+              "description": "Component renders in browser and SSR",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 5,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "03",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "03-signal",
+              "taskId": "03",
+              "description": "signal() creates reactive state",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-batch",
+              "taskId": "03",
+              "description": "batch() groups updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-read",
+              "taskId": "03",
+              "description": "Signal read in a text builder",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-typed",
+              "taskId": "03",
+              "description": "Signal typed, e.g. signal<number>(0)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-ts-clean",
+              "taskId": "03",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "03-counter-click",
+              "taskId": "03",
+              "description": "Counter increments on click",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "04",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "04-style",
+              "taskId": "04",
+              "description": "style() defines the class instead of inline style strings",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-theme-tokens",
+              "taskId": "04",
+              "description": "createThemeTokens() defines tokens",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-cx",
+              "taskId": "04",
+              "description": "cx() combines classes",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-token-ref",
+              "taskId": "04",
+              "description": "Token references used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-ts-clean",
+              "taskId": "04",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "04-managed-css",
+              "taskId": "04",
+              "description": "Managed CSS installed once, no duplicate style tags",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "05",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "05-create-router",
+              "taskId": "05",
+              "description": "createRouter() used with route definitions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-mount-router",
+              "taskId": "05",
+              "description": "mountRouter() called with router and outlet",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-navigate",
+              "taskId": "05",
+              "description": "navigate() used for programmatic navigation",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-router-outlet",
+              "taskId": "05",
+              "description": "routerOutlet() used in the mount target",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-history-source",
+              "taskId": "05",
+              "description": "History source configured (hash or browser)",
+              "evidence": "static-api",
+              "confidence": "low",
+              "limitations": [
+                "falls back to a text match; cannot prove the router actually uses the configured history source"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-ts-clean",
+              "taskId": "05",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "05-navigation",
+              "taskId": "05",
+              "description": "Navigation works without full page reload",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: navigation"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 3,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                },
+                {
+                  "id": "navigation",
+                  "status": "PASS",
+                  "confidence": "medium"
+                },
+                {
+                  "id": "history-mode",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "06",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "06-create-form",
+              "taskId": "06",
+              "description": "createForm() creates the form",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-validators",
+              "taskId": "06",
+              "description": "required(), email(), minLength() validators applied",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-async-validator",
+              "taskId": "06",
+              "description": "Async validator for email uniqueness",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-signal-state",
+              "taskId": "06",
+              "description": "Form state accessed via signals (errors/values/submitting)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-ts-clean",
+              "taskId": "06",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "06-validation",
+              "taskId": "06",
+              "description": "Client-side and async validation resolve correctly",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "07",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "07-resource",
+              "taskId": "07",
+              "description": "resource() used with a fetch function",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-loading-error",
+              "taskId": "07",
+              "description": "resource().loading and .error drive UI states",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-reload",
+              "taskId": "07",
+              "description": "resource().reload() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ssr-seed",
+              "taskId": "07",
+              "description": "SSR seeding via serializeState()/readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ts-clean",
+              "taskId": "07",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "07-optimistic",
+              "taskId": "07",
+              "description": "Optimistic delete removes then restores on error",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 2,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "08",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 1,
+            "ts": 3,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": true,
+          "reason": "api 1→3",
+          "criteria": [
+            {
+              "id": "08-render-to-string",
+              "taskId": "08",
+              "description": "renderToString(compiled) produces HTML",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-render-styles",
+              "taskId": "08",
+              "description": "renderStyles() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-serialize-state",
+              "taskId": "08",
+              "description": "serializeState() embeds state for adoption",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-hydrate",
+              "taskId": "08",
+              "description": "hydrate() called on the client",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-server-imports",
+              "taskId": "08",
+              "description": "Server entry imports streetui/server",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-read-state",
+              "taskId": "08",
+              "description": "Serialized state read with readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-ts-clean",
+              "taskId": "08",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "08-hydration",
+              "taskId": "08",
+              "description": "Hydration attaches handlers without re-rendering",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: ssr-entry"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "ssr-entry",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "high"
+                },
+                {
+                  "id": "hydration-interactive",
+                  "status": "PASS",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "09",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "09-render-testing",
+              "taskId": "09",
+              "description": "render() used from streetui/testing",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-find-by-role",
+              "taskId": "09",
+              "description": "findByRole() queries elements",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-wait-for",
+              "taskId": "09",
+              "description": "waitFor() used for async assertions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-flush-updates",
+              "taskId": "09",
+              "description": "flushUpdates() flushes reactive updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-render-server-hydrate",
+              "taskId": "09",
+              "description": "renderServerThenHydrate() used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-ts-clean",
+              "taskId": "09",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "09-vitest",
+              "taskId": "09",
+              "description": "Tests run with vitest and pass",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 0,
+            "FAIL": 6,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "10",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "10-inspect",
+              "taskId": "10",
+              "description": "inspectCompilation() inspects compiled output",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-format",
+              "taskId": "10",
+              "description": "formatInspection() formats diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-diagnostics-import",
+              "taskId": "10",
+              "description": "Diagnostics imported from streetui/diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-ts-clean",
+              "taskId": "10",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "10-interactive",
+              "taskId": "10",
+              "description": "Fixed component is interactive after the fix",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 5,
+            "PASS": 0,
+            "FAIL": 4,
+            "UNVERIFIABLE": 1
+          }
+        }
+      ]
+    },
+    {
+      "file": "benchmarks/results/ai-eval/m26-codex-skills-r2-recording.json",
+      "label": "m26-codex-skills-r2-recording",
+      "sha256": "a0493b5320e442ab236f633ab04ae1b0a3b793eeda1a5f22647c74bf876e0064",
+      "schema": "streetui-ai-eval-recording/v2",
+      "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+      "taskSetHashIdentity": "legacy-absolute",
+      "promptRevision": "m25-1",
+      "scorerVersion": "m22-1",
+      "condition": "skills",
+      "agent": "codex",
+      "tasks": 10,
+      "failures": [],
+      "taskRows": [
+        {
+          "taskId": "01",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "01-barrel-import",
+              "taskId": "01",
+              "description": "Imports use the streetui barrel, not @streetui/* internals",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-app-page",
+              "taskId": "01",
+              "description": "streetui.app() used with a page",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-compile",
+              "taskId": "01",
+              "description": "compile(app) called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-main-mount",
+              "taskId": "01",
+              "description": "main.ts mounts with createRenderer + BrowserDOMAdapter",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-server-ssr",
+              "taskId": "01",
+              "description": "server.ts renders with renderToString",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-no-jsx",
+              "taskId": "01",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-ts-clean",
+              "taskId": "01",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "01-browser-render",
+              "taskId": "01",
+              "description": "App renders in the browser",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: initial-render"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "VERIFIED",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "02",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "02-component",
+              "taskId": "02",
+              "description": "component() defines the reusable component",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-builder-dsl",
+              "taskId": "02",
+              "description": "Builder DSL used (section/heading/text/button)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-page-component",
+              "taskId": "02",
+              "description": "Component composed into a page via page.component()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-no-jsx",
+              "taskId": "02",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-ts-clean",
+              "taskId": "02",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "02-render-browser",
+              "taskId": "02",
+              "description": "Component renders in browser and SSR",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 5,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "03",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "03-signal",
+              "taskId": "03",
+              "description": "signal() creates reactive state",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-batch",
+              "taskId": "03",
+              "description": "batch() groups updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-read",
+              "taskId": "03",
+              "description": "Signal read in a text builder",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-typed",
+              "taskId": "03",
+              "description": "Signal typed, e.g. signal<number>(0)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-ts-clean",
+              "taskId": "03",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "03-counter-click",
+              "taskId": "03",
+              "description": "Counter increments on click",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "04",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "04-style",
+              "taskId": "04",
+              "description": "style() defines the class instead of inline style strings",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-theme-tokens",
+              "taskId": "04",
+              "description": "createThemeTokens() defines tokens",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-cx",
+              "taskId": "04",
+              "description": "cx() combines classes",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-token-ref",
+              "taskId": "04",
+              "description": "Token references used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-ts-clean",
+              "taskId": "04",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "04-managed-css",
+              "taskId": "04",
+              "description": "Managed CSS installed once, no duplicate style tags",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "05",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "05-create-router",
+              "taskId": "05",
+              "description": "createRouter() used with route definitions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-mount-router",
+              "taskId": "05",
+              "description": "mountRouter() called with router and outlet",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-navigate",
+              "taskId": "05",
+              "description": "navigate() used for programmatic navigation",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-router-outlet",
+              "taskId": "05",
+              "description": "routerOutlet() used in the mount target",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-history-source",
+              "taskId": "05",
+              "description": "History source configured (hash or browser)",
+              "evidence": "static-api",
+              "confidence": "low",
+              "limitations": [
+                "falls back to a text match; cannot prove the router actually uses the configured history source"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-ts-clean",
+              "taskId": "05",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "05-navigation",
+              "taskId": "05",
+              "description": "Navigation works without full page reload",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "runtime check: navigation"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 4,
+            "FAIL": 3,
+            "UNVERIFIABLE": 0
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "FAIL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "FAIL",
+                  "confidence": "high"
+                },
+                {
+                  "id": "navigation",
+                  "status": "FAIL",
+                  "confidence": "high"
+                },
+                {
+                  "id": "history-mode",
+                  "status": "FAIL",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "06",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "06-create-form",
+              "taskId": "06",
+              "description": "createForm() creates the form",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-validators",
+              "taskId": "06",
+              "description": "required(), email(), minLength() validators applied",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-async-validator",
+              "taskId": "06",
+              "description": "Async validator for email uniqueness",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-signal-state",
+              "taskId": "06",
+              "description": "Form state accessed via signals (errors/values/submitting)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-ts-clean",
+              "taskId": "06",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "06-validation",
+              "taskId": "06",
+              "description": "Client-side and async validation resolve correctly",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "07",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "07-resource",
+              "taskId": "07",
+              "description": "resource() used with a fetch function",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-loading-error",
+              "taskId": "07",
+              "description": "resource().loading and .error drive UI states",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-reload",
+              "taskId": "07",
+              "description": "resource().reload() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ssr-seed",
+              "taskId": "07",
+              "description": "SSR seeding via serializeState()/readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ts-clean",
+              "taskId": "07",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "07-optimistic",
+              "taskId": "07",
+              "description": "Optimistic delete removes then restores on error",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 2,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "08",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 1,
+            "ts": 2,
+            "build": 3,
+            "total": 6,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": true,
+          "reason": "api 1→3",
+          "criteria": [
+            {
+              "id": "08-render-to-string",
+              "taskId": "08",
+              "description": "renderToString(compiled) produces HTML",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-render-styles",
+              "taskId": "08",
+              "description": "renderStyles() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-serialize-state",
+              "taskId": "08",
+              "description": "serializeState() embeds state for adoption",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-hydrate",
+              "taskId": "08",
+              "description": "hydrate() called on the client",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-server-imports",
+              "taskId": "08",
+              "description": "Server entry imports streetui/server",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-read-state",
+              "taskId": "08",
+              "description": "Serialized state read with readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-ts-clean",
+              "taskId": "08",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "08-hydration",
+              "taskId": "08",
+              "description": "Hydration attaches handlers without re-rendering",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "runtime check: ssr-entry"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 6,
+            "FAIL": 2,
+            "UNVERIFIABLE": 0
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "FAIL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "ssr-entry",
+                  "status": "FAIL",
+                  "confidence": "high"
+                },
+                {
+                  "id": "hydration-interactive",
+                  "status": "FAIL",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "09",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "09-render-testing",
+              "taskId": "09",
+              "description": "render() used from streetui/testing",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-find-by-role",
+              "taskId": "09",
+              "description": "findByRole() queries elements",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-wait-for",
+              "taskId": "09",
+              "description": "waitFor() used for async assertions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-flush-updates",
+              "taskId": "09",
+              "description": "flushUpdates() flushes reactive updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-render-server-hydrate",
+              "taskId": "09",
+              "description": "renderServerThenHydrate() used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-ts-clean",
+              "taskId": "09",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "09-vitest",
+              "taskId": "09",
+              "description": "Tests run with vitest and pass",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 5,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "10",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "10-inspect",
+              "taskId": "10",
+              "description": "inspectCompilation() inspects compiled output",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-format",
+              "taskId": "10",
+              "description": "formatInspection() formats diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-diagnostics-import",
+              "taskId": "10",
+              "description": "Diagnostics imported from streetui/diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-ts-clean",
+              "taskId": "10",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "10-interactive",
+              "taskId": "10",
+              "description": "Fixed component is interactive after the fix",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 5,
+            "PASS": 3,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        }
+      ]
+    },
+    {
+      "file": "benchmarks/results/ai-eval/m26-codex-skills-r3-recording/recording.json",
+      "label": "m26-codex-skills-r3-recording",
+      "sha256": "8008d2f93087e20172e1ca3e3e9d092644da8af87ef37eacccdde8d99ac0cc08",
+      "schema": "streetui-ai-eval-recording/v2",
+      "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+      "taskSetHashIdentity": "unidentified",
+      "promptRevision": "m25-1",
+      "scorerVersion": "m22-1",
+      "condition": "skills",
+      "agent": "codex",
+      "tasks": 10,
+      "failures": [],
+      "taskRows": [
+        {
+          "taskId": "01",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "01-barrel-import",
+              "taskId": "01",
+              "description": "Imports use the streetui barrel, not @streetui/* internals",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-app-page",
+              "taskId": "01",
+              "description": "streetui.app() used with a page",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-compile",
+              "taskId": "01",
+              "description": "compile(app) called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-main-mount",
+              "taskId": "01",
+              "description": "main.ts mounts with createRenderer + BrowserDOMAdapter",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-server-ssr",
+              "taskId": "01",
+              "description": "server.ts renders with renderToString",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-no-jsx",
+              "taskId": "01",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-ts-clean",
+              "taskId": "01",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "01-browser-render",
+              "taskId": "01",
+              "description": "App renders in the browser",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: initial-render"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "VERIFIED",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "02",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "02-component",
+              "taskId": "02",
+              "description": "component() defines the reusable component",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-builder-dsl",
+              "taskId": "02",
+              "description": "Builder DSL used (section/heading/text/button)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-page-component",
+              "taskId": "02",
+              "description": "Component composed into a page via page.component()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-no-jsx",
+              "taskId": "02",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-ts-clean",
+              "taskId": "02",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "02-render-browser",
+              "taskId": "02",
+              "description": "Component renders in browser and SSR",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 5,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "03",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "03-signal",
+              "taskId": "03",
+              "description": "signal() creates reactive state",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-batch",
+              "taskId": "03",
+              "description": "batch() groups updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-read",
+              "taskId": "03",
+              "description": "Signal read in a text builder",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-typed",
+              "taskId": "03",
+              "description": "Signal typed, e.g. signal<number>(0)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-ts-clean",
+              "taskId": "03",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "03-counter-click",
+              "taskId": "03",
+              "description": "Counter increments on click",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "04",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "04-style",
+              "taskId": "04",
+              "description": "style() defines the class instead of inline style strings",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-theme-tokens",
+              "taskId": "04",
+              "description": "createThemeTokens() defines tokens",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-cx",
+              "taskId": "04",
+              "description": "cx() combines classes",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-token-ref",
+              "taskId": "04",
+              "description": "Token references used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-ts-clean",
+              "taskId": "04",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "04-managed-css",
+              "taskId": "04",
+              "description": "Managed CSS installed once, no duplicate style tags",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "05",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "05-create-router",
+              "taskId": "05",
+              "description": "createRouter() used with route definitions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-mount-router",
+              "taskId": "05",
+              "description": "mountRouter() called with router and outlet",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-navigate",
+              "taskId": "05",
+              "description": "navigate() used for programmatic navigation",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-router-outlet",
+              "taskId": "05",
+              "description": "routerOutlet() used in the mount target",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-history-source",
+              "taskId": "05",
+              "description": "History source configured (hash or browser)",
+              "evidence": "static-api",
+              "confidence": "low",
+              "limitations": [
+                "falls back to a text match; cannot prove the router actually uses the configured history source"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-ts-clean",
+              "taskId": "05",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "05-navigation",
+              "taskId": "05",
+              "description": "Navigation works without full page reload",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: navigation"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 4,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                },
+                {
+                  "id": "navigation",
+                  "status": "PASS",
+                  "confidence": "medium"
+                },
+                {
+                  "id": "history-mode",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "06",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "06-create-form",
+              "taskId": "06",
+              "description": "createForm() creates the form",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-validators",
+              "taskId": "06",
+              "description": "required(), email(), minLength() validators applied",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-async-validator",
+              "taskId": "06",
+              "description": "Async validator for email uniqueness",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-signal-state",
+              "taskId": "06",
+              "description": "Form state accessed via signals (errors/values/submitting)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-ts-clean",
+              "taskId": "06",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "06-validation",
+              "taskId": "06",
+              "description": "Client-side and async validation resolve correctly",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "07",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "07-resource",
+              "taskId": "07",
+              "description": "resource() used with a fetch function",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-loading-error",
+              "taskId": "07",
+              "description": "resource().loading and .error drive UI states",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-reload",
+              "taskId": "07",
+              "description": "resource().reload() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ssr-seed",
+              "taskId": "07",
+              "description": "SSR seeding via serializeState()/readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ts-clean",
+              "taskId": "07",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "07-optimistic",
+              "taskId": "07",
+              "description": "Optimistic delete removes then restores on error",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 2,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "08",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 1,
+            "ts": 3,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": true,
+          "reason": "api 1→3",
+          "criteria": [
+            {
+              "id": "08-render-to-string",
+              "taskId": "08",
+              "description": "renderToString(compiled) produces HTML",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-render-styles",
+              "taskId": "08",
+              "description": "renderStyles() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-serialize-state",
+              "taskId": "08",
+              "description": "serializeState() embeds state for adoption",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-hydrate",
+              "taskId": "08",
+              "description": "hydrate() called on the client",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-server-imports",
+              "taskId": "08",
+              "description": "Server entry imports streetui/server",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-read-state",
+              "taskId": "08",
+              "description": "Serialized state read with readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-ts-clean",
+              "taskId": "08",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "08-hydration",
+              "taskId": "08",
+              "description": "Hydration attaches handlers without re-rendering",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: ssr-entry"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "ssr-entry",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "high"
+                },
+                {
+                  "id": "hydration-interactive",
+                  "status": "PASS",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "09",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "09-render-testing",
+              "taskId": "09",
+              "description": "render() used from streetui/testing",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-find-by-role",
+              "taskId": "09",
+              "description": "findByRole() queries elements",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-wait-for",
+              "taskId": "09",
+              "description": "waitFor() used for async assertions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-flush-updates",
+              "taskId": "09",
+              "description": "flushUpdates() flushes reactive updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-render-server-hydrate",
+              "taskId": "09",
+              "description": "renderServerThenHydrate() used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-ts-clean",
+              "taskId": "09",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "09-vitest",
+              "taskId": "09",
+              "description": "Tests run with vitest and pass",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 4,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "10",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "10-inspect",
+              "taskId": "10",
+              "description": "inspectCompilation() inspects compiled output",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-format",
+              "taskId": "10",
+              "description": "formatInspection() formats diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-diagnostics-import",
+              "taskId": "10",
+              "description": "Diagnostics imported from streetui/diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-ts-clean",
+              "taskId": "10",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "10-interactive",
+              "taskId": "10",
+              "description": "Fixed component is interactive after the fix",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 5,
+            "PASS": 1,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          }
+        }
+      ]
+    },
+    {
+      "file": "benchmarks/results/ai-eval/m26-codex-no-skills-r1-recording/recording.json",
+      "label": "m26-codex-no-skills-r1-recording",
+      "sha256": "43402726e57e05ece2ad3edcfb42ee9d72f767de0a9fc90bd389b3f867ac49c3",
+      "schema": "streetui-ai-eval-recording/v2",
+      "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+      "taskSetHashIdentity": "unidentified",
+      "promptRevision": "m25-1",
+      "scorerVersion": "m22-1",
+      "condition": "no-skills",
+      "agent": "codex",
+      "tasks": 10,
+      "failures": [],
+      "taskRows": [
+        {
+          "taskId": "01",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "01-barrel-import",
+              "taskId": "01",
+              "description": "Imports use the streetui barrel, not @streetui/* internals",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-app-page",
+              "taskId": "01",
+              "description": "streetui.app() used with a page",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-compile",
+              "taskId": "01",
+              "description": "compile(app) called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-main-mount",
+              "taskId": "01",
+              "description": "main.ts mounts with createRenderer + BrowserDOMAdapter",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-server-ssr",
+              "taskId": "01",
+              "description": "server.ts renders with renderToString",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-no-jsx",
+              "taskId": "01",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-ts-clean",
+              "taskId": "01",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "01-browser-render",
+              "taskId": "01",
+              "description": "App renders in the browser",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: initial-render"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "VERIFIED",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "02",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "02-component",
+              "taskId": "02",
+              "description": "component() defines the reusable component",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-builder-dsl",
+              "taskId": "02",
+              "description": "Builder DSL used (section/heading/text/button)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-page-component",
+              "taskId": "02",
+              "description": "Component composed into a page via page.component()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-no-jsx",
+              "taskId": "02",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-ts-clean",
+              "taskId": "02",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "02-render-browser",
+              "taskId": "02",
+              "description": "Component renders in browser and SSR",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 5,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "03",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "03-signal",
+              "taskId": "03",
+              "description": "signal() creates reactive state",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-batch",
+              "taskId": "03",
+              "description": "batch() groups updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-read",
+              "taskId": "03",
+              "description": "Signal read in a text builder",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-typed",
+              "taskId": "03",
+              "description": "Signal typed, e.g. signal<number>(0)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-ts-clean",
+              "taskId": "03",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "03-counter-click",
+              "taskId": "03",
+              "description": "Counter increments on click",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "04",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "04-style",
+              "taskId": "04",
+              "description": "style() defines the class instead of inline style strings",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-theme-tokens",
+              "taskId": "04",
+              "description": "createThemeTokens() defines tokens",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-cx",
+              "taskId": "04",
+              "description": "cx() combines classes",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-token-ref",
+              "taskId": "04",
+              "description": "Token references used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-ts-clean",
+              "taskId": "04",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "04-managed-css",
+              "taskId": "04",
+              "description": "Managed CSS installed once, no duplicate style tags",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "05",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "05-create-router",
+              "taskId": "05",
+              "description": "createRouter() used with route definitions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-mount-router",
+              "taskId": "05",
+              "description": "mountRouter() called with router and outlet",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-navigate",
+              "taskId": "05",
+              "description": "navigate() used for programmatic navigation",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-router-outlet",
+              "taskId": "05",
+              "description": "routerOutlet() used in the mount target",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-history-source",
+              "taskId": "05",
+              "description": "History source configured (hash or browser)",
+              "evidence": "static-api",
+              "confidence": "low",
+              "limitations": [
+                "falls back to a text match; cannot prove the router actually uses the configured history source"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-ts-clean",
+              "taskId": "05",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "05-navigation",
+              "taskId": "05",
+              "description": "Navigation works without full page reload",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: navigation"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 3,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                },
+                {
+                  "id": "navigation",
+                  "status": "PASS",
+                  "confidence": "medium"
+                },
+                {
+                  "id": "history-mode",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "06",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "06-create-form",
+              "taskId": "06",
+              "description": "createForm() creates the form",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-validators",
+              "taskId": "06",
+              "description": "required(), email(), minLength() validators applied",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-async-validator",
+              "taskId": "06",
+              "description": "Async validator for email uniqueness",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-signal-state",
+              "taskId": "06",
+              "description": "Form state accessed via signals (errors/values/submitting)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-ts-clean",
+              "taskId": "06",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "06-validation",
+              "taskId": "06",
+              "description": "Client-side and async validation resolve correctly",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "07",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "07-resource",
+              "taskId": "07",
+              "description": "resource() used with a fetch function",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-loading-error",
+              "taskId": "07",
+              "description": "resource().loading and .error drive UI states",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-reload",
+              "taskId": "07",
+              "description": "resource().reload() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ssr-seed",
+              "taskId": "07",
+              "description": "SSR seeding via serializeState()/readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ts-clean",
+              "taskId": "07",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "07-optimistic",
+              "taskId": "07",
+              "description": "Optimistic delete removes then restores on error",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 1,
+            "FAIL": 4,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "08",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 1,
+            "ts": 2,
+            "build": 3,
+            "total": 6,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": true,
+          "reason": "api 1→3",
+          "criteria": [
+            {
+              "id": "08-render-to-string",
+              "taskId": "08",
+              "description": "renderToString(compiled) produces HTML",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-render-styles",
+              "taskId": "08",
+              "description": "renderStyles() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-serialize-state",
+              "taskId": "08",
+              "description": "serializeState() embeds state for adoption",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-hydrate",
+              "taskId": "08",
+              "description": "hydrate() called on the client",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-server-imports",
+              "taskId": "08",
+              "description": "Server entry imports streetui/server",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-read-state",
+              "taskId": "08",
+              "description": "Serialized state read with readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-ts-clean",
+              "taskId": "08",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "08-hydration",
+              "taskId": "08",
+              "description": "Hydration attaches handlers without re-rendering",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: ssr-entry"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 6,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "FAIL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "ssr-entry",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "high"
+                },
+                {
+                  "id": "hydration-interactive",
+                  "status": "FAIL",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "09",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "09-render-testing",
+              "taskId": "09",
+              "description": "render() used from streetui/testing",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-find-by-role",
+              "taskId": "09",
+              "description": "findByRole() queries elements",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-wait-for",
+              "taskId": "09",
+              "description": "waitFor() used for async assertions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-flush-updates",
+              "taskId": "09",
+              "description": "flushUpdates() flushes reactive updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-render-server-hydrate",
+              "taskId": "09",
+              "description": "renderServerThenHydrate() used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-ts-clean",
+              "taskId": "09",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "09-vitest",
+              "taskId": "09",
+              "description": "Tests run with vitest and pass",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 0,
+            "FAIL": 6,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "10",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "10-inspect",
+              "taskId": "10",
+              "description": "inspectCompilation() inspects compiled output",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-format",
+              "taskId": "10",
+              "description": "formatInspection() formats diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-diagnostics-import",
+              "taskId": "10",
+              "description": "Diagnostics imported from streetui/diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-ts-clean",
+              "taskId": "10",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "10-interactive",
+              "taskId": "10",
+              "description": "Fixed component is interactive after the fix",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 5,
+            "PASS": 1,
+            "FAIL": 3,
+            "UNVERIFIABLE": 1
+          }
+        }
+      ]
+    },
+    {
+      "file": "benchmarks/results/ai-eval/m26-codex-no-skills-r2-recording/recording.json",
+      "label": "m26-codex-no-skills-r2-recording",
+      "sha256": "105af2df8f001cbd6581e3c9b872cade575f589c9f1d4494bb7e74d40b77d0ff",
+      "schema": "streetui-ai-eval-recording/v2",
+      "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+      "taskSetHashIdentity": "unidentified",
+      "promptRevision": "m25-1",
+      "scorerVersion": "m22-1",
+      "condition": "no-skills",
+      "agent": "codex",
+      "tasks": 10,
+      "failures": [],
+      "taskRows": [
+        {
+          "taskId": "01",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "01-barrel-import",
+              "taskId": "01",
+              "description": "Imports use the streetui barrel, not @streetui/* internals",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-app-page",
+              "taskId": "01",
+              "description": "streetui.app() used with a page",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-compile",
+              "taskId": "01",
+              "description": "compile(app) called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-main-mount",
+              "taskId": "01",
+              "description": "main.ts mounts with createRenderer + BrowserDOMAdapter",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-server-ssr",
+              "taskId": "01",
+              "description": "server.ts renders with renderToString",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-no-jsx",
+              "taskId": "01",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "01-ts-clean",
+              "taskId": "01",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "01-browser-render",
+              "taskId": "01",
+              "description": "App renders in the browser",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: initial-render"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "VERIFIED",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "02",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "02-component",
+              "taskId": "02",
+              "description": "component() defines the reusable component",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-builder-dsl",
+              "taskId": "02",
+              "description": "Builder DSL used (section/heading/text/button)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-page-component",
+              "taskId": "02",
+              "description": "Component composed into a page via page.component()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-no-jsx",
+              "taskId": "02",
+              "description": "No JSX syntax used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "02-ts-clean",
+              "taskId": "02",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "02-render-browser",
+              "taskId": "02",
+              "description": "Component renders in browser and SSR",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 5,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "03",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "03-signal",
+              "taskId": "03",
+              "description": "signal() creates reactive state",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-batch",
+              "taskId": "03",
+              "description": "batch() groups updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-read",
+              "taskId": "03",
+              "description": "Signal read in a text builder",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-signal-typed",
+              "taskId": "03",
+              "description": "Signal typed, e.g. signal<number>(0)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "03-ts-clean",
+              "taskId": "03",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "03-counter-click",
+              "taskId": "03",
+              "description": "Counter increments on click",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "04",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "04-style",
+              "taskId": "04",
+              "description": "style() defines the class instead of inline style strings",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-theme-tokens",
+              "taskId": "04",
+              "description": "createThemeTokens() defines tokens",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-cx",
+              "taskId": "04",
+              "description": "cx() combines classes",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-token-ref",
+              "taskId": "04",
+              "description": "Token references used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "04-ts-clean",
+              "taskId": "04",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "04-managed-css",
+              "taskId": "04",
+              "description": "Managed CSS installed once, no duplicate style tags",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "05",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 2,
+            "build": 3,
+            "total": 8,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "05-create-router",
+              "taskId": "05",
+              "description": "createRouter() used with route definitions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-mount-router",
+              "taskId": "05",
+              "description": "mountRouter() called with router and outlet",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-navigate",
+              "taskId": "05",
+              "description": "navigate() used for programmatic navigation",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-router-outlet",
+              "taskId": "05",
+              "description": "routerOutlet() used in the mount target",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-history-source",
+              "taskId": "05",
+              "description": "History source configured (hash or browser)",
+              "evidence": "static-api",
+              "confidence": "low",
+              "limitations": [
+                "falls back to a text match; cannot prove the router actually uses the configured history source"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "05-ts-clean",
+              "taskId": "05",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "05-navigation",
+              "taskId": "05",
+              "description": "Navigation works without full page reload",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: navigation"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 4,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "PARTIAL",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "initial-render",
+                  "status": "PASS",
+                  "confidence": "high"
+                },
+                {
+                  "id": "navigation",
+                  "status": "PASS",
+                  "confidence": "medium"
+                },
+                {
+                  "id": "history-mode",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "06",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 1,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "06-create-form",
+              "taskId": "06",
+              "description": "createForm() creates the form",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-validators",
+              "taskId": "06",
+              "description": "required(), email(), minLength() validators applied",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-async-validator",
+              "taskId": "06",
+              "description": "Async validator for email uniqueness",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-signal-state",
+              "taskId": "06",
+              "description": "Form state accessed via signals (errors/values/submitting)",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "06-ts-clean",
+              "taskId": "06",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "FAIL",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "06-validation",
+              "taskId": "06",
+              "description": "Client-side and async validation resolve correctly",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 4,
+            "FAIL": 1,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "07",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "07-resource",
+              "taskId": "07",
+              "description": "resource() used with a fetch function",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-loading-error",
+              "taskId": "07",
+              "description": "resource().loading and .error drive UI states",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-reload",
+              "taskId": "07",
+              "description": "resource().reload() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ssr-seed",
+              "taskId": "07",
+              "description": "SSR seeding via serializeState()/readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "07-ts-clean",
+              "taskId": "07",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "07-optimistic",
+              "taskId": "07",
+              "description": "Optimistic delete removes then restores on error",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 6,
+            "PASS": 3,
+            "FAIL": 2,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "08",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 1,
+            "ts": 3,
+            "build": 3,
+            "total": 7,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": true,
+          "reason": "api 1→3",
+          "criteria": [
+            {
+              "id": "08-render-to-string",
+              "taskId": "08",
+              "description": "renderToString(compiled) produces HTML",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-render-styles",
+              "taskId": "08",
+              "description": "renderStyles() called",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-serialize-state",
+              "taskId": "08",
+              "description": "serializeState() embeds state for adoption",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-hydrate",
+              "taskId": "08",
+              "description": "hydrate() called on the client",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-server-imports",
+              "taskId": "08",
+              "description": "Server entry imports streetui/server",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-read-state",
+              "taskId": "08",
+              "description": "Serialized state read with readState()",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "08-ts-clean",
+              "taskId": "08",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "08-hydration",
+              "taskId": "08",
+              "description": "Hydration attaches handlers without re-rendering",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "runtime check: ssr-entry"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 8,
+            "PASS": 7,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          },
+          "runtime": [
+            {
+              "engine": "chromium",
+              "actualEngine": "chromium",
+              "browserVersion": "153.0.8010.12",
+              "status": "UNVERIFIABLE",
+              "reason": null,
+              "checks": [
+                {
+                  "id": "ssr-entry",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "high"
+                },
+                {
+                  "id": "hydration-interactive",
+                  "status": "UNVERIFIABLE",
+                  "confidence": "low"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "taskId": "09",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "09-render-testing",
+              "taskId": "09",
+              "description": "render() used from streetui/testing",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-find-by-role",
+              "taskId": "09",
+              "description": "findByRole() queries elements",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-wait-for",
+              "taskId": "09",
+              "description": "waitFor() used for async assertions",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-flush-updates",
+              "taskId": "09",
+              "description": "flushUpdates() flushes reactive updates",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-render-server-hydrate",
+              "taskId": "09",
+              "description": "renderServerThenHydrate() used",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "FAIL",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "09-ts-clean",
+              "taskId": "09",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "09-vitest",
+              "taskId": "09",
+              "description": "Tests run with vitest and pass",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 7,
+            "PASS": 1,
+            "FAIL": 5,
+            "UNVERIFIABLE": 1
+          }
+        },
+        {
+          "taskId": "10",
+          "sourceModified": true,
+          "m22_1": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "m22_2": {
+            "api": 3,
+            "ts": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9
+          },
+          "changed": false,
+          "reason": null,
+          "criteria": [
+            {
+              "id": "10-inspect",
+              "taskId": "10",
+              "description": "inspectCompilation() inspects compiled output",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-format",
+              "taskId": "10",
+              "description": "formatInspection() formats diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-diagnostics-import",
+              "taskId": "10",
+              "description": "Diagnostics imported from streetui/diagnostics",
+              "evidence": "static-api",
+              "confidence": "high",
+              "limitations": [],
+              "status": "PASS",
+              "evidenceLocation": "source files"
+            },
+            {
+              "id": "10-ts-clean",
+              "taskId": "10",
+              "description": "tsc --noEmit reports no errors",
+              "evidence": "type-level",
+              "confidence": "high",
+              "limitations": [
+                "requires a recorded typecheck result"
+              ],
+              "status": "PASS",
+              "evidenceLocation": "tsc output"
+            },
+            {
+              "id": "10-interactive",
+              "taskId": "10",
+              "description": "Fixed component is interactive after the fix",
+              "evidence": "runtime",
+              "confidence": "medium",
+              "limitations": [
+                "requires an executed browser run; a recording alone holds no runtime evidence",
+                "no-runtime-evidence-in-recording"
+              ],
+              "status": "UNVERIFIABLE",
+              "evidenceLocation": "no-runtime-evidence-in-recording"
+            }
+          ],
+          "criteriaSummary": {
+            "total": 5,
+            "PASS": 4,
+            "FAIL": 0,
+            "UNVERIFIABLE": 1
+          }
+        }
+      ]
+    }
+  ]
+}
