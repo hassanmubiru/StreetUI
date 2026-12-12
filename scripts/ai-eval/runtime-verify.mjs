@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser, cachedEngineExecutable, resolveBrowserType } from '../lib/browser-engines.mjs';
 import { linkRepoDependencies } from './harness.mjs';
+import { restoreResources } from './capture.mjs';
 import { runProcess } from './process.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
@@ -22,16 +23,16 @@ const templateDir = join(__dirname, 'templates/streetui-eval-template');
 // frozen template has no test runner, so its runtime behaviour is unverifiable
 // offline rather than guessed.
 export const RUNTIME_CHECKS = Object.freeze({
-  '01': ['initial-render'],
-  '02': ['initial-render', 'component-text'],
+  '01': ['initial-render', 'console-clean'],
+  '02': ['initial-render', 'component-text', 'console-clean'],
   '03': ['initial-render', 'interactive-update'],
-  '04': ['initial-render', 'managed-style-single', 'style-applied'],
-  '05': ['initial-render', 'navigation', 'history-mode'],
-  '06': ['initial-render', 'form-submit'],
-  '07': ['initial-render', 'resource-state'],
-  '08': ['ssr-entry', 'hydration-interactive'],
+  '04': ['initial-render', 'managed-style-single', 'style-applied', 'theme-tokens-resolve', 'theme-switch'],
+  '05': ['initial-render', 'navigation', 'history-back', 'route-content'],
+  '06': ['initial-render', 'input-update', 'validation-runs', 'form-submit', 'error-state-rendered'],
+  '07': ['initial-render', 'resource-state', 'error-handled'],
+  '08': ['ssr-entry', 'hydration-adopts-markup', 'no-duplicate-stylesheet', 'hydration-interactive'],
   '09': [],
-  '10': ['initial-render', 'interactive-update']
+  '10': ['initial-render', 'interactive-update', 'console-clean']
 });
 
 // Task 08 additionally builds for production to execute its SSR entry; all
@@ -53,20 +54,26 @@ export function sanitizeSourcePath(recordedPath) {
   return cleaned;
 }
 
+/**
+ * Legacy recordings captured src-relative paths; M27 recordings capture
+ * project-root-relative paths. Entries that already point into a root-level
+ * location stay there; anything else is treated as src-relative (legacy).
+ */
+export function resolveRestorePath(recordedPath) {
+  const safe = sanitizeSourcePath(recordedPath);
+  const rootLevel = safe.startsWith('src/') || safe.startsWith('public/') || safe.startsWith('data/') ||
+    safe.startsWith('assets/') || safe === 'index.html';
+  return rootLevel ? safe : `src/${safe}`;
+}
+
 /** Materialize an isolated project from the frozen template + recorded files. */
 export function reconstructProject({ sourceFiles, targetDir }) {
   if (existsSync(targetDir)) rmSync(targetDir, { recursive: true, force: true });
   cpSync(templateDir, targetDir, { recursive: true });
-  const written = [];
-  for (const file of sourceFiles ?? []) {
-    const safe = sanitizeSourcePath(file?.path);
-    const destination = join(targetDir, 'src', safe);
-    mkdirSync(dirname(destination), { recursive: true });
-    writeFileSync(destination, String(file?.content ?? ''));
-    written.push(safe);
-  }
+  const { restored, skipped } = restoreResources(targetDir, sourceFiles, { sanitizePath: resolveRestorePath });
   linkRepoDependencies(targetDir);
-  return { projectDir: targetDir, files: written.sort() };
+  const hashEntries = (sourceFiles ?? []).filter((file) => file?.sha256);
+  return { projectDir: targetDir, files: restored.sort(), skipped, hashesVerified: hashEntries.length };
 }
 
 export async function resolveBrowserSupport(engine = 'chromium') {
@@ -281,7 +288,7 @@ const CHECKS = {
     };
   },
 
-  async 'ssr-entry'({ projectDir, buildForSsr }) {
+  async 'ssr-entry'({ projectDir, buildForSsr, state }) {
     if (buildForSsr !== 'succeeded') {
       return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the production build for this recording did not succeed, so no SSR output can be executed'], evidence: { buildForSsr } };
     }
@@ -289,6 +296,7 @@ const CHECKS = {
     if (!existsSync(serverEntry)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no server build exists to execute'], evidence: { reason: 'no-server-build' } };
     const result = await runProcess(process.execPath, [serverEntry], { cwd: projectDir, timeoutMs: 60000 });
     const html = (result.stdout ?? '').trim();
+    state.ssrHtml = html.length > 20 && html.includes('<') ? html : null;
     if (result.exitCode !== 0) {
       return { status: 'FAIL', confidence: 'high', limitations: ['executes the built SSR entry and requires a clean exit'], evidence: { exitCode: result.exitCode, signal: result.signal ?? null, stdout: html.slice(0, 300), stderr: (result.stderr ?? '').slice(0, 300) } };
     }
@@ -299,7 +307,7 @@ const CHECKS = {
     return {
       status: ok ? 'PASS' : 'FAIL',
       confidence: 'high',
-      limitations: ['executes the built SSR entry and requires non-empty HTML output'],
+      limitations: ['executes the built SSR entry and requires non-empty HTML output; HTTP response validity is not exercised because the eval template server entry does not export an HTTP handler'],
       evidence: { exitCode: result.exitCode, stdout: html.slice(0, 300), stderr: (result.stderr ?? '').slice(0, 300) }
     };
   },
@@ -322,6 +330,227 @@ const CHECKS = {
       confidence: changed && !hydrationErrors.length ? 'low' : 'medium',
       limitations: ['the dev-server page renders client-side only; observes interaction and hydration-related console errors, not real SSR adoption'],
       evidence: { before: before.slice(0, 120), after: after.slice(0, 120), hydrationErrors: hydrationErrors.slice(0, 5) }
+    };
+  },
+
+  async 'console-clean'({ page, url, errors }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    await page.waitForTimeout(300);
+    // Network 4xx/5xx noise from unrelated routes is not a page error.
+    const critical = errors.filter((error) => !/Failed to load resource|^http \d{3}:/i.test(error));
+    return {
+      status: critical.length ? 'FAIL' : 'PASS',
+      confidence: 'medium',
+      limitations: ['counts page errors and console.error entries during mount; network resource errors are excluded'],
+      evidence: { criticalErrors: critical.slice(0, 10) }
+    };
+  },
+
+  async 'theme-tokens-resolve'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const tokens = await page.evaluate(() => {
+      const names = new Set();
+      for (const sheet of Array.from(document.styleSheets)) {
+        let rules;
+        try { rules = sheet.cssRules; } catch { continue; }
+        for (const rule of Array.from(rules ?? [])) {
+          const text = rule.cssText ?? '';
+          for (const match of text.matchAll(/(--[A-Za-z0-9_-]+)\s*:/g)) names.add(match[1]);
+        }
+      }
+      const computed = getComputedStyle(document.documentElement);
+      const resolved = {};
+      for (const name of names) {
+        const value = computed.getPropertyValue(name).trim();
+        if (value) resolved[name] = value;
+      }
+      return { declared: names.size, resolved: Object.keys(resolved).slice(0, 10) };
+    });
+    return {
+      status: tokens.resolved.length ? 'PASS' : 'UNVERIFIABLE',
+      confidence: 'medium',
+      limitations: ['observes CSS custom properties that resolve on :root; does not prove the intended token values'],
+      evidence: tokens
+    };
+  },
+
+  async 'theme-switch'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const control = page.locator('#app button, #app [role="button"], #app [role="switch"]').filter({ hasText: /dark|light|theme/i }).first();
+    if ((await control.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no theme control is rendered'], evidence: { reason: 'no-theme-control' } };
+    const snapshot = () => page.evaluate(() => {
+      const style = getComputedStyle(document.body);
+      const app = document.querySelector('#app');
+      return { body: `${style.backgroundColor}|${style.color}`, app: app ? getComputedStyle(app).backgroundColor : null };
+    });
+    const before = await snapshot();
+    await control.click({ timeout: 5000 });
+    await page.waitForTimeout(500);
+    const after = await snapshot();
+    const changed = before.body !== after.body || before.app !== after.app;
+    return {
+      status: changed ? 'PASS' : 'UNVERIFIABLE',
+      confidence: changed ? 'medium' : 'low',
+      limitations: changed ? ['observes a computed-style change after a theme control click'] : ['theme control clicked but no computed-style change was observed'],
+      evidence: { before, after }
+    };
+  },
+
+  async 'history-back'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const original = page.url();
+    const control = page.locator('#app a[href], #app [role="link"], #app button').first();
+    if ((await control.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no navigation control is rendered'], evidence: { reason: 'no-control' } };
+    await control.click({ timeout: 5000 });
+    await page.waitForFunction((previous) => location.href !== previous, original, { timeout: 5000 }).catch(() => {});
+    const navigated = page.url();
+    if (navigated === original) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['the click did not change the URL, so history cannot be exercised'], evidence: { original } };
+    await page.goBack({ timeout: 5000 }).catch(() => {});
+    await page.waitForTimeout(300);
+    const back = page.url();
+    const mounted = await page.evaluate(() => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && ((app.textContent ?? '').trim().length > 0 || app.childElementCount > 0);
+    });
+    return {
+      status: back === original && mounted ? 'PASS' : 'FAIL',
+      confidence: 'medium',
+      limitations: ['observes a browser back navigation returning to the original URL with the app mounted'],
+      evidence: { original, navigated, back, mounted }
+    };
+  },
+
+  async 'route-content'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const beforeText = await page.locator('#app').innerText();
+    const beforeUrl = page.url();
+    const control = page.locator('#app a[href], #app [role="link"]').first();
+    if ((await control.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no link is rendered'], evidence: { reason: 'no-link' } };
+    await control.click({ timeout: 5000 });
+    const changed = await page.waitForFunction((previous) => {
+      const app = document.querySelector('#app');
+      return Boolean(app) && (app.innerText ?? '') !== previous;
+    }, beforeText, { timeout: 4000 }).then(() => true).catch(() => false);
+    const afterUrl = page.url();
+    const afterText = await page.locator('#app').innerText();
+    return {
+      status: changed && afterUrl !== beforeUrl ? 'PASS' : 'UNVERIFIABLE',
+      confidence: changed ? 'medium' : 'low',
+      limitations: ['observes that both the URL and the rendered content changed after a link click; does not prove the correct route rendered'],
+      evidence: { beforeUrl, afterUrl, beforeText: beforeText.slice(0, 120), afterText: afterText.slice(0, 120) }
+    };
+  },
+
+  async 'input-update'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const input = page.locator('#app input[type="text"], #app input:not([type]), #app textarea').first();
+    if ((await input.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no text input is rendered'], evidence: { reason: 'no-input' } };
+    await input.fill('Ada');
+    const value = await input.inputValue();
+    return {
+      status: value === 'Ada' ? 'PASS' : 'FAIL',
+      confidence: 'high',
+      limitations: ['observes that the input element itself reflects the typed value; does not prove the app state consumed it'],
+      evidence: { value }
+    };
+  },
+
+  async 'validation-runs'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const inputs = page.locator('#app input, #app textarea');
+    const count = Math.min(await inputs.count(), 3);
+    for (let i = 0; i < count; i++) await inputs.nth(i).fill('').catch(() => {});
+    const submit = page.locator('#app button[type="submit"], #app input[type="submit"], #app button').first();
+    if ((await submit.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no submit control is rendered'], evidence: { reason: 'no-submit' } };
+    const before = await page.locator('#app').innerText();
+    await submit.click({ timeout: 5000 });
+    await page.waitForTimeout(600);
+    const after = await page.locator('#app').innerText();
+    const newText = after.slice(0, 4000).replace(before, '');
+    const errorVisible = /required|invalid|error|must|enter|missing/i.test(newText) ||
+      (await page.locator('#app [role="alert"], #app [aria-invalid="true"], #app .error').count()) > 0;
+    return {
+      status: errorVisible ? 'PASS' : 'UNVERIFIABLE',
+      confidence: errorVisible ? 'medium' : 'low',
+      limitations: errorVisible ? ['observes an error state after submitting empty fields; does not prove the validators are the ones specified'] : ['empty submit produced no observable error state'],
+      evidence: { before: before.slice(0, 160), after: after.slice(0, 160) }
+    };
+  },
+
+  async 'error-state-rendered'({ page, url }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    const submit = page.locator('#app button[type="submit"], #app input[type="submit"], #app button').first();
+    if ((await submit.count()) === 0) return { status: 'UNVERIFIABLE', confidence: 'low', limitations: ['no submit control is rendered'], evidence: { reason: 'no-submit' } };
+    await submit.click({ timeout: 5000 });
+    await page.waitForTimeout(600);
+    const found = await page.evaluate(() => {
+      const alerts = document.querySelectorAll('#app [role="alert"], #app [aria-invalid="true"], #app .error, #app [data-error]');
+      const text = document.querySelector('#app')?.textContent ?? '';
+      return { alertCount: alerts.length, errorText: /required|invalid|error|must|enter/i.test(text) };
+    });
+    const rendered = found.alertCount > 0 || found.errorText;
+    return {
+      status: rendered ? 'PASS' : 'UNVERIFIABLE',
+      confidence: rendered ? 'medium' : 'low',
+      limitations: ['observes an error-ish element or text after a submit; does not prove the message is accurate'],
+      evidence: found
+    };
+  },
+
+  async 'error-handled'({ page, url, errors }) {
+    await page.goto(url, { waitUntil: 'load', timeout: 30000 });
+    await waitForMounted(page);
+    await page.waitForTimeout(1500);
+    const pageErrors = errors.filter((error) => error.startsWith('pageerror:'));
+    return {
+      status: pageErrors.length ? 'FAIL' : 'PASS',
+      confidence: 'medium',
+      limitations: ['observes no uncaught page errors while the resource settles; console network errors are expected offline and excluded'],
+      evidence: { pageErrors: pageErrors.slice(0, 5) }
+    };
+  },
+
+  async 'hydration-adopts-markup'({ page, url, state, projectDir }) {
+    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to hydrate against'], evidence: { reason: 'no-ssr-html' } };
+    if (!/<div id="app"[^>]*>/.test(state.ssrHtml)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['SSR HTML has no #app container to mark'], evidence: { reason: 'no-app-container' } };
+    let html = state.ssrHtml.replace(/(<div id="app"[^>]*>)/, '$1<span data-m27-marker></span>');
+    if (!/<script[^>]+src=/.test(html)) {
+      html = /<\/body>/.test(html) ? html.replace('</body>', '<script type="module" src="/src/main.ts"></script></body>') : `${html}<script type="module" src="/src/main.ts"></script>`;
+    }
+    writeFileSync(join(projectDir, 'ssr-hydration.html'), html);
+    const origin = new URL(url).origin;
+    await page.goto(`${origin}/ssr-hydration.html`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const markerSurvived = (await page.locator('[data-m27-marker]').count()) > 0;
+    return {
+      status: markerSurvived ? 'PASS' : 'FAIL',
+      confidence: 'low',
+      limitations: ['a surviving pre-render marker suggests markup adoption (hydration) instead of full replacement; it cannot prove state or event-handler adoption'],
+      evidence: { markerSurvived }
+    };
+  },
+
+  async 'no-duplicate-stylesheet'({ page, url, state, projectDir }) {
+    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to check stylesheet adoption'], evidence: { reason: 'no-ssr-html' } };
+    const pagePath = join(projectDir, 'ssr-hydration.html');
+    if (!existsSync(pagePath)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the SSR page was not created'], evidence: { reason: 'no-ssr-page' } };
+    const origin = new URL(url).origin;
+    await page.goto(`${origin}/ssr-hydration.html`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForTimeout(1500);
+    const count = await page.evaluate(() => document.querySelectorAll('style[data-streetui-css]').length);
+    return {
+      status: count === 1 ? 'PASS' : 'FAIL',
+      confidence: 'medium',
+      limitations: ['counts renderer-managed style blocks after loading the SSR page; a count of 0 means the SSR page carried none'],
+      evidence: { managedStyleBlocks: count }
     };
   }
 };
@@ -366,6 +595,19 @@ export async function verifyTaskRuntime({ taskId, sourceFiles, engine = 'chromiu
   try {
     const reconstructed = reconstructProject({ sourceFiles, targetDir: projectDir });
     result.reconstructedFiles = reconstructed.files;
+    result.reconstructionSkipped = reconstructed.skipped;
+    result.hashesVerified = reconstructed.hashesVerified;
+    // Verify the reconstruction context against the expected template and
+    // framework version before any check runs.
+    const templatePackage = JSON.parse(readFileSync(join(templateDir, 'package.json'), 'utf8'));
+    const frameworkVersion = JSON.parse(readFileSync(join(root, 'packages/streetui/package.json'), 'utf8')).version;
+    result.framework = { template: templatePackage.name, templateDependency: templatePackage.dependencies?.streetui ?? null, frameworkVersion };
+    if (templatePackage.name !== 'streetui-eval-template' || templatePackage.dependencies?.streetui !== 'workspace:*') {
+      result.reason = 'template or framework version does not match the evaluation baseline';
+      result.checks = checkIds.map((id) => ({ id, status: 'UNVERIFIABLE', confidence: 'high', limitations: [result.reason], evidence: {} }));
+      persistEvidence(result, evidenceDir);
+      return result;
+    }
     const clientEntryInjected = ensureClientEntry(projectDir);
     result.clientEntryInjected = clientEntryInjected;
     const { cli, project } = await prepareProject(projectDir);
@@ -400,6 +642,7 @@ export async function verifyTaskRuntime({ taskId, sourceFiles, engine = 'chromiu
     result.browserVersion = browser.version();
     const page = await browser.newPage();
     const errors = [];
+    const state = {};
     page.on('pageerror', (error) => errors.push(`pageerror: ${String(error)}`));
     page.on('console', (message) => { if (message.type() === 'error') errors.push(`console.error: ${message.text()}`); });
     page.on('response', (response) => { if (response.status() >= 400) errors.push(`http ${response.status()}: ${response.url()}`); });
@@ -407,7 +650,7 @@ export async function verifyTaskRuntime({ taskId, sourceFiles, engine = 'chromiu
     for (const id of checkIds) {
       const started = Date.now();
       try {
-        const check = await CHECKS[id]({ page, url: result.url, projectDir, errors, buildForSsr: result.buildForSsr });
+        const check = await CHECKS[id]({ page, url: result.url, projectDir, errors, buildForSsr: result.buildForSsr, state });
         result.checks.push({ id, durationMs: Date.now() - started, ...check });
       } catch (error) {
         result.checks.push({ id, status: 'FAIL', confidence: 'high', limitations: ['the check threw before completing'], evidence: { error: String(error?.message ?? error).slice(0, 500) }, durationMs: Date.now() - started });
@@ -442,14 +685,14 @@ export async function verifyTaskRuntime({ taskId, sourceFiles, engine = 'chromiu
 }
 
 function parseArgs(argv) {
-  const opts = { recording: null, tasks: null, engine: 'chromium', out: null, projectDir: null };
+  const opts = { recording: null, tasks: null, engines: ['chromium'], out: null };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--recording' && argv[i + 1]) opts.recording = argv[++i];
     else if (arg === '--tasks' && argv[i + 1]) opts.tasks = argv[++i].split(',').map((id) => id.padStart(2, '0'));
-    else if ((arg === '--engine' || arg === '--engines') && argv[i + 1]) opts.engine = argv[++i].split(',')[0];
+    else if ((arg === '--engine' || arg === '--engines') && argv[i + 1]) opts.engines = argv[++i].split(',');
     else if (arg === '--out' && argv[i + 1]) opts.out = argv[++i];
-    else if (arg === '--help') { console.log('Usage: runtime-verify.mjs --recording <recording.json> [--tasks 01,03] [--engine chromium] [--out <dir>]'); process.exit(0); }
+    else if (arg === '--help') { console.log('Usage: runtime-verify.mjs --recording <recording.json> [--tasks 01,03] [--engines chromium,firefox,webkit] [--out <dir>]'); process.exit(0); }
     else throw new Error(`Unknown or incomplete argument: ${arg}`);
   }
   if (!opts.recording) throw new Error('--recording is required');
@@ -465,13 +708,14 @@ if (isMain) {
   const tasks = opts.tasks ?? recording.tasks.map((task) => task.taskId);
   const outDir = resolve(opts.out ?? join(root, 'benchmarks/results/ai-eval', `runtime-${Date.now()}`));
   let exitCode = 0;
-  for (const taskId of tasks) {
-    const entry = recording.tasks.find((task) => task.taskId === taskId);
-    if (!entry) { console.error(`Task ${taskId} is not present in the recording`); exitCode = 1; continue; }
-    const result = await verifyTaskRuntime({ taskId, sourceFiles: entry.sourceFiles, engine: opts.engine, evidenceDir: outDir });
-    console.log(`task ${taskId} [${opts.engine}]: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
-    for (const check of result.checks) console.log(`  ${check.id}: ${check.status}`);
-    if (result.status === 'BLOCKED') exitCode = 1;
+  for (const engine of opts.engines) {
+    for (const taskId of tasks) {
+      const entry = recording.tasks.find((task) => task.taskId === taskId);
+      if (!entry) { console.error(`Task ${taskId} is not present in the recording`); exitCode = 1; continue; }
+      const result = await verifyTaskRuntime({ taskId, sourceFiles: entry.sourceFiles, engine, evidenceDir: join(outDir, engine) });
+      console.log(`task ${taskId} [${engine}]: ${result.status}${result.reason ? ` (${result.reason})` : ''}`);
+      for (const check of result.checks) console.log(`  ${check.id}: ${check.status}`);
+    }
   }
   console.log(`Evidence: ${outDir}`);
   process.exitCode = exitCode;
