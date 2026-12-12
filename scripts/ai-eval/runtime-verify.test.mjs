@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { tmpdir } from 'node:os';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { RUNTIME_CHECKS, sanitizeSourcePath, reconstructProject, ensureClientEntry, resolveBrowserSupport, verifyTaskRuntime } from './runtime-verify.mjs';
 
@@ -27,19 +28,41 @@ test('source paths are sanitized against escapes', () => {
 
 test('applications are reconstructed from recorded sources plus the frozen template', (t) => {
   const target = join(tempDir(t, 'runtime-reconstruct-'), 'project');
-  const { files } = reconstructProject({
+  const { files, skipped } = reconstructProject({
     targetDir: target,
     sourceFiles: [
       { path: 'app.ts', content: 'export const app = 1;\n' },
-      { path: 'main.ts', content: 'export const main = 1;\n' }
+      { path: 'main.ts', content: 'export const main = 1;\n' },
+      { path: 'src/extra.ts', content: 'export const extra = 1;\n' },
+      { path: 'public/icon.svg', content: '<svg></svg>\n' },
+      { path: '../escape.ts', content: 'nope\n' }
     ]
   });
-  assert.deepEqual(files, ['app.ts', 'main.ts']);
+  // Legacy src-relative entries land under src/, root-relative entries keep
+  // their location, and unsafe paths are skipped, not written.
+  assert.deepEqual(files, ['public/icon.svg', 'src/app.ts', 'src/extra.ts', 'src/main.ts']);
+  assert.deepEqual(skipped.map((entry) => entry.path), ['../escape.ts']);
   assert.equal(readFileSync(join(target, 'src/app.ts'), 'utf8'), 'export const app = 1;\n');
+  assert.equal(readFileSync(join(target, 'public/icon.svg'), 'utf8'), '<svg></svg>\n');
   // Template files not overridden by the recording are preserved.
   assert.ok(existsSync(join(target, 'index.html')));
   assert.ok(existsSync(join(target, 'package.json')));
   assert.ok(existsSync(join(target, 'src/server.ts')));
+});
+
+test('reconstruction verifies recorded sha256 hashes and drops tampered files', (t) => {
+  const target = join(tempDir(t, 'runtime-hash-'), 'project');
+  const good = Buffer.from('export const ok = 1;\n');
+  const { files, skipped, hashesVerified } = reconstructProject({
+    targetDir: target,
+    sourceFiles: [
+      { path: 'ok.ts', content: good.toString('utf8'), encoding: 'utf8', sha256: createHash('sha256').update(good).digest('hex') },
+      { path: 'tampered.ts', content: 'changed', encoding: 'utf8', sha256: '0'.repeat(64) }
+    ]
+  });
+  assert.deepEqual(files, ['src/ok.ts']);
+  assert.equal(hashesVerified, 2);
+  assert.deepEqual(skipped.map((entry) => [entry.path, entry.reason]), [['tampered.ts', 'sha256-mismatch']]);
 });
 
 test('reconstruction never depends on the original agent directory', (t) => {
@@ -102,4 +125,40 @@ test('runtime evidence records engine identity and check outcomes', async (t) =>
   const evidence = JSON.parse(readFileSync(join(out, 'runtime-task-01.json'), 'utf8'));
   assert.equal(evidence.actualEngine, 'chromium');
   assert.ok(evidence.checks.some((check) => check.status === 'PASS'));
+});
+
+test('cross-browser execution reports per-engine identity or BLOCKED', async (t) => {
+  const out = tempDir(t, 'runtime-engines-');
+  for (const engine of ['chromium', 'firefox', 'webkit']) {
+    const support = await resolveBrowserSupport(engine);
+    const result = await verifyTaskRuntime({ taskId: '01', sourceFiles: [], engine, evidenceDir: join(out, engine) });
+    if (!support.ok) {
+      assert.equal(result.status, 'BLOCKED', `${engine} must be BLOCKED`);
+      assert.ok(result.checks.every((check) => check.status === 'BLOCKED'), engine);
+      continue;
+    }
+    assert.equal(result.requestedEngine, engine);
+    assert.equal(result.actualEngine, engine);
+    assert.ok(result.browserVersion, `${engine} records a real browser version`);
+    assert.notEqual(result.status, 'BLOCKED', engine);
+    const initial = result.checks.find((check) => check.id === 'initial-render');
+    assert.equal(initial.status, 'PASS', `${engine} renders the template app`);
+  }
+});
+
+test('server rendering and hydration checks execute against the template app', async (t) => {
+  const out = tempDir(t, 'runtime-ssr-');
+  const support = await resolveBrowserSupport('chromium');
+  const result = await verifyTaskRuntime({ taskId: '08', sourceFiles: [], engine: 'chromium', evidenceDir: out });
+  if (!support.ok) {
+    assert.equal(result.status, 'BLOCKED');
+    return;
+  }
+  const byId = Object.fromEntries(result.checks.map((check) => [check.id, check.status]));
+  assert.equal(result.buildForSsr, 'succeeded');
+  assert.equal(byId['ssr-entry'], 'PASS');
+  // Hydration checks must execute: the template mounts instead of adopting
+  // markup, so their outcome is honestly FAIL/UNVERIFIABLE, never missing.
+  assert.ok(byId['hydration-adopts-markup'] === 'FAIL' || byId['hydration-adopts-markup'] === 'UNVERIFIABLE');
+  assert.ok(byId['no-duplicate-stylesheet'] === 'FAIL' || byId['no-duplicate-stylesheet'] === 'UNVERIFIABLE');
 });

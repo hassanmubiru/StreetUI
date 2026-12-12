@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 import { readFileSync, writeFileSync, mkdirSync, existsSync, cpSync, rmSync, readdirSync, statSync, symlinkSync, lstatSync } from 'node:fs';
-import { join, dirname, resolve, relative } from 'node:path';
+import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash, legacyTaskSetHash } from './task-identity.mjs';
+import { captureResources } from './capture.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -208,19 +209,11 @@ async function verifyBuild(taskDir, skip) {
 }
 
 function captureSources(taskDir) {
-  const srcDir = join(taskDir, 'project', 'src');
-  const files = [];
-  if (!existsSync(srcDir)) return files;
-  const walk = (current) => {
-    for (const entry of readdirSync(current)) {
-      if (['node_modules', 'dist', '.git'].includes(entry)) continue;
-      const full = join(current, entry);
-      if (statSync(full).isDirectory()) walk(full);
-      else if (/\.(ts|tsx|js|jsx)$/.test(full)) files.push(full);
-    }
+  const captured = captureResources(join(taskDir, 'project'));
+  return {
+    files: captured.files,
+    capture: { schema: captured.schema, allowlist: captured.allowlist, limits: captured.limits, excluded: captured.excluded }
   };
-  walk(srcDir);
-  return files.map((path) => ({ path: relative(srcDir, path), content: readFileSync(path, 'utf8') }));
 }
 
 function extractTaskPrompt(taskContent) {
@@ -230,7 +223,16 @@ function extractTaskPrompt(taskContent) {
 }
 
 function templateSourceFingerprint() {
-  return hashFiles(walkFiles(join(templateDir, 'src')).filter((file) => /\.(ts|tsx|js|jsx)$/.test(file)));
+  // Relative POSIX paths: the recorded sources are relative too, so an
+  // untouched template compares equal regardless of checkout location.
+  const srcDir = join(templateDir, 'src');
+  const files = walkFiles(srcDir)
+    .filter((file) => /\.(ts|tsx|js|jsx)$/.test(file))
+    .map((file) => ({ path: relative(srcDir, file).split(sep).join('/'), file }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  const hash = createHash('sha256');
+  for (const { path, file } of files) hash.update(`${path}\0${readFileSync(file, 'utf8')}\0`);
+  return hash.digest('base64url');
 }
 
 function sourceChanged(sourceFiles) {
@@ -290,6 +292,7 @@ async function recordingEntries(results) {
       typecheckResult: result.typecheckResult,
       buildResult: result.buildResult,
       sourceFiles: result.sourceFiles,
+      ...(result.capture ? { capture: result.capture } : {}),
       sourceModified: result.scoreResult.sourceModified
     });
     return { ...safe.value, redactions: safe.redactions };
@@ -350,6 +353,7 @@ async function runEvaluation(opts, agent, runId, replay = null) {
     let typecheckResult;
     let buildResult;
     let sourceFiles;
+    let captureMeta = null;
     let storedScore = null;
     let status = 'SCORED';
 
@@ -378,7 +382,9 @@ async function runEvaluation(opts, agent, runId, replay = null) {
       }
       typecheckResult = await verifyTypecheck(taskDir, opts.skipTypecheck);
       buildResult = await verifyBuild(taskDir, opts.skipBuild);
-      sourceFiles = captureSources(taskDir);
+      const captured = captureSources(taskDir);
+      sourceFiles = captured.files;
+      captureMeta = captured.capture;
     }
 
     console.log(`  typecheck: ${verificationLabel(typecheckResult)}`);
@@ -393,7 +399,7 @@ async function runEvaluation(opts, agent, runId, replay = null) {
       ? { taskId, ...storedScore }
       : await scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { sourceModified: modified });
     console.log(`  score: api=${scoreResult.api} ts=${scoreResult.typescript ?? 'skip'} build=${scoreResult.build ?? 'skip'} total=${scoreResult.total}/${scoreResult.maxScore}${storedScore && !hasVerification ? ' (stored)' : ''}`);
-    results.push({ taskId, mode: opts.mode, agent, condition: opts.condition, status, scoreResult, sourceFiles, agentResult, typecheckResult, buildResult });
+    results.push({ taskId, mode: opts.mode, agent, condition: opts.condition, status, scoreResult, sourceFiles, capture: captureMeta, agentResult, typecheckResult, buildResult });
   }
   return { agent, condition: opts.condition, runId, results, summary: buildSummary(results) };
 }
@@ -457,7 +463,9 @@ async function main() {
     for (const agent of opts.compare) {
       console.log(`\n=== Agent: ${agent} ===`);
       const run = await runEvaluation(opts, agent, `${baseRunId}-${agent}`);
-      const detection = await detectionReport([agent]);
+      // Detection probes real CLIs; it is only meaningful (and only cheap
+      // enough) for live runs, matching the single-agent path.
+      const detection = opts.mode === 'live' ? await detectionReport([agent]) : [];
       allRuns.push({ ...run, detection: detection[0], provenance: provenance(opts.condition) });
       printSummary(run, taskCount, opts.mode);
       const recordingPath = join(resultsDir, `recording-${agent}.json`);

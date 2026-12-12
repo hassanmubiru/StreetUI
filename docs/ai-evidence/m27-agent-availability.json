@@ -1,0 +1,74 @@
+{
+  "availability": {
+    "schema": "streetui-m27-agent-availability/v1",
+    "generatedAt": "2026-12-12T19:50:49.587Z",
+    "agents": [
+      {
+        "id": "claude",
+        "adapter": "claude",
+        "available": true,
+        "reason": null,
+        "cliVersion": "2.1.162",
+        "contractVerified": true,
+        "authAvailable": "unknown",
+        "authMethod": "none documented (agent CLI not installed)",
+        "helpText": "Usage: claude [options] [command] [prompt]\n\nClaude Code - starts an interactive session by default, use -p/--print for\nnon-interactive output\n\nArguments:\n  prompt                                Your prompt\n\nOptions:\n  --add-dir <directories...>            Additional directories to allow tool\n       "
+      },
+      {
+        "id": "copilot",
+        "adapter": "copilot",
+        "available": true,
+        "reason": null,
+        "cliVersion": "2.86.0-112-gc30647b78",
+        "contractVerified": true,
+        "authAvailable": true,
+        "authMethod": "gh auth status",
+        "helpText": "Usage: copilot [OPTIONS] [COMMAND]\n\nGitHub Copilot CLI - An AI-powered coding assistant.\n\nStart an interactive session to chat with Copilot, or use -p/--prompt for\nnon-interactive scripting. Copilot can edit files, run shell commands, search\nyour codebase, and more — all with configurable permission"
+      },
+      {
+        "id": "codex",
+        "adapter": "codex",
+        "available": true,
+        "reason": null,
+        "cliVersion": "0.114.0",
+        "contractVerified": true,
+        "authAvailable": true,
+        "authMethod": "codex login status",
+        "helpText": "Run Codex non-interactively\n\nUsage: codex exec [OPTIONS] [PROMPT] [COMMAND]\n\nCommands:\n  resume  Resume a previous session by id or pick the most recent with --last\n  review  Run a code review against the current repository\n  help    Print this message or the help of the given subcommand(s)\n\nArgumen"
+      }
+    ]
+  },
+  "smoke": {
+    "schema": "streetui-m27-agent-smoke/v1",
+    "generatedAt": "2026-12-12T20:11:38.454Z",
+    "networkProbe": {
+      "target": "api.openai.com",
+      "result": "DNS resolution timed out (offline environment)"
+    },
+    "smokes": [
+      {
+        "agent": "claude",
+        "cliVersion": "2.1.162",
+        "blockedReason": "quota-exhausted",
+        "exitCode": 1,
+        "network": "unreachable"
+      },
+      {
+        "agent": "copilot",
+        "cliVersion": "gh 2.86.0-112-gc30647b78",
+        "blockedReason": "agent-timeout",
+        "exitCode": -2,
+        "network": "unreachable"
+      },
+      {
+        "agent": "codex",
+        "cliVersion": "0.177.1 (non-snap)",
+        "blockedReason": "network-timeout",
+        "exitCode": 1,
+        "model": "gpt-6.2-sol",
+        "network": "unreachable",
+        "note": "snap 0.114.0 also unusable (snap confinement + models refresh timeout)"
+      }
+    ]
+  }
+}

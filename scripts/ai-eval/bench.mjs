@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'node:fs';
 import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreApiSources, scoreTypeScript, scoreBuild } from './scorer.mjs';
@@ -8,17 +8,26 @@ const __dirname = dirname(fileURLToPath(import.meta.url));
 
 function parseArgs() {
   const args = process.argv.slice(2);
-  const opts = { recordings: [], output: null };
+  const opts = { recordings: [], output: null, calibration: null };
   for (let i = 0; i < args.length; i++) {
     if (args[i] === '--recording' && args[i + 1]) opts.recordings.push(args[++i]);
     else if (args[i] === '--output' && args[i + 1]) opts.output = args[++i];
-    else if (args[i] === '--help') { console.log('Usage: bench.mjs --recording <path> [--recording <path> ...] --output <path>'); process.exit(0); }
+    else if (args[i] === '--calibration' && args[i + 1]) opts.calibration = args[++i];
+    else if (args[i] === '--help') { console.log('Usage: bench.mjs --recording <path> [--recording <path> ...] --output <path> [--calibration <calibration.json>]'); process.exit(0); }
     else throw new Error(`Unknown or incomplete argument: ${args[i]}`);
   }
   if (!opts.recordings.length) throw new Error('At least one --recording is required');
   if (!opts.output) throw new Error('--output is required');
   return opts;
 }
+
+// Independent evaluation dimensions. Each keeps its own scale; they are never
+// blended into one number.
+export const DIMENSIONS = Object.freeze({
+  implementation: { source: 'm22-1 scorer', values: ['api 0-3', 'typescript 0-3|null', 'build 0-3|null', 'total', 'maxScore'], meaning: 'whether the recorded source modifies the app and passes API/type/build checks' },
+  taskCriteria: { source: 'criteria.mjs', values: ['PASS', 'FAIL', 'UNVERIFIABLE', 'BLOCKED'], meaning: 'explicit per-task requirements with evidence classes; UNVERIFIABLE never counts as success' },
+  behavioral: { source: 'runtime-verify.mjs', values: ['VERIFIED', 'PARTIAL', 'FAIL', 'UNVERIFIABLE', 'BLOCKED'], meaning: 'real-browser behaviour of the reconstructed app; heuristic checks carry confidence and limitations' }
+});
 
 function mean(values) {
   return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null;
@@ -31,10 +40,15 @@ function variance(values) {
 }
 
 export function loadRecordingFile(path) {
-  const raw = JSON.parse(readFileSync(resolve(path), 'utf8'));
+  const resolvedPath = resolve(path);
+  // Directory-form recordings (rescore outputs) are addressed by their
+  // recording.json, exactly like the harness and calibrate tools.
+  const resolved = existsSync(resolvedPath) && statSync(resolvedPath).isDirectory() ? join(resolvedPath, 'recording.json') : resolvedPath;
+  const raw = JSON.parse(readFileSync(resolved, 'utf8'));
   if (!raw || !Array.isArray(raw.tasks)) throw new Error(`Recording missing tasks array: ${path}`);
   return {
-    file: basename(path),
+    file: basename(resolved),
+    label: basename(resolved) === 'recording.json' ? basename(dirname(resolved)) : basename(resolved, '.json'),
     schema: raw.schema ?? 'streetui-ai-eval-recording/v1',
     mode: raw.mode ?? 'unknown',
     generatedAt: raw.generatedAt ?? null,
@@ -44,7 +58,13 @@ export function loadRecordingFile(path) {
   };
 }
 
-export function summarizeRecordings(recordings) {
+export function summarizeRecordings(recordings, calibration = null) {
+  // Criteria/behavioural dimensions come from a calibration run keyed by
+  // recording label + task id. Absent entries stay absent (never fabricated).
+  const calibrationByLabel = new Map();
+  for (const run of calibration?.recordings ?? []) {
+    calibrationByLabel.set(run.label, new Map((run.taskRows ?? []).map((row) => [row.taskId, row])));
+  }
   const groups = new Map();
   const taskRows = [];
 
@@ -82,6 +102,13 @@ export function summarizeRecordings(recordings) {
     group.runFiles.push(rec.file);
 
     for (const task of rec.tasks) {
+      // A blocked agent invocation is never a scored evaluation, unless the
+      // entry was later rescored from preserved evidence (scoreResult).
+      if (task.agentResult?.blockedReason && !task.scoreResult) {
+        group.blockedTasks += 1;
+        taskRows.push({ agent: agentId, condition, model, taskId: task.taskId, status: 'agent-blocked', blockedReason: task.agentResult.blockedReason, file: rec.file });
+        continue;
+      }
       const modified = task.sourceModified !== false;
       // Prefer a stored scoreResult (rescored recordings carry one); otherwise
       // re-derive with the frozen m22-1 rules from the stored evidence.
@@ -118,10 +145,15 @@ export function summarizeRecordings(recordings) {
       group.completionScores.push(score.total);
       if (!group.perTaskScores.has(task.taskId)) group.perTaskScores.set(task.taskId, []);
       group.perTaskScores.get(task.taskId).push(score.total);
+      const calibrationRow = calibrationByLabel.get(rec.label)?.get(task.taskId) ?? null;
       taskRows.push({
         agent: agentId, condition, model, taskId: task.taskId, status: 'scored',
         api: score.api, typescript: score.typescript, build: score.build,
         total: score.total, maxScore: score.maxScore, sourceModified: score.sourceModified,
+        ...(calibrationRow ? {
+          taskCriteria: calibrationRow.criteriaSummary ?? null,
+          behavioral: (calibrationRow.runtime ?? []).map((runtime) => ({ engine: runtime.engine, status: runtime.status, checks: Object.fromEntries((runtime.checks ?? []).map((check) => [check.id, check.status])) }))
+        } : {}),
         file: rec.file
       });
     }
@@ -174,18 +206,32 @@ export function summarizeRecordings(recordings) {
     }
   }
 
-  return { summaries, skillsDelta, taskRows };
+  const criteriaCoverage = {};
+  const behavioralCoverage = {};
+  for (const row of taskRows) {
+    for (const [status, count] of Object.entries(row.taskCriteria ?? {})) {
+      if (status === 'total') continue;
+      criteriaCoverage[status] = (criteriaCoverage[status] ?? 0) + count;
+    }
+    for (const runtime of row.behavioral ?? []) {
+      behavioralCoverage[runtime.status] = (behavioralCoverage[runtime.status] ?? 0) + 1;
+    }
+  }
+
+  return { summaries, skillsDelta, taskRows, criteriaCoverage, behavioralCoverage };
 }
 
 function main() {
   const opts = parseArgs();
   const recordings = opts.recordings.map(loadRecordingFile);
-  const result = summarizeRecordings(recordings);
+  const calibration = opts.calibration ? JSON.parse(readFileSync(resolve(opts.calibration), 'utf8')) : null;
+  const result = summarizeRecordings(recordings, calibration);
   const output = resolve(opts.output);
   mkdirSync(dirname(output), { recursive: true });
   writeFileSync(output, `${JSON.stringify({
     schema: 'streetui-ai-eval-benchmark/v1',
     generatedAt: new Date().toISOString(),
+    dimensions: DIMENSIONS,
     recordings: recordings.map((r) => ({ file: r.file, schema: r.schema, mode: r.mode, agent: r.agent, provenance: r.provenance })),
     ...result
   }, null, 2)}\n`);
