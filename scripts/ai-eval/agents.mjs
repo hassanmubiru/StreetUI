@@ -112,9 +112,9 @@ export async function detectAgent(id) {
 }
 
 function agentArgv(id, prompt) {
-  if (id === 'claude') return ['-p', prompt];
+  if (id === 'claude') return ['--model', 'claude-opus-5.5', '-p', prompt];
   if (id === 'codex') return ['exec', '--full-auto', '--ephemeral', '--skip-git-repo-check', '--color', 'never', prompt];
-  if (id === 'copilot') return ['copilot', '-p', prompt];
+  if (id === 'copilot') return ['copilot', '--model', 'auto', '-p', prompt];
   throw new Error(`Unknown agent: ${id}`);
 }
 
