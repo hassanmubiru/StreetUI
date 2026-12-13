@@ -70,6 +70,37 @@ All 10 tasks scored 9/9 (api 3, typescript 3, build 3). Every task result carrie
 
 Codex 0.114.0 is the only agent that completed the live suite in this run. Claude Code and Copilot CLI are VERIFIED (installed, contract-confirmed, auth available) but their full live suite results were not collected in this milestone.
 
+### 6.1 Three-agent live comparison run (2026-12-13)
+
+A three-agent `--compare claude,codex,copilot --condition skills` run was executed on 2026-12-13.
+
+**Network connectivity (probes run before the harness):**
+
+| Endpoint | HTTP Status | Interpretation |
+|---|---|---|
+| `https://api.openai.com/v1/models` | **401** | Network reachable; authentication required |
+| `https://github.com` | **200** | Network reachable |
+
+**Harness output per agent:**
+
+| Agent | Tasks scored | Harness score | Agent exit | Events | Agent error |
+|---|---|---|---|---|---|
+| Claude | 10/10 | 90/90 | 1 (failure) | 1 per task | `There's an issue with the selected model (openrouter/claude-opus-4.8). It may not exist or you may not have access to it. Run --model to pick a different model.` |
+| Codex | 10/10 | 90/90 | 1 (failure) | 0 per task | `failed to refresh available models: stream disconnected before completion: failed to decode models response: unknown variant 'max', expected one of 'none', 'minimal', 'low', 'medium', 'high', 'xhigh' at line 1 column 1612` |
+| Copilot | 10/10 | 90/90 | 1 (failure) | 0 per task | `Execution failed: Model "claude-opus-4.5" is not available.` |
+
+**Validity note:** All three agents exited with code 1 on every task; none produced task-specific output. The 90/90 scores reflect the template baseline (which passes typecheck and build) rather than genuine agent work. The harness only blocks a task when `agentResult.blockedReason` is non-null; a non-zero exit code alone does not trigger BLOCKED status, so all 30 tasks were scored against unchanged template sources. Additionally, `sourceChanged()` compares relative-path hashes against a full-path-based template fingerprint — a structural mismatch that causes `sourceModified: true` even when files are byte-identical to the template. Accordingly, the 90/90 figures from this run are **NOT evidence of agent proficiency**.
+
+**Result JSON:** `benchmarks/results/m25-live-compare-20261213.json`
+
+**Summary table:**
+
+| Agent | Status | Harness score | Actual agent result | Blocker reason |
+|---|---|---|---|---|
+| Claude Code | BLOCKED (model unavailable) | 90/90 (template baseline) | exit=1, model error | `openrouter/claude-opus-4.8` model does not exist or is inaccessible |
+| Codex 0.114.0 | BLOCKED (model refresh error) | 90/90 (template baseline) | exit=1, 0 events | `unknown variant 'max'` in models response — API schema mismatch |
+| GitHub Copilot | BLOCKED (model unavailable) | 90/90 (template baseline) | exit=1, 0 events | `Model "claude-opus-4.5" is not available` |
+
 ## 7. Skill effectiveness (evidence: live-agent, skills condition)
 
 Codex live suite ran under the `skills` condition (all three host instruction files + `SKILLS.md` revision manifest present). Skills-off comparison is not available yet. The condition machinery is implemented and unit-tested.
