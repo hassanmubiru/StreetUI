@@ -1,0 +1,2802 @@
+{
+  "schema": "streetui-ai-eval-benchmark/v1",
+  "generatedAt": "2026-12-14T10:18:25.698Z",
+  "dimensions": {
+    "implementation": {
+      "source": "m22-1 scorer",
+      "values": [
+        "api 0-3",
+        "typescript 0-3|null",
+        "build 0-3|null",
+        "total",
+        "maxScore"
+      ],
+      "meaning": "whether the recorded source modifies the app and passes API/type/build checks"
+    },
+    "taskCriteria": {
+      "source": "criteria.mjs",
+      "values": [
+        "PASS",
+        "FAIL",
+        "UNVERIFIABLE",
+        "BLOCKED"
+      ],
+      "meaning": "explicit per-task requirements with evidence classes; UNVERIFIABLE never counts as success"
+    },
+    "behavioral": {
+      "source": "runtime-verify.mjs",
+      "values": [
+        "VERIFIED",
+        "PARTIAL",
+        "FAIL",
+        "UNVERIFIABLE",
+        "BLOCKED"
+      ],
+      "meaning": "real-browser behaviour of the reconstructed app; heuristic checks carry confidence and limitations"
+    }
+  },
+  "recordings": [
+    {
+      "file": "m28-codex-skills-baseline-r1.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-skills-repeats-r2.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-skills-repeats-r3.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-skills-repeats-r4.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-skills-repeats-r5.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+        "condition": "skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-no-skills-baseline-r1.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-no-skills-repeats-r2.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-no-skills-repeats-r3.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-no-skills-repeats-r4.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    },
+    {
+      "file": "m28-codex-no-skills-repeats-r5.json",
+      "schema": "streetui-ai-eval-recording/v2",
+      "mode": "live",
+      "agent": {
+        "id": "codex",
+        "cliVersion": "0.177.1",
+        "adapter": "codex",
+        "authAvailable": true,
+        "model": "gpt-6-luna"
+      },
+      "provenance": {
+        "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+        "taskSetHashSchema": "streetui-task-set/v2",
+        "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+        "promptRevision": "m25-1",
+        "skillRevision": "none",
+        "condition": "no-skills",
+        "scorerVersion": "m22-1"
+      }
+    }
+  ],
+  "summaries": [
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "cliVersion": "0.177.1",
+      "authAvailable": true,
+      "mode": "live",
+      "evidence": "live-agent",
+      "repeats": 5,
+      "runFiles": [
+        "m28-codex-no-skills-baseline-r1.json",
+        "m28-codex-no-skills-repeats-r2.json",
+        "m28-codex-no-skills-repeats-r3.json",
+        "m28-codex-no-skills-repeats-r4.json",
+        "m28-codex-no-skills-repeats-r5.json"
+      ],
+      "tasksScored": 30,
+      "blockedTasks": 0,
+      "meanRunScore": 48.2,
+      "totalScore": 241,
+      "maxScore": 270,
+      "apiMeanPerTask": 2.6666666666666665,
+      "typescriptSuccessRate": 0.5,
+      "buildSuccessRate": 1,
+      "perTask": {
+        "10": {
+          "scores": [
+            8,
+            9,
+            8,
+            8,
+            9
+          ],
+          "mean": 8.4,
+          "variance": 0.24,
+          "min": 8,
+          "max": 9
+        },
+        "01": {
+          "scores": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "02": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "03": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "04": {
+          "scores": [
+            8,
+            7,
+            8,
+            9,
+            8
+          ],
+          "mean": 8,
+          "variance": 0.4,
+          "min": 7,
+          "max": 9
+        },
+        "05": {
+          "scores": [
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        },
+        "06": {
+          "scores": [
+            8,
+            7,
+            7,
+            7,
+            9
+          ],
+          "mean": 7.6,
+          "variance": 0.64,
+          "min": 7,
+          "max": 9
+        },
+        "07": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "08": {
+          "scores": [
+            7,
+            6,
+            6,
+            7,
+            6
+          ],
+          "mean": 6.4,
+          "variance": 0.24000000000000005,
+          "min": 6,
+          "max": 7
+        },
+        "09": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        }
+      }
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "cliVersion": "0.177.1",
+      "authAvailable": true,
+      "mode": "live",
+      "evidence": "live-agent",
+      "repeats": 5,
+      "runFiles": [
+        "m28-codex-skills-baseline-r1.json",
+        "m28-codex-skills-repeats-r2.json",
+        "m28-codex-skills-repeats-r3.json",
+        "m28-codex-skills-repeats-r4.json",
+        "m28-codex-skills-repeats-r5.json"
+      ],
+      "tasksScored": 30,
+      "blockedTasks": 0,
+      "meanRunScore": 47.6,
+      "totalScore": 238,
+      "maxScore": 270,
+      "apiMeanPerTask": 2.6666666666666665,
+      "typescriptSuccessRate": 0.4666666666666667,
+      "buildSuccessRate": 1,
+      "perTask": {
+        "10": {
+          "scores": [
+            8,
+            8,
+            9,
+            8,
+            8
+          ],
+          "mean": 8.2,
+          "variance": 0.15999999999999998,
+          "min": 8,
+          "max": 9
+        },
+        "01": {
+          "scores": [
+            9,
+            9,
+            9,
+            9,
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "02": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "03": {
+          "scores": [
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        },
+        "04": {
+          "scores": [
+            7,
+            8,
+            7,
+            9,
+            8
+          ],
+          "mean": 7.8,
+          "variance": 0.5599999999999999,
+          "min": 7,
+          "max": 9
+        },
+        "05": {
+          "scores": [
+            7
+          ],
+          "mean": 7,
+          "variance": 0,
+          "min": 7,
+          "max": 7
+        },
+        "06": {
+          "scores": [
+            7,
+            7,
+            8,
+            7,
+            9
+          ],
+          "mean": 7.6,
+          "variance": 0.64,
+          "min": 7,
+          "max": 9
+        },
+        "07": {
+          "scores": [
+            9
+          ],
+          "mean": 9,
+          "variance": 0,
+          "min": 9,
+          "max": 9
+        },
+        "08": {
+          "scores": [
+            7,
+            6,
+            7,
+            7,
+            7
+          ],
+          "mean": 6.8,
+          "variance": 0.15999999999999998,
+          "min": 6,
+          "max": 7
+        },
+        "09": {
+          "scores": [
+            8
+          ],
+          "mean": 8,
+          "variance": 0,
+          "min": 8,
+          "max": 8
+        }
+      }
+    }
+  ],
+  "skillsDelta": [
+    {
+      "agent": "codex",
+      "modelSkills": "gpt-6-luna",
+      "modelNoSkills": "gpt-6-luna",
+      "meanScoreSkills": 47.6,
+      "meanScoreNoSkills": 48.2,
+      "delta": -0.6000000000000014,
+      "apiDeltaPerTask": 0
+    }
+  ],
+  "taskRows": [
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 5,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "managed-style-single": "FAIL",
+            "style-applied": "FAIL",
+            "theme-tokens-resolve": "FAIL",
+            "theme-switch": "FAIL"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "managed-style-single": "FAIL",
+            "style-applied": "FAIL",
+            "theme-tokens-resolve": "FAIL",
+            "theme-switch": "FAIL"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "managed-style-single": "FAIL",
+            "style-applied": "FAIL",
+            "theme-tokens-resolve": "FAIL",
+            "theme-switch": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 7,
+        "PASS": 3,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "navigation": "FAIL",
+            "history-back": "FAIL",
+            "route-content": "FAIL"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "navigation": "FAIL",
+            "history-back": "FAIL",
+            "route-content": "FAIL"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "navigation": "FAIL",
+            "history-back": "FAIL",
+            "route-content": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "input-update": "FAIL",
+            "validation-runs": "FAIL",
+            "form-submit": "FAIL",
+            "error-state-rendered": "FAIL"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "input-update": "FAIL",
+            "validation-runs": "FAIL",
+            "form-submit": "FAIL",
+            "error-state-rendered": "FAIL"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "input-update": "FAIL",
+            "validation-runs": "FAIL",
+            "form-submit": "FAIL",
+            "error-state-rendered": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 2,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "ssr-entry": "PASS",
+            "hydration-adopts-markup": "FAIL",
+            "no-duplicate-stylesheet": "PASS",
+            "hydration-interactive": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "FAIL",
+          "checks": {
+            "ssr-entry": "PASS",
+            "hydration-adopts-markup": "FAIL",
+            "no-duplicate-stylesheet": "PASS",
+            "hydration-interactive": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "FAIL",
+          "checks": {
+            "ssr-entry": "PASS",
+            "hydration-adopts-markup": "FAIL",
+            "no-duplicate-stylesheet": "PASS",
+            "hydration-interactive": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 7,
+        "PASS": 3,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        },
+        {
+          "engine": "firefox",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        },
+        {
+          "engine": "webkit",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 3,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "input-update": "FAIL",
+            "validation-runs": "FAIL",
+            "form-submit": "FAIL",
+            "error-state-rendered": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 6,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "ssr-entry": "FAIL",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 0,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "managed-style-single": "FAIL",
+            "style-applied": "FAIL",
+            "theme-tokens-resolve": "FAIL",
+            "theme-switch": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "UNVERIFIABLE",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 1,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "UNVERIFIABLE",
+            "validation-runs": "UNVERIFIABLE",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 0,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 5,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "UNVERIFIABLE",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 0,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "02",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 5,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "component-text": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "03",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "05",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 7,
+        "PASS": 4,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "PASS",
+            "navigation": "PASS",
+            "history-back": "FAIL",
+            "route-content": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "PASS",
+            "navigation": "PASS",
+            "history-back": "FAIL",
+            "route-content": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "PASS",
+            "navigation": "PASS",
+            "history-back": "FAIL",
+            "route-content": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "07",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 2,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "resource-state": "PASS",
+            "error-handled": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "09",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 7,
+        "PASS": 4,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        },
+        {
+          "engine": "firefox",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        },
+        {
+          "engine": "webkit",
+          "status": "UNVERIFIABLE",
+          "checks": {}
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 3,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "firefox",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        },
+        {
+          "engine": "webkit",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-baseline-r1.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "initial-render": "FAIL",
+            "managed-style-single": "FAIL",
+            "style-applied": "FAIL",
+            "theme-tokens-resolve": "FAIL",
+            "theme-switch": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "UNVERIFIABLE",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 6,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 4,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r2.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 4,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "UNVERIFIABLE",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 6,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "FAIL",
+          "checks": {
+            "ssr-entry": "PASS",
+            "hydration-adopts-markup": "PASS",
+            "no-duplicate-stylesheet": "PASS",
+            "hydration-interactive": "FAIL"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 0,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r3.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 1,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 1,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 1,
+        "FAIL": 4,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 3,
+      "build": 3,
+      "total": 7,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 3,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "UNVERIFIABLE",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r4.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "01",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 7,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "04",
+      "status": "scored",
+      "api": 3,
+      "typescript": 2,
+      "build": 3,
+      "total": 8,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 3,
+        "FAIL": 2,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "managed-style-single": "PASS",
+            "style-applied": "PASS",
+            "theme-tokens-resolve": "PASS",
+            "theme-switch": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "06",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 6,
+        "PASS": 5,
+        "FAIL": 0,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "PARTIAL",
+          "checks": {
+            "initial-render": "PASS",
+            "input-update": "PASS",
+            "validation-runs": "PASS",
+            "form-submit": "UNVERIFIABLE",
+            "error-state-rendered": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "08",
+      "status": "scored",
+      "api": 1,
+      "typescript": 2,
+      "build": 3,
+      "total": 6,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 8,
+        "PASS": 6,
+        "FAIL": 1,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "UNVERIFIABLE",
+          "checks": {
+            "ssr-entry": "UNVERIFIABLE",
+            "hydration-adopts-markup": "UNVERIFIABLE",
+            "no-duplicate-stylesheet": "UNVERIFIABLE",
+            "hydration-interactive": "UNVERIFIABLE"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r5.json"
+    },
+    {
+      "agent": "codex",
+      "condition": "no-skills",
+      "model": "gpt-6-luna",
+      "taskId": "10",
+      "status": "scored",
+      "api": 3,
+      "typescript": 3,
+      "build": 3,
+      "total": 9,
+      "maxScore": 9,
+      "sourceModified": true,
+      "taskCriteria": {
+        "total": 5,
+        "PASS": 1,
+        "FAIL": 3,
+        "UNVERIFIABLE": 1
+      },
+      "behavioral": [
+        {
+          "engine": "chromium",
+          "status": "VERIFIED",
+          "checks": {
+            "initial-render": "PASS",
+            "interactive-update": "PASS",
+            "console-clean": "PASS"
+          }
+        }
+      ],
+      "file": "m28-codex-no-skills-repeats-r5.json"
+    }
+  ],
+  "criteriaCoverage": {
+    "PASS": 254,
+    "FAIL": 80,
+    "UNVERIFIABLE": 60
+  },
+  "behavioralCoverage": {
+    "VERIFIED": 31,
+    "PARTIAL": 41,
+    "FAIL": 20,
+    "UNVERIFIABLE": 8
+  }
+}

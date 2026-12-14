@@ -1,0 +1,131 @@
+{
+  "schema": "streetui-m28-claude-investigation/v1",
+  "generatedAt": "2026-12-14T07:35:17.132Z",
+  "premise": "M28 asked to investigate five Claude tasks blocked by backend timeouts.",
+  "finding": "No timeout incident exists in preserved evidence, and none reproduced: all ten tasks attempted individually exit ~6s with quota-exhausted.",
+  "priorEvidence": {
+    "file": "benchmarks/results/ai-eval/m26-claude-blocked.json",
+    "taskId": "01",
+    "blockedReason": "quota-exhausted",
+    "timedOut": false
+  },
+  "network": "reachable at M28 time (api.openai.com responded 401)",
+  "liveAttempt": {
+    "condition": "skills",
+    "tasksAttempted": 10,
+    "timedOutCount": 0,
+    "quotaCount": 10,
+    "perTaskLimitMs": 90000
+  },
+  "phaseAssessment": {
+    "backend-latency": "excluded: 6s exit, no API timeout markers",
+    "model-availability": "excluded: no model-unavailable message for Claude",
+    "tool-execution": "excluded: the agent never starts a turn",
+    "cli-process-management": "excluded: CLI runs and exits 1 cleanly",
+    "evaluation-timeout-configuration": "excluded: 6s vs 90s/600s limits",
+    "account-quota": "CONFIRMED: \"Credit balance is too low\" on every task"
+  },
+  "conclusion": "Claude Code is blocked by account credit exhaustion, not by backend timeouts and not by the evaluation configuration. Its skills comparison cannot be completed until the account balance is topped up.",
+  "tasks": [
+    {
+      "taskId": "01",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "02",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "03",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "04",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "05",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "06",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "07",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "08",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "09",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    },
+    {
+      "taskId": "10",
+      "status": "BLOCKED",
+      "exitCode": 1,
+      "timedOut": false,
+      "blockedReason": "quota-exhausted",
+      "phase": "quota",
+      "evidence": "Credit balance is too low",
+      "durationNote": "CLI exited in ~6s (see smoke.durationMs); far below the 90s per-task limit"
+    }
+  ]
+}
