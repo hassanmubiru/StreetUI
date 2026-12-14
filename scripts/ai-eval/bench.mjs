@@ -3,6 +3,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync, statSync } from 'no
 import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreApiSources, scoreTypeScript, scoreBuild } from './scorer.mjs';
+import { codeSources } from './capture.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -115,7 +116,7 @@ export function summarizeRecordings(recordings, calibration = null) {
       const score = task.scoreResult
         ? { ...task.scoreResult }
         : (modified ? {
-            api: scoreApiSources(task.taskId, (task.sourceFiles ?? []).map((f) => f.content)),
+            api: scoreApiSources(task.taskId, codeSources(task.sourceFiles).map((f) => f.content)),
             typescript: scoreTypeScript(task.typecheckResult),
             build: scoreBuild(task.buildResult)
           } : { api: 0, typescript: null, build: null });

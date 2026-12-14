@@ -13,6 +13,7 @@ import { scoreApiSources, scoreTypeScript, scoreBuild, SCORER_VERSION } from './
 import { SCORER_V2_VERSION, scoreApiSourcesV2, analyzeTypeScript, classifyBuild, scoreTaskV2 } from './scorer-v2.mjs';
 import { runCriteria, summarizeCriteria } from './criteria.mjs';
 import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash, identifyTaskSetHash } from './task-identity.mjs';
+import { codeSources } from './capture.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -73,7 +74,7 @@ function sourceChanged(sourceFiles) {
 function scoreM22_1(taskId, entry, fingerprintCheck) {
   const sourceModified = entry.sourceModified ?? fingerprintCheck;
   if (!sourceModified) return { api: 0, ts: null, build: null, total: 0, maxScore: 3, sourceModified };
-  const api = scoreApiSources(taskId, (entry.sourceFiles ?? []).map((file) => file.content));
+  const api = scoreApiSources(taskId, codeSources(entry.sourceFiles).map((file) => file.content));
   const ts = scoreTypeScript(entry.typecheckResult);
   const build = scoreBuild(entry.buildResult);
   return { api, ts, build, total: api + (ts ?? 0) + (build ?? 0), maxScore: 3 + (ts === null ? 0 : 3) + (build === null ? 0 : 3), sourceModified };

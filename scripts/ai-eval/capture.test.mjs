@@ -142,3 +142,18 @@ test('a fixture self-hash is stable across checkout locations', () => {
     rmSync(b, { recursive: true, force: true });
   }
 });
+
+test('codeSources keeps only code files for the API dimension', async () => {
+  const { codeSources } = await import('./capture.mjs');
+  const files = [
+    { path: 'src/app.ts', content: 'a' },
+    { path: 'src/app.tsx', content: 'b' },
+    { path: 'src/main.js', content: 'c' },
+    { path: 'src/legacy.jsx', content: 'd' },
+    { path: 'index.html', content: '<html><head></head></html>' },
+    { path: 'package.json', content: '{}' },
+    { path: 'src/styles.css', content: '.x{}' }
+  ];
+  assert.deepEqual(codeSources(files).map((file) => file.path), ['src/app.ts', 'src/app.tsx', 'src/main.js', 'src/legacy.jsx']);
+  assert.deepEqual(codeSources(undefined), []);
+});

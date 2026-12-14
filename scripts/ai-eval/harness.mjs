@@ -4,7 +4,7 @@ import { join, dirname, resolve, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash, legacyTaskSetHash } from './task-identity.mjs';
-import { captureResources } from './capture.mjs';
+import { captureResources, codeSources } from './capture.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -251,7 +251,7 @@ async function scoreTask(taskId, sourceFiles, typecheckResult, buildResult, { so
     // API 0, and TypeScript/build are not assessed as agent work.
     return { taskId, api: 0, typescript: null, build: null, total: 0, maxScore: 3, sourceModified };
   }
-  const api = scoreApiSources(taskId, sourceFiles.map((file) => file.content));
+  const api = scoreApiSources(taskId, codeSources(sourceFiles).map((file) => file.content));
   const typescript = scoreTypeScript(typecheckResult);
   const build = scoreBuild(buildResult);
   const total = api + (typescript ?? 0) + (build ?? 0);

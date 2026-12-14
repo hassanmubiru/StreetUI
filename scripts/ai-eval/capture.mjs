@@ -7,6 +7,19 @@ import { createHash } from 'node:crypto';
 
 export const CAPTURE_SCHEMA = 'streetui-resource-capture/v1';
 
+export const CODE_EXTENSIONS = Object.freeze(['.ts', '.tsx', '.js', '.jsx']);
+
+/**
+ * API scoring operates on code sources only. Complete capture also records
+ * resources such as index.html; the production scorer's JSX heuristic treats
+ * HTML closing tags in those files as JSX (a documented false positive), so
+ * non-code resources are excluded from the API dimension and used only for
+ * reconstruction.
+ */
+export function codeSources(sourceFiles) {
+  return (sourceFiles ?? []).filter((file) => CODE_EXTENSIONS.includes(extname(file?.path ?? '').toLowerCase()));
+}
+
 export const TEXT_EXTENSIONS = Object.freeze(['.ts', '.tsx', '.js', '.jsx', '.css', '.scss', '.json', '.html', '.svg']);
 export const BINARY_EXTENSIONS = Object.freeze(['.png', '.jpg', '.jpeg', '.webp', '.gif', '.ico', '.woff', '.woff2']);
 export const EXCLUDED_DIRS = Object.freeze(['node_modules', 'dist', '.git', 'coverage', '.cache', '.turbo']);
