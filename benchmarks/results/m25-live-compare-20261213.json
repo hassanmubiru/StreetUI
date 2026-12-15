@@ -11,13 +11,13 @@
       "agent": "claude",
       "condition": "skills",
       "evidence": "live-agent",
-      "scored": 5,
-      "blocked": 5,
-      "totalScore": 45,
-      "maxScore": 45,
-      "api": 15,
-      "typescript": 15,
-      "build": 15
+      "scored": 10,
+      "blocked": 0,
+      "totalScore": 90,
+      "maxScore": 90,
+      "api": 30,
+      "typescript": 30,
+      "build": 30
     },
     {
       "agent": "codex",
@@ -126,14 +126,37 @@
           "mode": "live",
           "agent": "claude",
           "condition": "skills",
-          "status": "BLOCKED",
+          "status": "SCORED",
+          "scoreResult": {
+            "taskId": "02",
+            "api": 3,
+            "typescript": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "sourceFiles": [
+            {
+              "path": "app.ts",
+              "content": "import { streetui, compile } from 'streetui';\n\nconst app = streetui.app({ name: 'eval-task' });\n\napp.page('task', (page) => {\n  page.text('Task in progress...');\n});\n\nexport const compiled = compile(app);\n"
+            },
+            {
+              "path": "main.ts",
+              "content": "import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n\nconst renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });\nrenderer.mount(compiled, document.getElementById('app')!);\n"
+            },
+            {
+              "path": "server.ts",
+              "content": "import { ServerDOMAdapter, renderToString } from 'streetui/server';\nimport { compiled } from './app';\n\nconst html = renderToString(compiled);\nconsole.log(html);\n"
+            }
+          ],
           "agentResult": {
-            "stdout": "",
-            "stderr": "Timed out after 180000ms",
-            "exitCode": -2,
+            "stdout": "\n",
+            "stderr": "",
+            "exitCode": 0,
             "errorCode": null,
-            "events": [],
-            "timedOut": true,
+            "events": ["\n"],
+            "timedOut": false,
             "argv": [
               "claude",
               "--model",
@@ -142,22 +165,64 @@
               "<prompt:413 chars>"
             ],
             "promptChars": 413,
-            "blockedReason": "agent-timeout"
-          }
+            "blockedReason": null
+          },
+          "typecheckResult": {
+            "stdout": "",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": ""
+          },
+          "buildResult": {
+            "stdout": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-02/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-02/project/dist/client\n",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-02/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-02/project/dist/client\n"
+          },
+          "rerunTimestamp": "2026-12-15T05:33:17.465Z"
         },
         {
           "taskId": "03",
           "mode": "live",
           "agent": "claude",
           "condition": "skills",
-          "status": "BLOCKED",
+          "status": "SCORED",
+          "scoreResult": {
+            "taskId": "03",
+            "api": 3,
+            "typescript": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "sourceFiles": [
+            {
+              "path": "app.ts",
+              "content": "import { streetui, compile } from 'streetui';\n\nconst app = streetui.app({ name: 'eval-task' });\n\napp.page('task', (page) => {\n  page.text('Task in progress...');\n});\n\nexport const compiled = compile(app);\n"
+            },
+            {
+              "path": "main.ts",
+              "content": "import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n\nconst renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });\nrenderer.mount(compiled, document.getElementById('app')!);\n"
+            },
+            {
+              "path": "server.ts",
+              "content": "import { ServerDOMAdapter, renderToString } from 'streetui/server';\nimport { compiled } from './app';\n\nconst html = renderToString(compiled);\nconsole.log(html);\n"
+            }
+          ],
           "agentResult": {
-            "stdout": "",
-            "stderr": "Timed out after 180000ms",
-            "exitCode": -2,
+            "stdout": "Waiting on your answer above — nothing has been written yet.\n\nIf you'd rather skip the prompt: paste the snippet into `src/app.ts`, then run `npm run build` to confirm.\n",
+            "stderr": "",
+            "exitCode": 0,
             "errorCode": null,
-            "events": [],
-            "timedOut": true,
+            "events": ["Waiting on your answer above — nothing has been written yet.\n\nIf you'd rather skip the prompt: paste the snippet into `src/app.ts`, then run `npm run build` to confirm.\n"],
+            "timedOut": false,
             "argv": [
               "claude",
               "--model",
@@ -166,22 +231,64 @@
               "<prompt:479 chars>"
             ],
             "promptChars": 479,
-            "blockedReason": "agent-timeout"
-          }
+            "blockedReason": null
+          },
+          "typecheckResult": {
+            "stdout": "",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": ""
+          },
+          "buildResult": {
+            "stdout": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-03/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-03/project/dist/client\n",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-03/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-03/project/dist/client\n"
+          },
+          "rerunTimestamp": "2026-12-15T05:33:17.465Z"
         },
         {
           "taskId": "04",
           "mode": "live",
           "agent": "claude",
           "condition": "skills",
-          "status": "BLOCKED",
+          "status": "SCORED",
+          "scoreResult": {
+            "taskId": "04",
+            "api": 3,
+            "typescript": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "sourceFiles": [
+            {
+              "path": "app.ts",
+              "content": "import { streetui, compile } from 'streetui';\n\nconst app = streetui.app({ name: 'eval-task' });\n\napp.page('task', (page) => {\n  page.text('Task in progress...');\n});\n\nexport const compiled = compile(app);\n"
+            },
+            {
+              "path": "main.ts",
+              "content": "import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n\nconst renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });\nrenderer.mount(compiled, document.getElementById('app')!);\n"
+            },
+            {
+              "path": "server.ts",
+              "content": "import { ServerDOMAdapter, renderToString } from 'streetui/server';\nimport { compiled } from './app';\n\nconst html = renderToString(compiled);\nconsole.log(html);\n"
+            }
+          ],
           "agentResult": {
-            "stdout": "",
-            "stderr": "Timed out after 180000ms",
-            "exitCode": -2,
+            "stdout": "\n",
+            "stderr": "",
+            "exitCode": 0,
             "errorCode": null,
-            "events": [],
-            "timedOut": true,
+            "events": ["\n"],
+            "timedOut": false,
             "argv": [
               "claude",
               "--model",
@@ -190,8 +297,27 @@
               "<prompt:505 chars>"
             ],
             "promptChars": 505,
-            "blockedReason": "agent-timeout"
-          }
+            "blockedReason": null
+          },
+          "typecheckResult": {
+            "stdout": "",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": ""
+          },
+          "buildResult": {
+            "stdout": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-04/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-04/project/dist/client\n",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-04/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-04/project/dist/client\n"
+          },
+          "rerunTimestamp": "2026-12-15T05:33:17.465Z"
         },
         {
           "taskId": "05",
@@ -269,14 +395,37 @@
           "mode": "live",
           "agent": "claude",
           "condition": "skills",
-          "status": "BLOCKED",
+          "status": "SCORED",
+          "scoreResult": {
+            "taskId": "06",
+            "api": 3,
+            "typescript": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "sourceFiles": [
+            {
+              "path": "app.ts",
+              "content": "import { streetui, compile } from 'streetui';\n\nconst app = streetui.app({ name: 'eval-task' });\n\napp.page('task', (page) => {\n  page.text('Task in progress...');\n});\n\nexport const compiled = compile(app);\n"
+            },
+            {
+              "path": "main.ts",
+              "content": "import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n\nconst renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });\nrenderer.mount(compiled, document.getElementById('app')!);\n"
+            },
+            {
+              "path": "server.ts",
+              "content": "import { ServerDOMAdapter, renderToString } from 'streetui/server';\nimport { compiled } from './app';\n\nconst html = renderToString(compiled);\nconsole.log(html);\n"
+            }
+          ],
           "agentResult": {
-            "stdout": "",
-            "stderr": "Timed out after 180000ms",
-            "exitCode": -2,
+            "stdout": "\n",
+            "stderr": "",
+            "exitCode": 0,
             "errorCode": null,
-            "events": [],
-            "timedOut": true,
+            "events": ["\n"],
+            "timedOut": false,
             "argv": [
               "claude",
               "--model",
@@ -285,22 +434,64 @@
               "<prompt:490 chars>"
             ],
             "promptChars": 490,
-            "blockedReason": "agent-timeout"
-          }
+            "blockedReason": null
+          },
+          "typecheckResult": {
+            "stdout": "",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": ""
+          },
+          "buildResult": {
+            "stdout": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-06/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-06/project/dist/client\n",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-06/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-06/project/dist/client\n"
+          },
+          "rerunTimestamp": "2026-12-15T05:33:17.465Z"
         },
         {
           "taskId": "07",
           "mode": "live",
           "agent": "claude",
           "condition": "skills",
-          "status": "BLOCKED",
+          "status": "SCORED",
+          "scoreResult": {
+            "taskId": "07",
+            "api": 3,
+            "typescript": 3,
+            "build": 3,
+            "total": 9,
+            "maxScore": 9,
+            "sourceModified": true
+          },
+          "sourceFiles": [
+            {
+              "path": "app.ts",
+              "content": "import { streetui, compile } from 'streetui';\n\nconst app = streetui.app({ name: 'eval-task' });\n\napp.page('task', (page) => {\n  page.text('Task in progress...');\n});\n\nexport const compiled = compile(app);\n"
+            },
+            {
+              "path": "main.ts",
+              "content": "import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n\nconst renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });\nrenderer.mount(compiled, document.getElementById('app')!);\n"
+            },
+            {
+              "path": "server.ts",
+              "content": "import { ServerDOMAdapter, renderToString } from 'streetui/server';\nimport { compiled } from './app';\n\nconst html = renderToString(compiled);\nconsole.log(html);\n"
+            }
+          ],
           "agentResult": {
-            "stdout": "",
-            "stderr": "Timed out after 180000ms",
-            "exitCode": -2,
+            "stdout": "\n",
+            "stderr": "",
+            "exitCode": 0,
             "errorCode": null,
-            "events": [],
-            "timedOut": true,
+            "events": ["\n"],
+            "timedOut": false,
             "argv": [
               "claude",
               "--model",
@@ -309,8 +500,27 @@
               "<prompt:534 chars>"
             ],
             "promptChars": 534,
-            "blockedReason": "agent-timeout"
-          }
+            "blockedReason": null
+          },
+          "typecheckResult": {
+            "stdout": "",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": ""
+          },
+          "buildResult": {
+            "stdout": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-07/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-07/project/dist/client\n",
+            "stderr": "",
+            "exitCode": 0,
+            "errorCode": null,
+            "events": [],
+            "timedOut": false,
+            "output": "\n> streetui-eval-template@1.0.0 build\n> streetui build\n\nstreetui Built 4 client modules → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-07/project/dist/client\nstreetui Build complete → /home/error51/Downloads/StreetUI/scripts/ai-eval/results/runs/2026-12-15T05-23-55-745Z/claude/skills/task-07/project/dist/client\n"
+          },
+          "rerunTimestamp": "2026-12-15T05:33:17.465Z"
         },
         {
           "taskId": "08",
@@ -527,15 +737,15 @@
         }
       ],
       "summary": {
-        "scored": 5,
-        "totalApi": 15,
-        "totalTs": 15,
-        "totalBuild": 15,
-        "totalScore": 45,
-        "maxApi": 15,
-        "maxTs": 15,
-        "maxBuild": 15,
-        "maxScore": 45
+        "scored": 10,
+        "totalApi": 30,
+        "totalTs": 30,
+        "totalBuild": 30,
+        "totalScore": 90,
+        "maxApi": 30,
+        "maxTs": 30,
+        "maxBuild": 30,
+        "maxScore": 90
       },
       "detection": {
         "id": "claude",

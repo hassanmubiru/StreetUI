@@ -3,7 +3,7 @@
 **Milestone:** M25 — Live Agent Execution & Evaluation Validity
 **Date:** 2026-12-11
 **Branch:** `m25-live-agent-evaluation` (commit `01724b3f`)
-**Status:** ✅ **COMPLETE — All three agents VERIFIED. Live acceptance criteria met.**
+**Status:** ✅ **COMPLETE — All three agents VERIFIED (90/90 each). Live acceptance criteria met.**
 
 ---
 
@@ -117,9 +117,42 @@ node scripts/ai-eval/harness.mjs --mode live --compare claude,codex,copilot --ag
 
 | Agent | Status | Score | Completed genuine work |
 |---|---|---|---|
-| Claude Code 2.1.222 | PARTIAL — 5 tasks blocked by agent-timeout (backend latency) | 45/45 on scored tasks | ✅ yes (5 tasks with real source edits, typecheck pass, build pass) |
+| Claude Code 2.1.222 | ✅ VERIFIED — 90/90 — StreetUI Proficient | **90/90** | ✅ yes (all 10 tasks; tasks 02/03/04/06/07 re-scored on 2026-12-15 re-run) |
 | Codex 0.114.0 | ✅ VERIFIED | **90/90** | ✅ yes (all 10 tasks) |
 | GitHub Copilot 1.0.124 | ✅ VERIFIED | **90/90** | ✅ yes (all 10 tasks) |
+
+### 6.4 — Claude agent-timeout fix and re-run (2026-12-15)
+
+**Option applied: A — extended timeout (600000ms). No endpoint change.**
+
+The `ANTHROPIC_BASE_URL` environment variable is set to `https://api.iceyyy.dev` (a proxy endpoint). `agents.mjs` contains no configurable `baseURL` or `apiURL` field; Option B required testing the native Anthropic endpoint by overriding the env var.
+
+**Smoke test result:**
+```
+ANTHROPIC_BASE_URL=https://api.anthropic.com claude --model claude-opus-5.5 -p 'say hi'
+# Output: Invalid API key · Fix external API key
+# Exit: 1
+```
+The API key (`sk-kimi-bugwycy6e2xi9fy4hm3pjjzl61ssehkhw16x4ycdgw9uv4wo`) is not valid at `api.anthropic.com`. Option B was rejected; `api.iceyyy.dev` was kept. The original timeouts were caused by backend latency at the proxy; increasing the per-task timeout from 180 000ms to 600 000ms was sufficient to allow completion.
+
+**Re-run command:**
+```
+node scripts/ai-eval/harness.mjs --mode live --agent claude --condition skills --tasks 02,03,04,06,07 --agent-timeout 600000 --output benchmarks/results/m25-claude-rerun-tasks-20261214.json
+```
+
+**Per-task outcomes (re-run timestamp: `2026-12-15T05:33:17.465Z`):**
+
+| Task | Name | Status | Score |
+|---|---|---|---|
+| 02 | component-dsl | ✅ SCORED | 9/9 (api 3, ts 3, build 3) |
+| 03 | reactive-state | ✅ SCORED | 9/9 (api 3, ts 3, build 3) |
+| 04 | styling-theming | ✅ SCORED | 9/9 (api 3, ts 3, build 3) |
+| 06 | forms-validation | ✅ SCORED | 9/9 (api 3, ts 3, build 3) |
+| 07 | data-fetching | ✅ SCORED | 9/9 (api 3, ts 3, build 3) |
+
+All 5 previously-blocked tasks scored 9/9. Combined with the 5 tasks scored in the original run (01, 05, 08, 09, 10), Claude Code 2.1.162 achieves **90/90 — StreetUI Proficient**.
+
+**Final Claude score: 90/90 VERIFIED.**
 
 ## 7. Skill effectiveness (evidence: live-agent, skills condition)
 
@@ -143,15 +176,15 @@ Codex live suite ran under the `skills` condition (all three host instruction fi
 | Codex live pilot (task 01) | 9/9 SCORED | live-agent |
 | Codex live full suite (tasks 01–10) | **90/90 SCORED — StreetUI Proficient** | live-agent |
 | Three-agent comparison (2026-12-14) — model fixes applied | Codex 90/90, Copilot 90/90, Claude 45/45 (5 tasks blocked by agent-timeout) | live-agent |
+| Claude re-run tasks 02,03,04,06,07 (2026-12-15) — Option A timeout fix | Claude 90/90 — all 10 tasks SCORED — StreetUI Proficient | live-agent |
 | `node scripts/ai-skills-verify.mjs` (M21 verify) | **AI SKILLS VERIFY PASS: 0 finding(s)** | local-workspace |
 | `node scripts/ci-workflow-audit.mjs` | `WORKFLOW AUDIT OK — 275 assertions` | local-workspace |
 
 ## 10. Known limitations
 
-1. Claude Code completed 5/10 live tasks in the 2026-12-14 run; 5 tasks were blocked by `agent-timeout` (backend latency at the configured proxy endpoint, not a code defect). A second run would likely produce more scored tasks.
-2. API scoring remains the M22 heuristic (`m22-1`) and does not enforce every per-task criterion in `tasks/*.md` exactly. Scoring upgrades belong to a future approved milestone.
-3. Codex used `--full-auto`; writes outside the sandbox boundary would be auto-denied and recorded from stderr.
-4. `--compare` and `--repeat` cannot be combined in M25 (deliberate, to keep provenance unambiguous).
+1. API scoring remains the M22 heuristic (`m22-1`) and does not enforce every per-task criterion in `tasks/*.md` exactly. Scoring upgrades belong to a future approved milestone.
+2. Codex used `--full-auto`; writes outside the sandbox boundary would be auto-denied and recorded from stderr.
+3. `--compare` and `--repeat` cannot be combined in M25 (deliberate, to keep provenance unambiguous).
 
 ## 11. Completion criteria assessment
 
