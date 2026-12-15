@@ -16,7 +16,7 @@ M29 addresses a set of defects found in M28 recordings of live AI-agent sessions
 3. **Incomplete skill documentation** — seven AI skills lacked guidance on the patterns that caused the most M28 failures.
 4. **Missing test-runner integration** — the eval template had no vitest config, so agents who wrote test files received a spurious FAIL verdict even when their code was correct.
 
-This milestone fixes all four classes, adds an erratum to the M28 report correcting a criteria-count error, and documents the M25 three-agent VERIFIED results.
+This milestone fixes all four classes, adds an erratum to the M28 report correcting a criteria-count error, and documents the M25 infrastructure state on this branch (live acceptance criteria were not met; all agents BLOCKED — see §7).
 
 ---
 
@@ -202,22 +202,17 @@ A new script `scripts/ai-eval/benchmark-audit.mjs` recomputes the counts from th
 
 ## 7. M25 Live Comparison Reference
 
-The M25 milestone ran live AI-agent evaluation across three agents on the full 10-task StreetUI suite. All three are VERIFIED as documented in `M25-LIVE-AGENT-EVALUATION-REPORT.md` (PR #26):
+**Branch-local status (this branch):** The `m29-ai-development-quality` branch derives from `m28-benchmark-completion`, which was cut from the M25 infrastructure work before the final live-agent runs were completed. The branch-local `M25-LIVE-AGENT-EVALUATION-REPORT.md` records the milestone as infrastructure-complete but **live acceptance criteria NOT met**: no agent completed a real task, and all three agents are shown as BLOCKED.
 
-| Agent | Score | Status |
+| Agent | Branch-local status | Reason |
 |---|---|---|
-| Codex 0.114.0 | **90/90** | ✅ VERIFIED — StreetUI Proficient |
-| GitHub Copilot CLI 1.0.124 | **90/90** | ✅ VERIFIED — StreetUI Proficient |
-| Claude Code 2.1.162 / 2.1.222 | **90/90** | ✅ VERIFIED — StreetUI Proficient |
+| Codex 0.114.0 | **BLOCKED** | No stored authentication; device-authorization flow not completed |
+| GitHub Copilot CLI 1.0.124 | **BLOCKED** | Copilot CLI not installed (`gh copilot` extension absent) |
+| Claude Code | **BLOCKED** | CLI not installed |
 
-**All three agents VERIFIED.**
+The M25 infrastructure delivered by this branch's lineage includes: CLI adapters for all three agents, isolated per-task project directories, pre-linked framework packages, recording schema v2 (provenance fields, structured agent identity, redaction), skill-condition machinery (`skills` / `no-skills`), and a validity fix that maps untouched-template runs to `API 0` rather than a spurious passing score.
 
-Evidence sources:
-- `M25-LIVE-AGENT-EVALUATION-REPORT.md` at repo root
-- `benchmarks/results/m25-live-compare-20261213.json`
-- Codex full live suite: 2026-12-11T07:18:15Z
-- Copilot CLI: 10/10 tasks, 2026-12-14
-- Claude Code: 5 tasks original run + 5-task re-run 2026-12-15 → 90/90 combined
+The final VERIFIED results (all three agents 90/90) were produced on the `m25-live-agent-evaluation` branch after agent authentication was obtained. That branch was not merged into the `m28-benchmark-completion` / `m29-ai-development-quality` lineage. Those results are documented in `M25-LIVE-AGENT-EVALUATION-REPORT.md` on the `m25-live-agent-evaluation` branch; the evidence on this branch (`M25-LIVE-AGENT-EVALUATION-REPORT.md`) reflects the pre-completion state.
 
 ---
 
@@ -227,7 +222,7 @@ Evidence sources:
 
 **(b) Skills verification runs at the CLI level only.** `node scripts/ai-skills-verify.mjs` confirms YAML front-matter, naming, description length, link resolution, and cross-skill references. It does not lint prose content or validate that code examples compile. Skills content accuracy relies on manual review against the M28 failure patterns.
 
-**(c) Full browser runtime re-verification not re-run.** The browser-based runtime checks (Chromium, Firefox, WebKit) for all 10 tasks were run during M28. M29 made targeted fixes to two checks (`hydration-adopts-markup` for task-08; `test-runner` for task-09). The other eight tasks were not re-run. Prior M28/M25 results stand for those tasks.
+**(c) Full browser runtime re-verification not re-run.** The browser-based runtime checks (Chromium, Firefox, WebKit) for all 10 tasks were run during M28. M29 made targeted fixes to two checks (`hydration-adopts-markup` for task-08; `test-runner` for task-09). The other eight tasks were not re-run. Prior M28 results stand for those tasks. M25 live-agent results are BLOCKED on this branch (see §7); live-agent scores from the `m25-live-agent-evaluation` branch are not carried into this lineage.
 
 **(d) Renderer full suite note.** The full renderer test suite (305 tests) ran and passed, but required a 240-second timeout in the CI environment due to `component-memory.test.ts` running 200 component lifecycle cycles. This is not a failure; it is a known characteristic of the memory cycle tests.
 
