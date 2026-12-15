@@ -103,6 +103,14 @@ function bindValue<T>(
     graph.registerHandler(`__signal__${signalId}`, value as unknown as () => unknown);
     return (value as ReadonlySignal<T>).peek();
   }
+  if (typeof value === 'function') {
+    // A bare thunk is not a binding: the renderer would stringify its source.
+    // Fail loudly and point at the supported reactive forms.
+    throw new Error(
+      `${node.type}.${propKey}(): received a function, but expected a string, number, boolean or signal. ` +
+      'Pass the signal directly (text(count)) or wrap computed text in derived(() => ...).'
+    );
+  }
   return value as T;
 }
 

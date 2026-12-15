@@ -24,10 +24,31 @@ import { resource, mutation, createClient } from 'streetui';
 
 - Resources are created with a **loader function** — not a promise directly. The loader is called lazily when the resource is first read.
 - `resource()` state is: `{ data, loading, error, reload }` — all are signals.
+- `resource.data` is a **`Signal<T | undefined>`** — read it with `.get()` in component logic or bind it directly in the DSL (e.g. `.text(data.map(d => d?.name ?? ''))`).
 - Use `readState()` on the server to serialize resource state; seed resources on the client with `initialData`.
 - **Never** fetch data during `streetui.app()` setup — use `resource()` or `effect()` in a mounted component.
 
 ## Step-by-Step
+
+### resource() placement — inside components, not app setup
+
+Always create `resource()` calls inside a component or page section callback. Creating them during `streetui.app()` setup (top-level, before any component scope) causes them to fire before the DOM is ready and before component lifecycle events have run.
+
+```typescript
+// ✗ WRONG — resource created during app setup
+const app = streetui.app({ name: 'my-app' });
+const usersResource = resource<User[]>(fetchUsers); // too early!
+app.page('users', (page) => { /* ... */ });
+
+// ✓ CORRECT — resource created inside the page (mount-time scope)
+const app = streetui.app({ name: 'my-app' });
+app.page('users', (page) => {
+  const usersResource = resource<User[]>(fetchUsers); // correct placement
+  const { data, loading, error, reload } = usersResource();
+  page.text(loading.map(l => l ? 'Loading...' : ''));
+  page.text(data.map(d => d?.map(u => u.name).join(', ') ?? ''));
+});
+```
 
 ### resource() — async data with reactive state
 
@@ -144,6 +165,146 @@ const userResource = resource<User>(loader, { initialData: window.__INITIAL_DATA
 - [Resources reference](references/resources.md)
 - [Mutations reference](references/mutations.md)
 - Public exports: `resource`, `mutation`, `createClient`
+
+<!-- M29: added based on M28 task-07 evidence -->
+## Common Failure Patterns (M28 task-07)
+
+M28 task-07 recordings show three consistent failures: `07-loading-error`, `07-reload`, and `07-ssr-seed`. Agents used `resource()` correctly but omitted the loading/error UI branches, the reload button, and SSR seeding.
+
+### Always render all three resource states
+
+```typescript
+page.section('users', (s) => {
+  const { data, loading, error, reload } = userResource();
+
+  // 1. Loading state
+  s.section('loading', (l) => {
+    // show only while loading
+    l.text(derived(() => loading.get() ? 'Loading...' : ''));
+  });
+
+  // 2. Error state with reload button
+  s.section('error', (e) => {
+    e.text(derived(() => error.get()?.message ?? ''));
+    e.button('Retry', {
+      on: { click: () => reload() },  // ← reload() required
+    });
+  });
+
+  // 3. Data state
+  s.section('list', (l) => {
+    // render from data.get()
+  });
+});
+```
+
+### reload() is a function, not a signal
+
+`reload()` triggers a fresh fetch; it must be called, not observed. Assign it from destructuring and call it in a click handler:
+
+```typescript
+const { reload } = userResource();
+s.button('Refresh', { on: { click: () => reload() } });
+```
+
+### SSR seeding: serializeState() on server, readState() on client
+
+Without seeding, the client refetches data already loaded on the server. The correct sequence:
+
+```typescript
+// SERVER (src/server.ts)
+import { renderToString, serializeState } from 'streetui/server';
+
+const userRef = userResource();
+userRef.ensure(); // eagerly load
+const html = renderToString(compiled);
+const state = serializeState({ users: userRef.data.get() });
+// embed state in HTML
+
+// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating
+import { readState } from 'streetui/server';
+const initialData = readState(domAdapter, container);
+const userRef = userResource({ initialData: initialData.users });
+```
+
+<!-- M29: added based on M28 task-07 evidence -->
+## resource().refetch() — Explicit Reload
+
+M28 task-07 recordings show that agents omit an explicit reload control (`07-reload` criterion), leaving the UI with no mechanism to refresh data. Use `resource.refetch()` (the method is named `refetch`, not `reload`) to trigger an on-demand load:
+
+```typescript
+const usersResource = resource<User[]>(async () => {
+  const response = await fetch('/api/users');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json() as Promise<User[]>;
+});
+
+page.button('Refresh', {
+  id: 'reload-users',
+  on: { click: () => { void usersResource.refetch(); } },
+});
+```
+
+`refetch()` returns a `Promise<void>`. It keeps the current `data` visible (there is no flash to loading state) until the new data resolves.
+
+### asyncBoundary — the preferred loading/error container
+
+M28 recordings also failed `07-loading-error` by not rendering distinct loading and error UI. Use `asyncBoundary` to cover all three states from one call:
+
+```typescript
+page.asyncBoundary('users-state', usersResource, {
+  loading: (content) => content.text('Loading…', { id: 'users-loading' }),
+  error: (content, err, retry) => {
+    content.text(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    content.button('Try again', { on: { click: () => retry() } });
+  },
+  success: (content) => {
+    content.listOf('rows', usersResource.data, (user, _i, row) => {
+      row.text(user.name);
+    });
+  },
+});
+```
+
+## SSR Seeding — serializeState() / readState()
+
+M28 task-07 recordings consistently missed `07-ssr-seed` by not serializing server-loaded data for the client. The two-step pattern is:
+
+**Server entry** — serialize after rendering:
+
+```typescript
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
+import { compiled } from './app';
+
+// Eagerly load resources
+await usersResource.refetch();
+
+const html = renderToString(compiled);
+const styles = renderStyles();
+const state = serializeState({ users: usersResource.data.peek() });
+
+console.log(`<!DOCTYPE html><html><head>${styles}</head><body>
+  <div id="app">${html}${state}</div>
+  <script type="module" src="/src/main.ts"></script>
+</body></html>`);
+```
+
+**Client entry** — read state before mounting:
+
+```typescript
+import { BrowserDOMAdapter, createRenderer } from 'streetui';
+import { readState } from 'streetui/server';
+import { compiled } from './app';
+
+const dom = new BrowserDOMAdapter();
+const container = document.getElementById('app')!;
+const initialData = readState(dom, container);  // must be before hydrate/mount
+
+const renderer = createRenderer({ domAdapter: dom });
+renderer.mount(compiled, container);
+```
+
+Call `readState()` **before** mounting — mounting removes surplus container children including the state `<script>` island.
 
 ## Related Skills
 

@@ -103,12 +103,16 @@ user.age;           // 30
 Signals bind directly to DOM properties:
 
 ```typescript
-import { signal } from 'streetui';
+import { signal, derived } from 'streetui';
 
 const name = signal('World');
-page.heading(signal.map(name, n => `Hello, ${n}!`), { level: 1 });
+page.heading(derived(() => `Hello, ${name.get()}!`), { level: 1 });
+page.text(name); // a signal can be passed directly
 // heading text updates automatically when name changes
 ```
+
+A bare function is **not** a binding: `page.text(() => name.get())` throws. Use
+the signal itself, or wrap computed text in `derived(() => ...)`.
 
 Input binding:
 ```typescript

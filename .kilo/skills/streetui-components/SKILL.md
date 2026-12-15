@@ -100,7 +100,7 @@ app.page('home', (page) => {
 
 Available on any container (`page`, `section`):
 - `.heading(text, { level: 1-6 })` — heading
-- `.text(value)` — static or reactive text
+- `.text(value)` — static text, or reactive text via a signal or `derived(...)`: `.text(count)` or `.text(derived(() => \`Count: ${count.get()}\`))`. Never pass a bare function: `.text(() => ...)` throws.
 - `.button(label, { id?, disabled? })` — button
 - `.input({ bind, placeholder?, type? })` — input (bind to a `Signal<string>`)
 - `.link(label, { href })` — anchor link
@@ -128,6 +128,7 @@ page.button('Submit', {
 ## Common Mistakes
 
 - **Using JSX** — StreetUI has no JSX. All elements use builder methods: `.heading()`, `.button()`, `.text()` etc.
+- **Passing a bare function to `.text()`/`.heading()`/`.button()`** — `.text(() => String(count.get()))` is not a binding; it throws. Pass the signal (`.text(count)`) or wrap computed text in `derived(() => ...)`. (M28 evidence: tasks 03 and 10 rendered `() => String(count.get())` literally.)
 - **Importing from `@streetui/dsl`** in app code — use `streetui` barrel.
 - **Recompiling on each signal update** — `compile()` is called once; signals drive updates through the existing graph.
 - **Re-creating the app description in event handlers** — event handlers should call `signal.set()` on state, not rebuild the description.

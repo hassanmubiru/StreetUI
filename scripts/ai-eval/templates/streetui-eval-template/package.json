@@ -7,13 +7,16 @@
     "dev": "streetui dev",
     "build": "streetui build",
     "preview": "streetui preview",
-    "start": "streetui start"
+    "start": "streetui start",
+    "test": "vitest run"
   },
   "dependencies": {
     "streetui": "workspace:*"
   },
   "devDependencies": {
     "@streetui/cli": "workspace:*",
-    "typescript": "^5.0.0"
+    "happy-dom": "^15.0.0",
+    "typescript": "^5.0.0",
+    "vitest": "2.1.4"
   }
 }

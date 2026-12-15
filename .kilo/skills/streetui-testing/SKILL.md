@@ -23,7 +23,8 @@ import { render, findByRole, waitFor, renderServerThenHydrate } from 'streetui/t
 ## Ground Rules
 
 - Import testing utilities from `streetui/testing` — **not** from internal packages.
-- Tests use `happy-dom` by default — install `@streetui/testing` in devDependencies.
+- Tests run with `vitest` (`npm test` in the eval template, which ships a `vitest.config.ts` with `environment: 'happy-dom'`). A test file must contain at least one `it()`/`test()` with assertions or vitest reports "No test suite found".
+- Tests use `happy-dom` by default.
 - `render()` returns a `RenderResult` with `container`, `getByTag()`, `getByText()`, `query()`, `find()`, `unmount()`, `flush()`.
 - Always `unmount()` in a `finally` block or use `renderOnce()` for auto-cleanup.
 - **Never** test implementation details — test rendered behavior, not internal state.
@@ -169,6 +170,65 @@ test('Escape closes dialog', async () => {
 - [Render API reference](references/render-api.md)
 - [Interaction helpers reference](references/interaction-helpers.md)
 - Public exports: `render`, `renderOnce`, `findByRole`, `findAllByRole`, `findByText`, `waitFor`, `flushUpdates`, `renderServerThenHydrate`, `pressKey`, `focus`, `blur`, `openOverlay`, `closeOverlay`
+
+<!-- M29: added based on M28 task-09 evidence -->
+## Common Failure Patterns (M28 task-09)
+
+M28 task-09 recordings show three consistent failures: `09-find-by-role`, `09-flush-updates`, and `09-vitest` (UNVERIFIABLE because the template had no test runner).
+
+### A test file must contain at least one test() call
+
+Vitest exits with "No test suite found" if a file has no `it()` or `test()` block — even one that imports helpers. Every test file must have at least one test:
+
+```typescript
+// ✗ WRONG — file with only imports and no test block
+import { render } from 'streetui/testing';
+import { compile } from 'streetui';
+// no test() call → vitest: "No test suite found"
+
+// ✓ CORRECT — at least one test block
+import { describe, it, expect } from 'vitest';
+import { render } from 'streetui/testing';
+
+describe('counter', () => {
+  it('renders at zero', () => {
+    const result = render(compile(app));
+    expect(result.getByText('0')).toBeTruthy();
+    result.unmount();
+  });
+});
+```
+
+### findByRole() requires role + name
+
+`findByRole()` expects the accessible role and a `name` option that matches the button/heading text or aria-label:
+
+```typescript
+import { findByRole } from 'streetui/testing';
+
+// ✓ correct usage
+const btn = findByRole(result.container, 'button', { name: 'Submit' });
+expect(btn).toBeTruthy();
+```
+
+### flushUpdates() after signal changes
+
+DOM patches are batched. After a signal change in a test, await `flushUpdates()` before asserting:
+
+```typescript
+import { flushUpdates } from 'streetui/testing';
+
+it('increments counter', async () => {
+  const result = render(compile(app));
+
+  const btn = result.getByTag('button');
+  btn.click();
+  await flushUpdates();  // ← required after click
+
+  expect(result.getByText('Count: 1')).toBeTruthy();
+  result.unmount();
+});
+```
 
 ## Related Skills
 

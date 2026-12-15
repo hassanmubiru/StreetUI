@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { createHash } from 'node:crypto';
 import { runProcess } from './process.mjs';
 import { scoreApiSources, scoreTypeScript, scoreBuild, SCORER_VERSION } from './scorer.mjs';
+import { captureResources } from './capture.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -32,15 +33,15 @@ function sourceChanged(sourceFiles) {
 }
 
 function captureSources(projectDir) {
-  const srcDir = join(projectDir, 'src');
-  const files = []; if (!existsSync(srcDir)) return files;
-  const walk = (c) => { for (const e of readdirSync(c)) { if (['node_modules', 'dist', '.git'].includes(e)) continue; const f = join(c, e); if (statSync(f).isDirectory()) walk(f); else if (/\.(ts|tsx|js|jsx)$/.test(f)) files.push(f); } };
-  walk(srcDir);
-  return files.map((p) => ({ path: relative(srcDir, p), content: readFileSync(p, 'utf8') }));
+  const captured = captureResources(projectDir);
+  return {
+    files: captured.files,
+    capture: { schema: captured.schema, allowlist: captured.allowlist, limits: captured.limits, excluded: captured.excluded }
+  };
 }
 
 async function scoreFromDir(taskId, projectDir) {
-  const sourceFiles = captureSources(projectDir);
+  const { files: sourceFiles, capture } = captureSources(projectDir);
   if (!sourceChanged(sourceFiles)) return { api: 0, typescript: null, build: null, total: 0, maxScore: 3, sourceFiles, sourceModified: false };
   const localTsc = join(projectDir, 'node_modules/typescript/bin/tsc');
   const rootTsc = join(root, 'node_modules/typescript/bin/tsc');
@@ -54,7 +55,7 @@ async function scoreFromDir(taskId, projectDir) {
   const buildScore = scoreBuild(build);
   const total = api + (typescript ?? 0) + (buildScore ?? 0);
   const maxScore = 3 + (typescript === null ? 0 : 3) + (buildScore === null ? 0 : 3);
-  return { api, typescript, build: buildScore, total, maxScore, sourceFiles, typecheckResult: typecheck, buildResult: build, sourceModified: true };
+  return { api, typescript, build: buildScore, total, maxScore, sourceFiles, capture, typecheckResult: typecheck, buildResult: build, sourceModified: true };
 }
 
 function parseArgs() {
@@ -97,7 +98,7 @@ async function main() {
       const score = await scoreFromDir(result.taskId, projectDir);
       rescored += 1;
       console.log(`  RESCORED task ${result.taskId}: api=${score.api} ts=${score.typescript} build=${score.build} total=${score.total}/${score.maxScore}`);
-      tasks.push({ taskId: result.taskId, agentResult: result.agentResult, typecheckResult: score.typecheckResult, buildResult: score.buildResult, sourceFiles: score.sourceFiles, sourceModified: score.sourceModified, scoreResult: { taskId: result.taskId, api: score.api, typescript: score.typescript, build: score.build, total: score.total, maxScore: score.maxScore, sourceModified: score.sourceModified }, rescored: true });
+      tasks.push({ taskId: result.taskId, agentResult: result.agentResult, typecheckResult: score.typecheckResult, buildResult: score.buildResult, sourceFiles: score.sourceFiles, capture: score.capture, sourceModified: score.sourceModified, scoreResult: { taskId: result.taskId, api: score.api, typescript: score.typescript, build: score.build, total: score.total, maxScore: score.maxScore, sourceModified: score.sourceModified }, rescored: true });
       continue;
     }
     if (result.scoreResult) {

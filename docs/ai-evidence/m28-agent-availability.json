@@ -1,0 +1,81 @@
+{
+  "availability": {
+    "schema": "streetui-m28-agent-availability/v1",
+    "generatedAt": "2026-12-14T07:29:03.426Z",
+    "pathPrepended": "/tmp/kilo/codex-latest/node_modules/.bin",
+    "agents": [
+      {
+        "id": "claude",
+        "adapter": "claude",
+        "available": true,
+        "reason": null,
+        "cliVersion": "2.1.162",
+        "contractVerified": true,
+        "authAvailable": "unknown",
+        "authMethod": "none documented (agent CLI not installed)",
+        "helpText": "Usage: claude [options] [command] [prompt]\n\nClaude Code - starts an interactive session by default, use -p/--print for\nnon-interactive output\n\nArguments:\n  prompt                                Your prompt\n\nOptions:\n  --add-dir <directories...>            Additional directories to allow tool\n       "
+      },
+      {
+        "id": "copilot",
+        "adapter": "copilot",
+        "available": true,
+        "reason": null,
+        "cliVersion": "2.86.0-112-gc30647b78",
+        "contractVerified": true,
+        "authAvailable": true,
+        "authMethod": "gh auth status",
+        "helpText": "Usage: copilot [OPTIONS] [COMMAND]\n\nGitHub Copilot CLI - An AI-powered coding assistant.\n\nStart an interactive session to chat with Copilot, or use -p/--prompt for\nnon-interactive scripting. Copilot can edit files, run shell commands, search\nyour codebase, and more — all with configurable permission"
+      },
+      {
+        "id": "codex",
+        "adapter": "codex",
+        "available": true,
+        "reason": null,
+        "cliVersion": "0.177.1",
+        "contractVerified": true,
+        "authAvailable": true,
+        "authMethod": "codex login status",
+        "helpText": "Run Codex non-interactively\n\nUsage: codex exec [OPTIONS] [PROMPT]\n       codex exec [OPTIONS] <COMMAND> [ARGS]\n\nCommands:\n  resume  Resume a previous session by id or pick the most recent with --last\n  fork    Fork a previous session by id into a new session\n  review  Run a code review against the c"
+      }
+    ]
+  },
+  "smoke": {
+    "schema": "streetui-m28-agent-smoke/v1",
+    "generatedAt": "2026-12-14T07:31:23.450Z",
+    "networkProbe": {
+      "target": "api.openai.com/v1/models",
+      "result": "reachable (HTTP 401 unauthenticated)"
+    },
+    "pathPrepended": "/tmp/kilo/codex-latest/node_modules/.bin",
+    "smokes": [
+      {
+        "agent": "claude",
+        "cliVersion": "2.1.162",
+        "ok": false,
+        "blockedReason": "quota-exhausted",
+        "phase": "quota",
+        "durationMs": 6612,
+        "detail": "Credit balance is too low"
+      },
+      {
+        "agent": "copilot",
+        "cliVersion": "gh 2.86.0-112-gc30647b78",
+        "ok": false,
+        "blockedReason": "quota-exhausted",
+        "phase": "model-unavailable",
+        "durationMs": 6463,
+        "detail": "Model \"claude-opus-4.5\" is not available; AI Credits 0"
+      },
+      {
+        "agent": "codex",
+        "cliVersion": "0.177.1",
+        "ok": true,
+        "blockedReason": null,
+        "phase": null,
+        "durationMs": 24792,
+        "model": "gpt-6-luna",
+        "detail": "smoke.txt written with ok"
+      }
+    ]
+  }
+}

@@ -27,6 +27,7 @@ import { createRouter, mountRouter, routerOutlet } from 'streetui';
 - `router.navigate()` is preferred over `window.history.pushState()` — it goes through the router.
 - Route parameters are available via `match.params` after matching.
 - **Never** import from `@streetui/router` directly — use the `streetui` barrel.
+- `routerOutlet()` is a **DSL function that returns a builder node** — it is not an HTML element and cannot be used as a component or JSX tag.
 
 ## Step-by-Step
 
@@ -128,6 +129,56 @@ const router = createRouter({
 - [Route matching reference](references/route-matching.md)
 - [History sources reference](references/history-sources.md)
 - Public exports: `createRouter`, `mountRouter`, `routerOutlet`, `createBrowserHistory`, `createMemoryHistory`, `Router`, `RouteDefinition`, `RouteMatch`
+
+<!-- M29: added based on M28 task-05 evidence -->
+## History Source and Back Navigation
+
+M28 task-05 showed that agents omit the history source and `router.back()` in multi-page apps, failing the `05-history-source` and `05-router-outlet` criteria.
+
+### Configure a history source
+
+A router without a history source has no mechanism to track the browser URL. Always pass one:
+
+```typescript
+import { createRouter, createBrowserHistory } from 'streetui';
+
+const router = createRouter({
+  history: createBrowserHistory(),   // ← required for real URL navigation
+  routes: [ ... ],
+});
+```
+
+Use `createMemoryHistory()` for SSR and test environments where the DOM history API is unavailable.
+
+### routerOutlet() inside mountRouter's shell
+
+`routerOutlet()` must be called **inside the shell callback** passed to `mountRouter()`, not inside a page builder:
+
+```typescript
+import { mountRouter, createRenderer, BrowserDOMAdapter } from 'streetui';
+
+const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
+mountRouter(router, {
+  container: document.getElementById('app')!,
+  renderer,
+  shell: (page) => {
+    page.section('nav', (s) => {
+      s.link('Home', { href: '/' });
+      s.link('About', { href: '/about' });
+    });
+    page.routerOutlet();   // ← must be here, inside shell
+  },
+});
+```
+
+### Back and forward navigation
+
+```typescript
+router.back();      // equivalent to history.back()
+router.forward();   // equivalent to history.forward()
+```
+
+Trigger `router.back()` in a click handler, never during description construction.
 
 ## Related Skills
 
