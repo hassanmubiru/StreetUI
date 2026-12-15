@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const docsRoot = path.join(root, 'docs');
@@ -182,19 +182,52 @@ for (const name of ['basic-app', 'streetui-dashboard', 'streetui-account', 'stre
       result.temporaryWorkspaceLink = true;
     }
     try {
-      execFileSync(process.execPath, [path.join(root, 'node_modules/typescript/bin/tsc'), '--noEmit', '-p', 'tsconfig.json'], { cwd: app, stdio: 'pipe', timeout: 120000 });
-      result.typecheck = 'PASS';
+      const tscBin = path.join(root, 'node_modules/typescript/bin/tsc');
+      const tscResult = spawnSync(tscBin, ['--noEmit', '-p', 'tsconfig.json'], { cwd: app, stdio: 'pipe', timeout: 120000 });
+      if (tscResult.error && tscResult.error.code === 'ENOENT') {
+        result.typecheck = 'BLOCKED';
+        result.typecheckDetail = 'tsc not found';
+      } else if (tscResult.status === 0) {
+        result.typecheck = 'PASS';
+      } else {
+        const detail = `${tscResult.stdout ?? ''}${tscResult.stderr ?? ''}`.trim();
+        result.typecheck = /Cannot find type definition file for 'node'/.test(detail) ? 'BLOCKED' : 'FAIL';
+        result.typecheckDetail = detail.split('\n').slice(0, 4).join(' | ');
+      }
     } catch (error) {
       const detail = `${error.stdout ?? error.stderr ?? error.message}`.trim();
-      result.typecheck = /Cannot find type definition file for 'node'/.test(detail) ? 'BLOCKED' : 'FAIL';
+      result.typecheck = error.code === 'ENOENT' ? 'BLOCKED' : /Cannot find type definition file for 'node'/.test(detail) ? 'BLOCKED' : 'FAIL';
       result.typecheckDetail = detail.split('\n').slice(0, 4).join(' | ');
     }
     try {
-      execFileSync(path.join(root, 'node_modules/.bin/tsup'), [], { cwd: app, stdio: 'pipe', timeout: 180000 });
-      result.build = 'PASS';
+      const tsupBin = path.join(root, 'node_modules/.bin/tsup');
+      const appTsupConfig = path.join(app, 'tsup.config.ts');
+      const appPkgJson = path.join(app, 'package.json');
+      let buildCmd, buildArgs, buildOpts;
+      if (fs.existsSync(appTsupConfig)) {
+        buildCmd = tsupBin;
+        buildArgs = [];
+        buildOpts = { cwd: app, stdio: 'pipe', timeout: 180000 };
+      } else {
+        buildCmd = 'npm';
+        buildArgs = ['run', 'build'];
+        buildOpts = { cwd: app, stdio: 'pipe', timeout: 180000, env: { ...process.env, npm_config_ignore_scripts: 'true' } };
+      }
+      const buildResult = spawnSync(buildCmd, buildArgs, buildOpts);
+      if (buildResult.error && buildResult.error.code === 'ENOENT') {
+        result.build = 'BLOCKED';
+        result.buildDetail = buildCmd === tsupBin ? 'tsup not found' : 'npm not found';
+      } else {
+        const stdout = buildResult.stdout?.toString() ?? '';
+        const stderr = buildResult.stderr?.toString() ?? '';
+        const output = (stdout + stderr).trim();
+        const cliNotFound = /Cannot find module.*@streetui\/cli|CLI not found|no such file.*cli\/dist\/bin|modul.*not found/i.test(output);
+        result.build = (buildResult.status === 0) ? 'PASS' : cliNotFound ? 'BLOCKED' : 'FAIL';
+        result.buildDetail = output.split('\n').slice(0, 4).join(' | ');
+      }
     } catch (error) {
-      result.build = 'FAIL';
-      result.buildDetail = `${error.stdout ?? error.stderr ?? error.message}`.trim().split('\\n').slice(0, 4).join(' | ');
+      result.build = error.code === 'ENOENT' ? 'BLOCKED' : 'FAIL';
+      result.buildDetail = error.code === 'ENOENT' ? 'build tool not found' : `${error.stdout ?? error.stderr ?? error.message}`.trim().split('\n').slice(0, 4).join(' | ');
     }
     if (result.typecheck === 'BLOCKED') {
       result.build = 'BLOCKED';

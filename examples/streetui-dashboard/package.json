@@ -6,7 +6,7 @@
   "description": "Production-oriented StreetUI SaaS admin dashboard (users, projects, settings) built entirely with StreetUI's public APIs — no external renderer or styling framework.",
   "scripts": {
     "dev": "node ./node_modules/@streetui/cli/dist/bin.js dev",
-    "build": "node ./node_modules/@streetui/cli/dist/bin.js build",
+    "build": "tsup src/main.ts",
     "start": "node ./node_modules/@streetui/cli/dist/bin.js start",
     "preview": "node ./node_modules/@streetui/cli/dist/bin.js preview",
     "typecheck": "tsc --noEmit",

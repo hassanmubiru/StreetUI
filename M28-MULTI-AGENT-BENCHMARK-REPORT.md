@@ -87,6 +87,8 @@ Chromium check totals across all runs: 124 PASS / 56 UNVERIFIABLE / 34 FAIL. Fir
 
 325 criteria evaluations over the ten M28 recordings: **PASS 254, FAIL 80, UNVERIFIABLE 60**. UNVERIFIABLE rows are runtime criteria with no executed evidence in the base calibration or behaviour a recording cannot reproduce (e.g. task 09, whose artifact is a test file and whose template has no test runner). FAIL rows include genuine misses: untyped signals, absent `reload()`/`serializeState()` usage, testing helpers never used, and real TS errors.
 
+> **Erratum (M29):** the total above is wrong: `254 + 80 + 60 = 394` criteria evaluations, not 325 (325 was carried over from the M26c set). The per-status counts are correct and recomputed by `scripts/ai-eval/benchmark-audit.mjs` from `m28/calibration-merged.json`. No recording or per-run result changed.
+
 TypeScript verification: 142 error diagnostics across the 60 scored task runs; dominant codes TS2339 (36), TS2353 (29), TS2345 (23), TS7006 (13), TS2349 (11) — mostly wrong or unknown StreetUI property names and argument shapes.
 
 ## 9. Agent-specific strengths and weaknesses

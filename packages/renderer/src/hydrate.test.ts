@@ -6,6 +6,8 @@ import { compile } from '@streetui/compiler';
 import { BrowserDOMAdapter } from '@streetui/dom';
 import { createRenderer } from './renderer.js';
 import { renderToString } from './ssr.js';
+import { renderStyles } from './styles.js';
+import { readState } from './dehydrate.js';
 import {
   createHydrationDiagnosticCollector,
   consoleHydrationDiagnosticSink,
@@ -230,6 +232,69 @@ describe('hydrate — cleanup', () => {
     // The mismatched <p> was removed and a correct <h1> mounted in its place.
     expect(container.querySelector('p')).toBeNull();
     expect(container.querySelector('h1')?.textContent).toBe('Title');
+  });
+});
+
+describe('hydrate — M29 adoption invariants', () => {
+  it('preserves attributes and identity of a matching server element', () => {
+    const { container, hydrate } = prepare((page) => page.heading('Kept', { id: 'title', ariaLive: 'polite' }));
+    const h1 = container.querySelector('h1')!;
+    h1.setAttribute('data-m29-marker', 'server');
+    hydrate();
+    const after = container.querySelector('h1')!;
+    expect(after).toBe(h1); // same element object
+    expect(after.getAttribute('data-m29-marker')).toBe('server'); // not rebuilt
+    expect(after.getAttribute('id')).toBe('title');
+    expect(container.querySelectorAll('h1').length).toBe(1); // no duplicate
+  });
+
+  it('adopts a single managed stylesheet instead of duplicating it', () => {
+    // happy-dom shares one document across tests: start and end clean so the
+    // count reflects this hydration only.
+    for (const leftover of Array.from(document.querySelectorAll('style[data-streetui-css]'))) leftover.remove();
+    try {
+      resetIdCounter();
+      const serverApp = streetui.app({ name: 'app' });
+      serverApp.page('home', (page) => page.text('styled'));
+      const compiledServer = compile(serverApp);
+      const html = renderToString(compiledServer);
+      const styles = renderStyles();
+      const headDiv = document.createElement('div');
+      headDiv.innerHTML = styles;
+      const styleBlock = headDiv.querySelector('style[data-streetui-css]');
+      if (styleBlock) document.head.appendChild(styleBlock);
+      const container = document.createElement('div');
+      container.innerHTML = html;
+      resetIdCounter();
+      const clientApp = streetui.app({ name: 'app' });
+      clientApp.page('home', (page) => page.text('styled'));
+      const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
+      renderer.hydrate(compile(clientApp), container);
+      expect(document.querySelectorAll('style[data-streetui-css]').length).toBe(1);
+    } finally {
+      for (const leftover of Array.from(document.querySelectorAll('style[data-streetui-css]'))) leftover.remove();
+    }
+  });
+
+  it('restores serialized state from the server island and stays interactive', () => {
+    const count = signal(0);
+    const { container, hydrate } = prepare((page) => {
+      page.text(count);
+      page.button('Increment', { onClick: () => count.set(count.get() + 1) });
+    });
+    const stateEl = document.createElement('script');
+    stateEl.type = 'application/json';
+    stateEl.setAttribute('data-streetui-state', '');
+    stateEl.textContent = JSON.stringify({ hits: 7 });
+    container.appendChild(stateEl);
+    const dom = new BrowserDOMAdapter();
+    const read = readState(dom, container);
+    expect(read).toEqual({ hits: 7 });
+    hydrate();
+    const btn = container.querySelector('button')!;
+    const before = container.querySelector('span')!.textContent;
+    btn.dispatchEvent(new Event('click'));
+    expect(container.querySelector('span')!.textContent).not.toBe(before);
   });
 });
 

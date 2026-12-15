@@ -164,6 +164,29 @@ export function linkRepoDependencies(projectDir) {
   if (!existsSync(binLink)) symlinkSync(join('..', '@streetui/cli/dist/bin.js'), binLink);
 }
 
+// Test tooling for the evaluation template's runner. Only packages that
+// actually resolve from the repo root are linked; anything missing stays a
+// documented BLOCKED/UNVERIFIABLE outcome instead of a fake pass.
+export const TEST_TOOLING = ['vitest', 'happy-dom', 'vite', '@vitest', '@vitejs'];
+
+export function linkTestTooling(projectDir) {
+  const modulesDir = join(projectDir, 'node_modules');
+  const linked = [];
+  for (const name of TEST_TOOLING) {
+    const target = join(root, 'node_modules', name);
+    const link = join(modulesDir, name);
+    if (!existsSync(target)) continue;
+    if (existsSync(link) || lstatSync(link, { throwIfNoEntry: false })) { linked.push(name); continue; }
+    mkdirSync(dirname(link), { recursive: true });
+    symlinkSync(target, link, 'dir');
+    linked.push(name);
+  }
+  const binTarget = join(root, 'node_modules/vitest/vitest.mjs');
+  const binLink = join(modulesDir, '.bin/vitest');
+  if (existsSync(binTarget) && !existsSync(binLink)) symlinkSync(join('..', 'vitest', 'vitest.mjs'), binLink);
+  return linked;
+}
+
 export function setupRunDir(agent, taskId, condition, runId) {
   const taskDir = join(resultsDir, 'runs', runId, agent, condition, `task-${taskId}`);
   const projectDir = join(taskDir, 'project');

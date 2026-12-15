@@ -35,14 +35,14 @@ import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from '
 ### Server entry (`src/server.ts`)
 
 ```typescript
-import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from 'streetui/server';
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
 import { compiled } from './app';
 
 // Render application to HTML string
 const html = renderToString(compiled);
 
-// Serialize reactive state for client hydration
-const state = serializeState();
+// Serialize the state map you want the client to adopt (returns '' when empty)
+const state = serializeState({ user: await loadUser() });
 
 // Render CSS stylesheet
 const styles = renderStyles();
@@ -53,32 +53,35 @@ const page = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   ${styles}
-  <script type="application/json" id="__streetui_state__">${state}</script>
 </head>
 <body>
-  <div id="app">${html}</div>
+  <div id="app">${html}${state}</div>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>`;
 ```
 
-### Client hydration entry (`src/client.ts`)
+### Client hydration entry (`src/main.ts`)
 
 ```typescript
-import { BrowserDOMAdapter, createRenderer, adoptServerStyles } from 'streetui';
-import { readState } from 'streetui';
+import { BrowserDOMAdapter, createRenderer } from 'streetui';
+import { readState } from 'streetui/server';
 import { compiled } from './app';
 
+const domAdapter = new BrowserDOMAdapter();
 const container = document.getElementById('app')!;
 
-// Seed client registry with server-emitted CSS identities
-adoptServerStyles(container);
+// Read the serialized server state island from the container
+const initialState = readState(domAdapter, container);
 
-// Read server state and seed resources
-const initialState = readState();
-
-const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
-renderer.hydrate(compiled, container, { initialData: initialState });
+const renderer = createRenderer({ domAdapter });
+renderer.hydrate(compiled, container);
 ```
+
+`hydrate()` adopts the server markup and calls `installClientStyles()` itself: an
+existing server-emitted `<style data-streetui-css>` block is adopted, never
+duplicated or rewritten. Read state **before** hydrating, because hydration
+removes surplus container children (including the state `<script>` island).
 
 ### renderStyles() — SSR stylesheet emission
 
@@ -95,22 +98,24 @@ const styles = renderStyles();
 
 ```typescript
 import { adoptServerStyles } from 'streetui';
+import { BrowserDOMAdapter } from 'streetui';
 
-// Call BEFORE hydrate() or mount()
-adoptServerStyles(container);
-// Reads data-streetui-css-keys from server block,
-// seeds the client style registry with those identities
+// Optional: hydrate() already adopts the server block. Call this only when
+// seeding the registry BEFORE mounting/hydrating manually.
+const dom = new BrowserDOMAdapter();
+adoptServerStyles(dom, document.getElementById('app'));
+// Reads data-streetui-css-keys from the server block and seeds the registry
 ```
 
 ### serializeState() / readState() — data transfer
 
 ```typescript
-// SERVER: serialize before rendering
-const state = serializeState();
-// Embed in <script type="application/json">...</script>
+// SERVER: serialize a state map; '' when the map is empty
+const state = serializeState({ todos, user });
+// → <script type="application/json" data-streetui-state>…</script>
 
-// CLIENT: read after DOM is ready
-const initialData = readState();
+// CLIENT: read the island from the container (DOM adapter + root element)
+const initialData = readState(new BrowserDOMAdapter(), container);
 // Seed resources: resource(loader, { initialData })
 ```
 
@@ -124,10 +129,24 @@ const initialData = readState();
 ## Common Mistakes
 
 - **Forgetting `renderStyles()` in SSR** — client gets no CSS on first paint.
-- **Forgetting `adoptServerStyles()` before hydration** — client re-emits duplicate CSS rules.
+- **Reading state after hydrating** — hydration removes the state `<script>` island as a surplus child; call `readState(dom, container)` first.
+- **Calling `serializeState()` with no argument** — it takes the state map and returns `''` for an empty map.
 - **Not disposing the SSR root instance** — `renderToString()` returns after mounting; call `rootInstance.dispose()` to tear down subscriptions.
 - **Forgetting `serializeState()`** — client refetches data already loaded on the server.
 - **Using `hydrate()` instead of `renderToString()` on the server** — SSR uses `renderToString()`, not `hydrate()`.
+
+<!-- M29: M28 task-08 recordings show 08-ts-clean failures in 4/10 runs. The pattern is incorrect import paths — importing from 'streetui' instead of 'streetui/server' in server entry points. Always use 'streetui/server' for renderToString, renderStyles, serializeState. -->
+### TypeScript: server entry imports
+
+Always import SSR helpers from `streetui/server`, never from `streetui`. The bare `streetui` import includes browser-only modules that fail in a server (Node.js) context and cause type errors:
+
+```typescript
+// ✗ WRONG
+import { renderToString, renderStyles } from 'streetui';
+
+// ✓ CORRECT
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
+```
 
 ## Real API References
 

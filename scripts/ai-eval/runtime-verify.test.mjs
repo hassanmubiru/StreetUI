@@ -98,12 +98,12 @@ test('a missing browser is BLOCKED, never PASS', async (t) => {
   assert.equal(evidence.actualEngine, null);
 });
 
-test('tasks with no runtime criteria are UNVERIFIABLE without execution', async (t) => {
+test('an unexecuted test suite is UNVERIFIABLE, never PASS', async (t) => {
   const result = await verifyTaskRuntime({ taskId: '09', sourceFiles: [], engine: 'chromium', evidenceDir: tempDir(t, 'runtime-09-') });
-  assert.equal(result.status, 'UNVERIFIABLE');
-  assert.match(result.reason, /no runtime criteria/);
-  assert.equal(result.checks.length, 0);
-  assert.deepEqual(RUNTIME_CHECKS['09'], []);
+  const check = result.checks.find((entry) => entry.id === 'test-runner');
+  assert.equal(check.status, 'UNVERIFIABLE');
+  assert.equal(check.evidence.reason, 'no-test-file');
+  assert.notEqual(result.status, 'VERIFIED');
 });
 
 test('runtime evidence records engine identity and check outcomes', async (t) => {
@@ -161,4 +161,35 @@ test('server rendering and hydration checks execute against the template app', a
   // markup, so their outcome is honestly FAIL/UNVERIFIABLE, never missing.
   assert.ok(byId['hydration-adopts-markup'] === 'FAIL' || byId['hydration-adopts-markup'] === 'UNVERIFIABLE');
   assert.ok(byId['no-duplicate-stylesheet'] === 'FAIL' || byId['no-duplicate-stylesheet'] === 'UNVERIFIABLE');
+});
+
+test('test-runner executes the agent suite and reports assertions', async (t) => {
+  const passing = [
+    { path: 'counter.test.ts', content: `import { describe, it, expect } from 'vitest';
+import { signal } from 'streetui';
+describe('counter', () => {
+  it('increments', () => {
+    const count = signal(0);
+    count.set(count.get() + 1);
+    expect(count.get()).toBe(1);
+  });
+});` }
+  ];
+  const result = await verifyTaskRuntime({ taskId: '09', sourceFiles: passing, engine: 'chromium', evidenceDir: tempDir(t, 'runtime-runner-') });
+  const check = result.checks.find((entry) => entry.id === 'test-runner');
+  assert.ok(check, 'test-runner check executes');
+  assert.equal(check.status, 'PASS', JSON.stringify(check.evidence).slice(0, 600));
+
+  const failing = [
+    { path: 'counter.test.ts', content: `import { describe, it, expect } from 'vitest';
+describe('counter', () => {
+  it('fails', () => {
+    expect(1).toBe(2);
+  });
+});` }
+  ];
+  const failed = await verifyTaskRuntime({ taskId: '09', sourceFiles: failing, engine: 'chromium' });
+  const failedCheck = failed.checks.find((entry) => entry.id === 'test-runner');
+  assert.equal(failedCheck.status, 'FAIL');
+  assert.equal(failedCheck.evidence.failedAssertion, true);
 });

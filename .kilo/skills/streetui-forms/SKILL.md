@@ -159,6 +159,62 @@ nameField.reset();                      // restore initial value
 - [Async validation reference](references/async-validation.md)
 - Public exports: `createForm`, `required`, `email`, `minLength`, `maxLength`, `pattern`, `Field`, `Form`, `SyncValidator`, `AsyncValidator`
 
+<!-- M29: added based on M28 task-06 evidence -->
+## Form Error-State Patterns
+
+M28 task-06 recordings show repeated `06-signal-state` failures: agents manually tracked errors with local signals instead of using `form.errors`, and TypeScript errors (`06-ts-clean`) followed because index-signature types broke the structural generics. The fix is to always use the form's own signal accessors.
+
+### Always use form signals, not local state
+
+Errors, submission state, and validity are all reactive signals on the form. Do not shadow them with local `signal()` calls:
+
+```typescript
+// ✗ WRONG — duplicates state the form already tracks
+const errorMsg = signal('');
+// ... later ...
+errorMsg.set('Name is required');
+
+// ✓ CORRECT — the form already has these
+const nameError = derived(() => form.errors.get().name ?? '');
+const isSubmitting = form.submitting;
+const isValid = form.valid;
+```
+
+### Render error state from form.errors
+
+```typescript
+page.section('form', (s) => {
+  s.label('Name', (l) => {
+    l.input({ bind: form.field('name').value, id: 'name' });
+  });
+  // form.errors is a ReadonlySignal<Partial<Record<K, string>>>
+  // Use derived() to map it to the per-field message
+  s.text(derived(() => form.errors.get().name ?? ''));
+
+  s.button('Submit', {
+    type: 'submit',
+    on: { click: () => form.submit() },
+  });
+});
+```
+
+### TypeScript: use a named interface, not an index signature
+
+The form generic `Form<T>` works with structural named interfaces. Index signatures (`[key: string]: string`) bypass the structural constraint and cause type errors:
+
+```typescript
+// ✗ WRONG — index signature breaks structural generics
+interface BadForm { [key: string]: string; }
+
+// ✓ CORRECT — named fields
+interface ContactForm {
+  name: string;
+  email: string;
+  message: string;
+}
+const form = createForm<ContactForm>({ ... });
+```
+
 ## Related Skills
 
 - streetui-reactivity

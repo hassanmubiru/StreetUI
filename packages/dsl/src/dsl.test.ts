@@ -154,6 +154,16 @@ describe('reactive binding', () => {
     const textNode = app.graph.findByType('text')[0]!;
     expect(textNode.getProp('text')).toBe(42);
   });
+
+  it('rejects a bare function passed as text with a guided error', () => {
+    const count = signal(0);
+    const app = streetui.app({ name: 'test' });
+    expect(() => {
+      app.page('home', page => {
+        page.text((() => String(count.get())) as unknown as string);
+      });
+    }).toThrow(/received a function/);
+  });
 });
 
 describe('nesting', () => {

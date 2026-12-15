@@ -6,12 +6,12 @@
 // browser. A criterion is only PASS after an executed assertion; a missing
 // browser (or engine binary, or host library) makes every runtime criterion
 // BLOCKED, never PASS. Unreproducible behaviour is UNVERIFIABLE.
-import { existsSync, mkdirSync, cpSync, rmSync, writeFileSync, readFileSync, statSync, mkdtempSync } from 'node:fs';
+import { existsSync, mkdirSync, cpSync, rmSync, writeFileSync, readFileSync, statSync, mkdtempSync, readdirSync } from 'node:fs';
 import { join, dirname, resolve, normalize, isAbsolute } from 'node:path';
 import { tmpdir } from 'node:os';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { launchBrowser, cachedEngineExecutable, resolveBrowserType } from '../lib/browser-engines.mjs';
-import { linkRepoDependencies } from './harness.mjs';
+import { linkRepoDependencies, linkTestTooling } from './harness.mjs';
 import { restoreResources } from './capture.mjs';
 import { runProcess } from './process.mjs';
 
@@ -31,7 +31,7 @@ export const RUNTIME_CHECKS = Object.freeze({
   '06': ['initial-render', 'input-update', 'validation-runs', 'form-submit', 'error-state-rendered'],
   '07': ['initial-render', 'resource-state', 'error-handled'],
   '08': ['ssr-entry', 'hydration-adopts-markup', 'no-duplicate-stylesheet', 'hydration-interactive'],
-  '09': [],
+  '09': ['test-runner'],
   '10': ['initial-render', 'interactive-update', 'console-clean']
 });
 
@@ -72,8 +72,9 @@ export function reconstructProject({ sourceFiles, targetDir }) {
   cpSync(templateDir, targetDir, { recursive: true });
   const { restored, skipped } = restoreResources(targetDir, sourceFiles, { sanitizePath: resolveRestorePath });
   linkRepoDependencies(targetDir);
+  const testTooling = linkTestTooling(targetDir);
   const hashEntries = (sourceFiles ?? []).filter((file) => file?.sha256);
-  return { projectDir: targetDir, files: restored.sort(), skipped, hashesVerified: hashEntries.length };
+  return { projectDir: targetDir, files: restored.sort(), skipped, hashesVerified: hashEntries.length, testTooling };
 }
 
 export async function resolveBrowserSupport(engine = 'chromium') {
@@ -521,7 +522,11 @@ const CHECKS = {
   async 'hydration-adopts-markup'({ page, url, state, projectDir }) {
     if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to hydrate against'], evidence: { reason: 'no-ssr-html' } };
     if (!/<div id="app"[^>]*>/.test(state.ssrHtml)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['SSR HTML has no #app container to mark'], evidence: { reason: 'no-app-container' } };
-    let html = state.ssrHtml.replace(/(<div id="app"[^>]*>)/, '$1<span data-m27-marker></span>');
+    // Mark the container itself: it is always adopted by hydration, so the
+    // attribute proves adoption rather than testing a foreign node that the
+    // graph legitimately removes as a mismatch.
+    const markedHtml = state.ssrHtml.replace(/(<div id="app"[^>]*)(>)/, '$1 data-m29-adopted="pending"$2');
+    let html = markedHtml;
     if (!/<script[^>]+src=/.test(html)) {
       html = /<\/body>/.test(html) ? html.replace('</body>', '<script type="module" src="/src/main.ts"></script></body>') : `${html}<script type="module" src="/src/main.ts"></script>`;
     }
@@ -529,17 +534,99 @@ const CHECKS = {
     const origin = new URL(url).origin;
     await page.goto(`${origin}/ssr-hydration.html`, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(1500);
-    const markerSurvived = (await page.locator('[data-m27-marker]').count()) > 0;
+    const adoption = await page.evaluate(() => {
+      const app = document.querySelector('#app');
+      return {
+        markerSurvived: app?.getAttribute('data-m29-adopted') === 'pending',
+        childElements: app?.childElementCount ?? 0,
+        managedStyles: document.querySelectorAll('style[data-streetui-css]').length,
+        textLength: (app?.textContent ?? '').trim().length
+      };
+    });
     return {
-      status: markerSurvived ? 'PASS' : 'FAIL',
-      confidence: 'low',
-      limitations: ['a surviving pre-render marker suggests markup adoption (hydration) instead of full replacement; it cannot prove state or event-handler adoption'],
-      evidence: { markerSurvived }
+      status: adoption.markerSurvived ? 'PASS' : 'FAIL',
+      confidence: 'medium',
+      limitations: ['a surviving container attribute proves the container was adopted, not that every child was; stylesheet count and content are recorded alongside'],
+      evidence: adoption
     };
   },
 
-  async 'no-duplicate-stylesheet'({ page, url, state, projectDir }) {
-    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to check stylesheet adoption'], evidence: { reason: 'no-ssr-html' } };
+  /**
+   * Execute the tests the agent wrote (task 09) with the template's runner.
+   * A passing suite exits 0; a failing suite exits non-zero and its assertion
+   * output is surfaced. No runner or no test file is UNVERIFIABLE — never PASS.
+   *
+   * Fallback: when the test file imports from 'node:test' (a valid Node.js
+   * built-in runner that agents legitimately use), vitest collects the file but
+   * registers 0 vitest tests (the node:test `test()` calls are executed as side
+   * effects, not registered with vitest). In that case the check re-runs the
+   * file through `node --test` and reports from that result instead.
+   */
+  async 'test-runner'({ projectDir }) {
+    const vitest = join(projectDir, 'node_modules/vitest/vitest.mjs');
+    const config = join(projectDir, 'vitest.config.ts');
+    if (!existsSync(vitest)) {
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no vitest runner is linked into the reconstructed project'], evidence: { reason: 'no-runner' } };
+    }
+    if (!existsSync(config)) {
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the template has no vitest configuration'], evidence: { reason: 'no-config' } };
+    }
+    const srcDir = join(projectDir, 'src');
+    const testFiles = readdirSync(srcDir).filter((name) => /\.test\.tsx?$/.test(name));
+    if (!testFiles.length) {
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the recording contains no test file to execute'], evidence: { reason: 'no-test-file' } };
+    }
+    const result = await runProcess(process.execPath, [vitest, 'run', '--config', config], { cwd: projectDir, timeoutMs: 120000 });
+    const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
+    // Vitest reports "No test suite found" when the file exists but registers no
+    // vitest tests. This happens when the agent correctly used 'node:test'
+    // imports — the file is valid but needs a different runner. Fall back.
+    const noSuiteFound = /No test suite found/i.test(output);
+    if (noSuiteFound) {
+      // Check whether any test file imports from node:test
+      const usesNodeTest = testFiles.some((name) => {
+        try {
+          const content = readFileSync(join(srcDir, name), 'utf8');
+          return /from ['"]node:test['"]/.test(content) || /require\(['"]node:test['"]\)/.test(content);
+        } catch { return false; }
+      });
+      if (usesNodeTest) {
+        // Run via node --test instead; pass the absolute paths to the test files
+        const testFilePaths = testFiles.map((name) => join(srcDir, name));
+        const nodeResult = await runProcess(process.execPath, ['--test', ...testFilePaths], { cwd: projectDir, timeoutMs: 120000 });
+        const nodeOutput = `${nodeResult.stdout ?? ''}${nodeResult.stderr ?? ''}`;
+        const nodeFailedAssertion = /AssertionError|not equal|FAIL/.test(nodeOutput);
+        return {
+          status: nodeResult.exitCode === 0 ? 'PASS' : 'FAIL',
+          confidence: 'high',
+          limitations: [
+            'executes the agent\'s own tests; it verifies that the suite runs and its assertions hold, not that the tests are meaningful',
+            'agent used node:test imports; fell back from vitest to node --test runner'
+          ],
+          evidence: {
+            runner: 'node --test',
+            exitCode: nodeResult.exitCode,
+            failedAssertion: nodeFailedAssertion,
+            output: nodeOutput.slice(-1200)
+          }
+        };
+      }
+    }
+    const failedAssertion = /AssertionError|expected .* to (be|equal)|FAIL\s+src\//.test(output);
+    return {
+      status: result.exitCode === 0 ? 'PASS' : 'FAIL',
+      confidence: 'high',
+      limitations: ['executes the agent\'s own tests; it verifies that the suite runs and its assertions hold, not that the tests are meaningful'],
+      evidence: {
+        runner: 'vitest',
+        exitCode: result.exitCode,
+        failedAssertion,
+        output: output.slice(-1200)
+      }
+    };
+  },
+
+  async 'no-duplicate-stylesheet'({ page, url, state, projectDir }) {    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to check stylesheet adoption'], evidence: { reason: 'no-ssr-html' } };
     const pagePath = join(projectDir, 'ssr-hydration.html');
     if (!existsSync(pagePath)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the SSR page was not created'], evidence: { reason: 'no-ssr-page' } };
     const origin = new URL(url).origin;

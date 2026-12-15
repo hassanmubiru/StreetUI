@@ -119,7 +119,7 @@ app.page('home', (page) => {
 
 Available on any container (`page`, `section`):
 - `.heading(text, { level: 1-6 })` — heading
-- `.text(value)` — static or reactive text
+- `.text(value)` — static text, or reactive text via a signal or `derived(...)`: `.text(count)` or `.text(derived(() => \`Count: ${count.get()}\`))`. Never pass a bare function: `.text(() => ...)` throws.
 - `.button(label, { id?, disabled? })` — button
 - `.input({ bind, placeholder?, type? })` — input (bind to a `Signal<string>`)
 - `.link(label, { href })` — anchor link
@@ -147,6 +147,7 @@ page.button('Submit', {
 ## Common Mistakes
 
 - **Using JSX** — StreetUI has no JSX. All elements use builder methods: `.heading()`, `.button()`, `.text()` etc.
+- **Passing a bare function to `.text()`/`.heading()`/`.button()`** — `.text(() => String(count.get()))` is not a binding; it throws. Pass the signal (`.text(count)`) or wrap computed text in `derived(() => ...)`. (M28 evidence: tasks 03 and 10 rendered `() => String(count.get())` literally.)
 - **Importing from `@streetui/dsl`** in app code — use `streetui` barrel.
 - **Recompiling on each signal update** — `compile()` is called once; signals drive updates through the existing graph.
 - **Re-creating the app description in event handlers** — event handlers should call `signal.set()` on state, not rebuild the description.
@@ -314,6 +315,146 @@ const userResource = resource<User>(loader, { initialData: window.__INITIAL_DATA
 - [Resources reference](references/resources.md)
 - [Mutations reference](references/mutations.md)
 - Public exports: `resource`, `mutation`, `createClient`
+
+<!-- M29: added based on M28 task-07 evidence -->
+## Common Failure Patterns (M28 task-07)
+
+M28 task-07 recordings show three consistent failures: `07-loading-error`, `07-reload`, and `07-ssr-seed`. Agents used `resource()` correctly but omitted the loading/error UI branches, the reload button, and SSR seeding.
+
+### Always render all three resource states
+
+```typescript
+page.section('users', (s) => {
+  const { data, loading, error, reload } = userResource();
+
+  // 1. Loading state
+  s.section('loading', (l) => {
+    // show only while loading
+    l.text(derived(() => loading.get() ? 'Loading...' : ''));
+  });
+
+  // 2. Error state with reload button
+  s.section('error', (e) => {
+    e.text(derived(() => error.get()?.message ?? ''));
+    e.button('Retry', {
+      on: { click: () => reload() },  // ← reload() required
+    });
+  });
+
+  // 3. Data state
+  s.section('list', (l) => {
+    // render from data.get()
+  });
+});
+```
+
+### reload() is a function, not a signal
+
+`reload()` triggers a fresh fetch; it must be called, not observed. Assign it from destructuring and call it in a click handler:
+
+```typescript
+const { reload } = userResource();
+s.button('Refresh', { on: { click: () => reload() } });
+```
+
+### SSR seeding: serializeState() on server, readState() on client
+
+Without seeding, the client refetches data already loaded on the server. The correct sequence:
+
+```typescript
+// SERVER (src/server.ts)
+import { renderToString, serializeState } from 'streetui/server';
+
+const userRef = userResource();
+userRef.ensure(); // eagerly load
+const html = renderToString(compiled);
+const state = serializeState({ users: userRef.data.get() });
+// embed state in HTML
+
+// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating
+import { readState } from 'streetui/server';
+const initialData = readState(domAdapter, container);
+const userRef = userResource({ initialData: initialData.users });
+```
+
+<!-- M29: added based on M28 task-07 evidence -->
+## resource().refetch() — Explicit Reload
+
+M28 task-07 recordings show that agents omit an explicit reload control (`07-reload` criterion), leaving the UI with no mechanism to refresh data. Use `resource.refetch()` (the method is named `refetch`, not `reload`) to trigger an on-demand load:
+
+```typescript
+const usersResource = resource<User[]>(async () => {
+  const response = await fetch('/api/users');
+  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  return response.json() as Promise<User[]>;
+});
+
+page.button('Refresh', {
+  id: 'reload-users',
+  on: { click: () => { void usersResource.refetch(); } },
+});
+```
+
+`refetch()` returns a `Promise<void>`. It keeps the current `data` visible (there is no flash to loading state) until the new data resolves.
+
+### asyncBoundary — the preferred loading/error container
+
+M28 recordings also failed `07-loading-error` by not rendering distinct loading and error UI. Use `asyncBoundary` to cover all three states from one call:
+
+```typescript
+page.asyncBoundary('users-state', usersResource, {
+  loading: (content) => content.text('Loading…', { id: 'users-loading' }),
+  error: (content, err, retry) => {
+    content.text(`Error: ${err instanceof Error ? err.message : String(err)}`);
+    content.button('Try again', { on: { click: () => retry() } });
+  },
+  success: (content) => {
+    content.listOf('rows', usersResource.data, (user, _i, row) => {
+      row.text(user.name);
+    });
+  },
+});
+```
+
+## SSR Seeding — serializeState() / readState()
+
+M28 task-07 recordings consistently missed `07-ssr-seed` by not serializing server-loaded data for the client. The two-step pattern is:
+
+**Server entry** — serialize after rendering:
+
+```typescript
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
+import { compiled } from './app';
+
+// Eagerly load resources
+await usersResource.refetch();
+
+const html = renderToString(compiled);
+const styles = renderStyles();
+const state = serializeState({ users: usersResource.data.peek() });
+
+console.log(`<!DOCTYPE html><html><head>${styles}</head><body>
+  <div id="app">${html}${state}</div>
+  <script type="module" src="/src/main.ts"></script>
+</body></html>`);
+```
+
+**Client entry** — read state before mounting:
+
+```typescript
+import { BrowserDOMAdapter, createRenderer } from 'streetui';
+import { readState } from 'streetui/server';
+import { compiled } from './app';
+
+const dom = new BrowserDOMAdapter();
+const container = document.getElementById('app')!;
+const initialData = readState(dom, container);  // must be before hydrate/mount
+
+const renderer = createRenderer({ domAdapter: dom });
+renderer.mount(compiled, container);
+```
+
+Call `readState()` **before** mounting — mounting removes surplus container children including the state `<script>` island.
 
 ## Related Skills
 
@@ -484,6 +625,62 @@ nameField.reset();                      // restore initial value
 - [Validators reference](references/validators.md)
 - [Async validation reference](references/async-validation.md)
 - Public exports: `createForm`, `required`, `email`, `minLength`, `maxLength`, `pattern`, `Field`, `Form`, `SyncValidator`, `AsyncValidator`
+
+<!-- M29: added based on M28 task-06 evidence -->
+## Form Error-State Patterns
+
+M28 task-06 recordings show repeated `06-signal-state` failures: agents manually tracked errors with local signals instead of using `form.errors`, and TypeScript errors (`06-ts-clean`) followed because index-signature types broke the structural generics. The fix is to always use the form's own signal accessors.
+
+### Always use form signals, not local state
+
+Errors, submission state, and validity are all reactive signals on the form. Do not shadow them with local `signal()` calls:
+
+```typescript
+// ✗ WRONG — duplicates state the form already tracks
+const errorMsg = signal('');
+// ... later ...
+errorMsg.set('Name is required');
+
+// ✓ CORRECT — the form already has these
+const nameError = derived(() => form.errors.get().name ?? '');
+const isSubmitting = form.submitting;
+const isValid = form.valid;
+```
+
+### Render error state from form.errors
+
+```typescript
+page.section('form', (s) => {
+  s.label('Name', (l) => {
+    l.input({ bind: form.field('name').value, id: 'name' });
+  });
+  // form.errors is a ReadonlySignal<Partial<Record<K, string>>>
+  // Use derived() to map it to the per-field message
+  s.text(derived(() => form.errors.get().name ?? ''));
+
+  s.button('Submit', {
+    type: 'submit',
+    on: { click: () => form.submit() },
+  });
+});
+```
+
+### TypeScript: use a named interface, not an index signature
+
+The form generic `Form<T>` works with structural named interfaces. Index signatures (`[key: string]: string`) bypass the structural constraint and cause type errors:
+
+```typescript
+// ✗ WRONG — index signature breaks structural generics
+interface BadForm { [key: string]: string; }
+
+// ✓ CORRECT — named fields
+interface ContactForm {
+  name: string;
+  email: string;
+  message: string;
+}
+const form = createForm<ContactForm>({ ... });
+```
 
 ## Related Skills
 
@@ -719,12 +916,16 @@ user.age;           // 30
 Signals bind directly to DOM properties:
 
 ```typescript
-import { signal } from 'streetui';
+import { signal, derived } from 'streetui';
 
 const name = signal('World');
-page.heading(signal.map(name, n => `Hello, ${n}!`), { level: 1 });
+page.heading(derived(() => `Hello, ${name.get()}!`), { level: 1 });
+page.text(name); // a signal can be passed directly
 // heading text updates automatically when name changes
 ```
+
+A bare function is **not** a binding: `page.text(() => name.get())` throws. Use
+the signal itself, or wrap computed text in `derived(() => ...)`.
 
 Input binding:
 ```typescript
@@ -893,6 +1094,56 @@ const router = createRouter({
 - [History sources reference](references/history-sources.md)
 - Public exports: `createRouter`, `mountRouter`, `routerOutlet`, `createBrowserHistory`, `createMemoryHistory`, `Router`, `RouteDefinition`, `RouteMatch`
 
+<!-- M29: added based on M28 task-05 evidence -->
+## History Source and Back Navigation
+
+M28 task-05 showed that agents omit the history source and `router.back()` in multi-page apps, failing the `05-history-source` and `05-router-outlet` criteria.
+
+### Configure a history source
+
+A router without a history source has no mechanism to track the browser URL. Always pass one:
+
+```typescript
+import { createRouter, createBrowserHistory } from 'streetui';
+
+const router = createRouter({
+  history: createBrowserHistory(),   // ← required for real URL navigation
+  routes: [ ... ],
+});
+```
+
+Use `createMemoryHistory()` for SSR and test environments where the DOM history API is unavailable.
+
+### routerOutlet() inside mountRouter's shell
+
+`routerOutlet()` must be called **inside the shell callback** passed to `mountRouter()`, not inside a page builder:
+
+```typescript
+import { mountRouter, createRenderer, BrowserDOMAdapter } from 'streetui';
+
+const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
+mountRouter(router, {
+  container: document.getElementById('app')!,
+  renderer,
+  shell: (page) => {
+    page.section('nav', (s) => {
+      s.link('Home', { href: '/' });
+      s.link('About', { href: '/about' });
+    });
+    page.routerOutlet();   // ← must be here, inside shell
+  },
+});
+```
+
+### Back and forward navigation
+
+```typescript
+router.back();      // equivalent to history.back()
+router.forward();   // equivalent to history.forward()
+```
+
+Trigger `router.back()` in a click handler, never during description construction.
+
 ## Related Skills
 
 - streetui-components
@@ -939,14 +1190,14 @@ import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from '
 ### Server entry (`src/server.ts`)
 
 ```typescript
-import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from 'streetui/server';
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
 import { compiled } from './app';
 
 // Render application to HTML string
 const html = renderToString(compiled);
 
-// Serialize reactive state for client hydration
-const state = serializeState();
+// Serialize the state map you want the client to adopt (returns '' when empty)
+const state = serializeState({ user: await loadUser() });
 
 // Render CSS stylesheet
 const styles = renderStyles();
@@ -957,32 +1208,35 @@ const page = `<!DOCTYPE html>
 <head>
   <meta charset="utf-8">
   ${styles}
-  <script type="application/json" id="__streetui_state__">${state}</script>
 </head>
 <body>
-  <div id="app">${html}</div>
+  <div id="app">${html}${state}</div>
+  <script type="module" src="/src/main.ts"></script>
 </body>
 </html>`;
 ```
 
-### Client hydration entry (`src/client.ts`)
+### Client hydration entry (`src/main.ts`)
 
 ```typescript
-import { BrowserDOMAdapter, createRenderer, adoptServerStyles } from 'streetui';
-import { readState } from 'streetui';
+import { BrowserDOMAdapter, createRenderer } from 'streetui';
+import { readState } from 'streetui/server';
 import { compiled } from './app';
 
+const domAdapter = new BrowserDOMAdapter();
 const container = document.getElementById('app')!;
 
-// Seed client registry with server-emitted CSS identities
-adoptServerStyles(container);
+// Read the serialized server state island from the container
+const initialState = readState(domAdapter, container);
 
-// Read server state and seed resources
-const initialState = readState();
-
-const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
-renderer.hydrate(compiled, container, { initialData: initialState });
+const renderer = createRenderer({ domAdapter });
+renderer.hydrate(compiled, container);
 ```
+
+`hydrate()` adopts the server markup and calls `installClientStyles()` itself: an
+existing server-emitted `<style data-streetui-css>` block is adopted, never
+duplicated or rewritten. Read state **before** hydrating, because hydration
+removes surplus container children (including the state `<script>` island).
 
 ### renderStyles() — SSR stylesheet emission
 
@@ -999,22 +1253,24 @@ const styles = renderStyles();
 
 ```typescript
 import { adoptServerStyles } from 'streetui';
+import { BrowserDOMAdapter } from 'streetui';
 
-// Call BEFORE hydrate() or mount()
-adoptServerStyles(container);
-// Reads data-streetui-css-keys from server block,
-// seeds the client style registry with those identities
+// Optional: hydrate() already adopts the server block. Call this only when
+// seeding the registry BEFORE mounting/hydrating manually.
+const dom = new BrowserDOMAdapter();
+adoptServerStyles(dom, document.getElementById('app'));
+// Reads data-streetui-css-keys from the server block and seeds the registry
 ```
 
 ### serializeState() / readState() — data transfer
 
 ```typescript
-// SERVER: serialize before rendering
-const state = serializeState();
-// Embed in <script type="application/json">...</script>
+// SERVER: serialize a state map; '' when the map is empty
+const state = serializeState({ todos, user });
+// → <script type="application/json" data-streetui-state>…</script>
 
-// CLIENT: read after DOM is ready
-const initialData = readState();
+// CLIENT: read the island from the container (DOM adapter + root element)
+const initialData = readState(new BrowserDOMAdapter(), container);
 // Seed resources: resource(loader, { initialData })
 ```
 
@@ -1028,10 +1284,24 @@ const initialData = readState();
 ## Common Mistakes
 
 - **Forgetting `renderStyles()` in SSR** — client gets no CSS on first paint.
-- **Forgetting `adoptServerStyles()` before hydration** — client re-emits duplicate CSS rules.
+- **Reading state after hydrating** — hydration removes the state `<script>` island as a surplus child; call `readState(dom, container)` first.
+- **Calling `serializeState()` with no argument** — it takes the state map and returns `''` for an empty map.
 - **Not disposing the SSR root instance** — `renderToString()` returns after mounting; call `rootInstance.dispose()` to tear down subscriptions.
 - **Forgetting `serializeState()`** — client refetches data already loaded on the server.
 - **Using `hydrate()` instead of `renderToString()` on the server** — SSR uses `renderToString()`, not `hydrate()`.
+
+<!-- M29: M28 task-08 recordings show 08-ts-clean failures in 4/10 runs. The pattern is incorrect import paths — importing from 'streetui' instead of 'streetui/server' in server entry points. Always use 'streetui/server' for renderToString, renderStyles, serializeState. -->
+### TypeScript: server entry imports
+
+Always import SSR helpers from `streetui/server`, never from `streetui`. The bare `streetui` import includes browser-only modules that fail in a server (Node.js) context and cause type errors:
+
+```typescript
+// ✗ WRONG
+import { renderToString, renderStyles } from 'streetui';
+
+// ✓ CORRECT
+import { renderToString, renderStyles, serializeState } from 'streetui/server';
+```
 
 ## Real API References
 
@@ -1233,7 +1503,8 @@ import { render, findByRole, waitFor, renderServerThenHydrate } from 'streetui/t
 ## Ground Rules
 
 - Import testing utilities from `streetui/testing` — **not** from internal packages.
-- Tests use `happy-dom` by default — install `@streetui/testing` in devDependencies.
+- Tests run with `vitest` (`npm test` in the eval template, which ships a `vitest.config.ts` with `environment: 'happy-dom'`). A test file must contain at least one `it()`/`test()` with assertions or vitest reports "No test suite found".
+- Tests use `happy-dom` by default.
 - `render()` returns a `RenderResult` with `container`, `getByTag()`, `getByText()`, `query()`, `find()`, `unmount()`, `flush()`.
 - Always `unmount()` in a `finally` block or use `renderOnce()` for auto-cleanup.
 - **Never** test implementation details — test rendered behavior, not internal state.
@@ -1379,6 +1650,65 @@ test('Escape closes dialog', async () => {
 - [Render API reference](references/render-api.md)
 - [Interaction helpers reference](references/interaction-helpers.md)
 - Public exports: `render`, `renderOnce`, `findByRole`, `findAllByRole`, `findByText`, `waitFor`, `flushUpdates`, `renderServerThenHydrate`, `pressKey`, `focus`, `blur`, `openOverlay`, `closeOverlay`
+
+<!-- M29: added based on M28 task-09 evidence -->
+## Common Failure Patterns (M28 task-09)
+
+M28 task-09 recordings show three consistent failures: `09-find-by-role`, `09-flush-updates`, and `09-vitest` (UNVERIFIABLE because the template had no test runner).
+
+### A test file must contain at least one test() call
+
+Vitest exits with "No test suite found" if a file has no `it()` or `test()` block — even one that imports helpers. Every test file must have at least one test:
+
+```typescript
+// ✗ WRONG — file with only imports and no test block
+import { render } from 'streetui/testing';
+import { compile } from 'streetui';
+// no test() call → vitest: "No test suite found"
+
+// ✓ CORRECT — at least one test block
+import { describe, it, expect } from 'vitest';
+import { render } from 'streetui/testing';
+
+describe('counter', () => {
+  it('renders at zero', () => {
+    const result = render(compile(app));
+    expect(result.getByText('0')).toBeTruthy();
+    result.unmount();
+  });
+});
+```
+
+### findByRole() requires role + name
+
+`findByRole()` expects the accessible role and a `name` option that matches the button/heading text or aria-label:
+
+```typescript
+import { findByRole } from 'streetui/testing';
+
+// ✓ correct usage
+const btn = findByRole(result.container, 'button', { name: 'Submit' });
+expect(btn).toBeTruthy();
+```
+
+### flushUpdates() after signal changes
+
+DOM patches are batched. After a signal change in a test, await `flushUpdates()` before asserting:
+
+```typescript
+import { flushUpdates } from 'streetui/testing';
+
+it('increments counter', async () => {
+  const result = render(compile(app));
+
+  const btn = result.getByTag('button');
+  btn.click();
+  await flushUpdates();  // ← required after click
+
+  expect(result.getByText('Count: 1')).toBeTruthy();
+  result.unmount();
+});
+```
 
 ## Related Skills
 

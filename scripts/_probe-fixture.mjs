@@ -1,0 +1,13 @@
+import { startServerFixture } from './lib/dev-server-fixture.mjs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+const repo = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const t0 = Date.now();
+const fixture = await startServerFixture(repo, path.join(repo, 'examples', 'streetui-performance-app'), process.argv[2] ?? 'dev');
+console.log('started', fixture.url, fixture.actualMode, Date.now() - t0, 'ms');
+const res = await fetch(fixture.url + '/');
+const body = await res.text();
+console.log('status', res.status, 'len', body.length);
+console.log(body.slice(0, 400));
+await fixture.stop();
+console.log('stopped');
