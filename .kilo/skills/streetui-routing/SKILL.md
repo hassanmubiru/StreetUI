@@ -27,6 +27,7 @@ import { createRouter, mountRouter, routerOutlet } from 'streetui';
 - `router.navigate()` is preferred over `window.history.pushState()` — it goes through the router.
 - Route parameters are available via `match.params` after matching.
 - **Never** import from `@streetui/router` directly — use the `streetui` barrel.
+- `routerOutlet()` is a **DSL function that returns a builder node** — it is not an HTML element and cannot be used as a component or JSX tag.
 
 ## Step-by-Step
 

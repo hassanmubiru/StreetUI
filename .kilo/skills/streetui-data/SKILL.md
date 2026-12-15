@@ -24,10 +24,31 @@ import { resource, mutation, createClient } from 'streetui';
 
 - Resources are created with a **loader function** — not a promise directly. The loader is called lazily when the resource is first read.
 - `resource()` state is: `{ data, loading, error, reload }` — all are signals.
+- `resource.data` is a **`Signal<T | undefined>`** — read it with `.get()` in component logic or bind it directly in the DSL (e.g. `.text(data.map(d => d?.name ?? ''))`).
 - Use `readState()` on the server to serialize resource state; seed resources on the client with `initialData`.
 - **Never** fetch data during `streetui.app()` setup — use `resource()` or `effect()` in a mounted component.
 
 ## Step-by-Step
+
+### resource() placement — inside components, not app setup
+
+Always create `resource()` calls inside a component or page section callback. Creating them during `streetui.app()` setup (top-level, before any component scope) causes them to fire before the DOM is ready and before component lifecycle events have run.
+
+```typescript
+// ✗ WRONG — resource created during app setup
+const app = streetui.app({ name: 'my-app' });
+const usersResource = resource<User[]>(fetchUsers); // too early!
+app.page('users', (page) => { /* ... */ });
+
+// ✓ CORRECT — resource created inside the page (mount-time scope)
+const app = streetui.app({ name: 'my-app' });
+app.page('users', (page) => {
+  const usersResource = resource<User[]>(fetchUsers); // correct placement
+  const { data, loading, error, reload } = usersResource();
+  page.text(loading.map(l => l ? 'Loading...' : ''));
+  page.text(data.map(d => d?.map(u => u.name).join(', ') ?? ''));
+});
+```
 
 ### resource() — async data with reactive state
 

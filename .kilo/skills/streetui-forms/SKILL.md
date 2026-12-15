@@ -102,13 +102,16 @@ app.page('contact', (page) => {
 
 ### 4. Async validation
 
+Async validators are functions with signature `(value: string) => Promise<string | undefined>`. Return a string as the error message; return `undefined` to indicate the field is valid:
+
 ```typescript
 const form = createForm<{ username: string }>({
   initialValues: { username: '' },
   validators: {
     username: [
       required(),
-      async (value) => {
+      // Async validator: return string = error, undefined = valid
+      async (value): Promise<string | undefined> => {
         const exists = await checkUsernameAvailable(value);
         return exists ? 'Username taken' : undefined;
       },

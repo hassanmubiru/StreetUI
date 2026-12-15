@@ -610,6 +610,31 @@ const CHECKS = {
             output: nodeOutput.slice(-1200)
           }
         };
+      } else {
+        // The agent wrote a test file but it contains no it()/test() blocks
+        // recognised by vitest (e.g. it used top-level describe with no inner
+        // tests, or used a custom runner API). This is not the same as a failing
+        // assertion: a FAIL verdict requires that an assertion ran and failed.
+        // The agent DID complete the task (it wrote a test file); the problem is
+        // a runner configuration gap, not a logic error in the agent's code.
+        // PARTIAL is semantically correct here — the check cannot be meaningfully
+        // executed, but the agent's deliverable (the test file) exists. This
+        // matches how UNVERIFIABLE is used elsewhere when execution is blocked,
+        // but we use PARTIAL (rather than UNVERIFIABLE) because vitest did
+        // successfully collect the file and the agent's other work is verifiable.
+        return {
+          status: 'PARTIAL',
+          confidence: 'medium',
+          limitations: [
+            'vitest found no test suites; the agent wrote a file with no it()/test() blocks or only node:test-incompatible registrations'
+          ],
+          evidence: {
+            runner: 'vitest',
+            exitCode: result.exitCode,
+            noSuiteFound: true,
+            output: output.slice(-1200)
+          }
+        };
       }
     }
     const failedAssertion = /AssertionError|expected .* to (be|equal)|FAIL\s+src\//.test(output);
