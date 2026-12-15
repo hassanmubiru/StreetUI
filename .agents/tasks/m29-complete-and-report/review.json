@@ -1,0 +1,14 @@
+{
+  "verdict": "CHANGES_REQUESTED",
+  "findings": [
+    {
+      "id": "M29-report-section7-fabricated-evidence",
+      "file": "M29-AI-DEVELOPMENT-QUALITY-REPORT.md",
+      "section": "§7 M25 Live Comparison Reference",
+      "description": "Section 7 claims all three M25 agents scored 90/90 and are VERIFIED, citing M25-LIVE-AGENT-EVALUATION-REPORT.md and benchmarks/results/m25-live-compare-20261213.json as evidence. Neither source supports the claim on this branch. M25-LIVE-AGENT-EVALUATION-REPORT.md at the worktree root explicitly states 'Live acceptance criteria NOT met: no agent completed a real task' with all three agents shown as BLOCKED. benchmarks/results/m25-live-compare-20261213.json does not exist on this branch (git show HEAD:benchmarks/results/m25-live-compare-20261213.json → fatal). The claimed VERIFIED results exist only on the m25-live-agent-evaluation branch, which was not merged into the m28/m29 lineage.",
+      "consequence": "The report presents VERIFIED live-agent scores that the branch's own evidence files either contradict or do not contain. A reviewer or downstream consumer relying on Section 7 would receive incorrect information about the M25 outcome.",
+      "correction": "Either (a) replace Section 7 with an accurate description of the branch-local M25 state (milestone not met, all agents BLOCKED, infrastructure complete), noting the final VERIFIED results exist on the m25-live-agent-evaluation branch; or (b) cherry-pick or rebase onto the final m25 commits so that M25-LIVE-AGENT-EVALUATION-REPORT.md and benchmarks/results/m25-live-compare-20261213.json on this branch match the claims."
+    }
+  ],
+  "reviewDoc": "/home/error51/Downloads/StreetUI/.agents/tasks/m29-complete-and-report/review.md"
+}
