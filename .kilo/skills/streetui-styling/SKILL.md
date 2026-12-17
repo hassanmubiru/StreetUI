@@ -68,16 +68,13 @@ page.heading('Title', {
 import { createThemeTokens } from 'streetui';
 
 const theme = createThemeTokens({
-  primary: '#0070f3',
-  secondary: '#6b7280',
-  spacing: {
-    small: '0.5rem',
-    medium: '1rem',
-    large: '2rem',
+  light: {
+    color: { primary: '#0070f3', secondary: '#6b7280' },
+    space: { small: '0.5rem', medium: '1rem', large: '2rem' },
+    radius: { md: '4px' },
   },
-  borderRadius: '4px',
 });
-// tokens.primary, tokens.spacing.small, etc. — use throughout style() calls
+// theme.token('color.primary'), theme.token('space.small') — use throughout style() calls
 ```
 
 ### Multiple style classes with cx()

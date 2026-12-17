@@ -35,7 +35,7 @@ import { render, findByRole, waitFor, renderServerThenHydrate } from 'streetui/t
 
 ```typescript
 import { render } from 'streetui/testing';
-import { streetui, compile } from 'streetui';
+import { streetui } from 'streetui';
 
 test('renders a heading', () => {
   const app = streetui.app({ name: 'test' });
@@ -43,7 +43,7 @@ test('renders a heading', () => {
     p.heading('Hello', { level: 1 });
   });
 
-  const result = render(compile(app));
+  const result = render(app);
 
   const heading = result.getByTag('h1');
   expect(heading.textContent).toBe('Hello');
@@ -55,10 +55,11 @@ test('renders a heading', () => {
 ### Using renderOnce() for auto-cleanup
 
 ```typescript
-import { renderOnce } from 'streetui/testing';
+import { renderOnce, waitFor } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 test('button click increments counter', async () => {
-  await renderOnce(compile(app), async (result) => {
+  await renderOnce(app, async (result) => {
     const btn = result.getByTag('button');
     btn.click();
     await waitFor(() => result.getByText('Count: 1'));
@@ -69,10 +70,11 @@ test('button click increments counter', async () => {
 ### findByRole() — ARIA role queries
 
 ```typescript
-import { findByRole } from 'streetui/testing';
+import { findByRole, render } from 'streetui/testing';
 
+// Continuation: assumes `formApp` from your app module.
 test('form has submit button', () => {
-  const result = render(compile(formApp));
+  const result = render(formApp);
 
   const submitBtn = findByRole(result.container, 'button', { name: 'Submit' });
   expect(submitBtn).toBeTruthy();
@@ -84,10 +86,11 @@ test('form has submit button', () => {
 ### waitFor() — async assertions
 
 ```typescript
-import { waitFor } from 'streetui/testing';
+import { waitFor, render } from 'streetui/testing';
 
+// Continuation: assumes `userApp` from your app module.
 test('displays loaded user name', async () => {
-  const result = render(compile(userApp));
+  const result = render(userApp);
 
   await waitFor(() => {
     const name = result.getByText('Alice');
@@ -103,6 +106,7 @@ test('displays loaded user name', async () => {
 ```typescript
 import { renderServerThenHydrate } from 'streetui/testing';
 
+// Continuation: assumes `buildApp` — your factory returning the StreetApp.
 test('SSR output matches hydration', () => {
   const result = renderServerThenHydrate(() => buildApp());
 
@@ -116,10 +120,11 @@ test('SSR output matches hydration', () => {
 ### flushUpdates() — force pending scheduler work
 
 ```typescript
-import { flushUpdates } from 'streetui/testing';
+import { flushUpdates, render } from 'streetui/testing';
 
+// Continuation: assumes `app` (with a `countSignal`) from your app module.
 test('signal update reflects in DOM', async () => {
-  const result = render(compile(app));
+  const result = render(app);
 
   countSignal.set(42);
   await flushUpdates();
@@ -132,10 +137,12 @@ test('signal update reflects in DOM', async () => {
 ### Testing interactive components
 
 ```typescript
-import { pressKey, focus, blur } from 'streetui/testing';
+import { pressKey, focus, blur, render } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 test('Escape closes dialog', async () => {
-  const result = render(compile(dialogApp));
+  // Continuation: assumes `dialogApp` from your app module.
+  const result = render(dialogApp);
 
   const dialog = findByRole(result.container, 'dialog');
   expect(dialog).toBeTruthy();
@@ -192,7 +199,7 @@ import { render } from 'streetui/testing';
 
 describe('counter', () => {
   it('renders at zero', () => {
-    const result = render(compile(app));
+    const result = render(app);
     expect(result.getByText('0')).toBeTruthy();
     result.unmount();
   });
@@ -206,6 +213,7 @@ describe('counter', () => {
 ```typescript
 import { findByRole } from 'streetui/testing';
 
+// Continuation: assumes `result` (a RenderResult) from the previous example.
 // ✓ correct usage
 const btn = findByRole(result.container, 'button', { name: 'Submit' });
 expect(btn).toBeTruthy();
@@ -216,10 +224,11 @@ expect(btn).toBeTruthy();
 DOM patches are batched. After a signal change in a test, await `flushUpdates()` before asserting:
 
 ```typescript
-import { flushUpdates } from 'streetui/testing';
+import { flushUpdates, render } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 it('increments counter', async () => {
-  const result = render(compile(app));
+  const result = render(app);
 
   const btn = result.getByTag('button');
   btn.click();

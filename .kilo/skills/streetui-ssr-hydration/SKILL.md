@@ -17,9 +17,12 @@ description: Teach agents to implement server-side rendering and client hydratio
 StreetUI uses the **same renderer pipeline** on server and client — no second SSR-specific renderer. The server renders with a `ServerDOMAdapter` (in-memory tree); the client hydrates against real DOM with `hydrate()`. Styles are managed process-wide: `renderStyles()` emits a single `<style data-streetui-css>` block; `adoptServerStyles()` reads server-emitted identity keys to seed the client registry.
 
 ```typescript
-import { renderToString, renderStyles, serializeState, readState, adoptServerStyles, hydrate } from 'streetui';
-// or from streetui/server:
-import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from 'streetui/server';
+// Server entry points import from streetui/server:
+import { renderToString, renderStyles, serializeState, readState, ServerDOMAdapter } from 'streetui/server';
+// adoptServerStyles is browser-side — import it from the main streetui entry:
+import { adoptServerStyles } from 'streetui';
+// Client hydration is a renderer method — no free-function `hydrate` export:
+//   createRenderer({ domAdapter }).hydrate(compiled, container)
 ```
 
 ## Ground Rules

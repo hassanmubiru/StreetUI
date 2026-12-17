@@ -157,3 +157,28 @@ test('codeSources keeps only code files for the API dimension', async () => {
   assert.deepEqual(codeSources(files).map((file) => file.path), ['src/app.ts', 'src/app.tsx', 'src/main.js', 'src/legacy.jsx']);
   assert.deepEqual(codeSources(undefined), []);
 });
+
+test('validity guard: template-identical complete captures are detected (M30)', async () => {
+  const { sourceChanged } = await import('./harness.mjs');
+  const { readFileSync } = await import('node:fs');
+  const { join, dirname } = await import('node:path');
+  const templateDir = join(dirname(new URL(import.meta.url).pathname), 'templates/streetui-eval-template');
+  // Complete M27+ capture: code sources + non-code resources.
+  const complete = ['src/app.ts', 'src/main.ts', 'src/server.ts'].map((name) => ({
+    path: name,
+    content: readFileSync(join(templateDir, name), 'utf8')
+  }));
+  complete.push(
+    { path: 'index.html', content: readFileSync(join(templateDir, 'index.html'), 'utf8') },
+    { path: 'package.json', content: readFileSync(join(templateDir, 'package.json'), 'utf8') }
+  );
+  assert.equal(sourceChanged(complete), false, 'untouched template must not count as modified');
+
+  // M25-era capture shape: src-relative paths.
+  const legacy = complete.filter((file) => /\.(ts|tsx|js|jsx)$/.test(file.path)).map((file) => ({ path: file.path.replace(/^src\//, ''), content: file.content }));
+  assert.equal(sourceChanged(legacy), false, 'legacy path shape must also match');
+
+  // One edited file flips the guard.
+  const edited = complete.map((file) => file.path === 'src/app.ts' ? { ...file, content: `${file.content}\n// edited` } : file);
+  assert.equal(sourceChanged(edited), true, 'a real edit must count as modified');
+});

@@ -17,7 +17,7 @@ description: Teach agents to build and validate forms in StreetUI using createFo
 StreetUI forms are built with `createForm()` and are fully reactive — every piece of form state (`values`, `errors`, `touched`, `dirty`, `valid`, `submitting`) is a signal. Field values bind to `Signal<string>` or typed signals; the renderer handles the two-way binding.
 
 ```typescript
-import { createForm, required, email, minLength } from 'streetui';
+import { createForm, derived, required, email, minLength } from 'streetui';
 ```
 
 Named TypeScript interfaces are used for form models — **not** index signatures (StreetUI's type system uses structural types, not index signatures).
@@ -75,19 +75,19 @@ app.page('contact', (page) => {
       l.input({ bind: form.field('name').value, id: 'name' });
     });
     // Show error if any
-    s.text(signal.map(form.errors, e => e.name ?? ''));
+    s.text(derived(() => form.errors.get().name ?? ''));
 
     // Email field
     s.label('Email', (l) => {
       l.input({ type: 'email', bind: form.field('email').value, id: 'email' });
     });
-    s.text(signal.map(form.errors, e => e.email ?? ''));
+    s.text(derived(() => form.errors.get().email ?? ''));
 
     // Message textarea
     s.label('Message', (l) => {
       l.textarea({ bind: form.field('message').value, id: 'message', rows: 4 });
     });
-    s.text(signal.map(form.errors, e => e.message ?? ''));
+    s.text(derived(() => form.errors.get().message ?? ''));
 
     // Submit button (disabled while submitting or invalid)
     const canSubmit = derived(() => form.valid.get() && !form.submitting.get());

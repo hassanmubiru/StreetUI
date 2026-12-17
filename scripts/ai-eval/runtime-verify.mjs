@@ -522,31 +522,52 @@ const CHECKS = {
   async 'hydration-adopts-markup'({ page, url, state, projectDir }) {
     if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to hydrate against'], evidence: { reason: 'no-ssr-html' } };
     if (!/<div id="app"[^>]*>/.test(state.ssrHtml)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['SSR HTML has no #app container to mark'], evidence: { reason: 'no-app-container' } };
-    // Mark the container itself: it is always adopted by hydration, so the
-    // attribute proves adoption rather than testing a foreign node that the
-    // graph legitimately removes as a mismatch.
-    const markedHtml = state.ssrHtml.replace(/(<div id="app"[^>]*)(>)/, '$1 data-m29-adopted="pending"$2');
+    // M30: mark a server-rendered DESCENDANT with an attribute (a foreign
+    // injected element would be legitimately removed as a hydration mismatch —
+    // the M29 lesson), stash the pre-hydration node reference via a
+    // MutationObserver init script (fires at parse time, before the deferred
+    // module script hydrates), then verify isSameNode after hydration.
+    const markedHtml = state.ssrHtml
+      .replace(/(<div id="app"[^>]*)(>)/, '$1 data-m30-adopted="pending"$2')
+      .replace(/(<div id="app"[^>]*>\s*<([a-z][a-z0-9-]*))((?:\s[^>]*)?>)/i, '$1 data-m30-descendant="server"$3');
     let html = markedHtml;
     if (!/<script[^>]+src=/.test(html)) {
       html = /<\/body>/.test(html) ? html.replace('</body>', '<script type="module" src="/src/main.ts"></script></body>') : `${html}<script type="module" src="/src/main.ts"></script>`;
     }
     writeFileSync(join(projectDir, 'ssr-hydration.html'), html);
+    await page.addInitScript(() => {
+      const stash = () => {
+        const app = document.querySelector('#app');
+        if (app && !window.__m30Descendant) {
+          const descendant = app.querySelector('[data-m30-descendant]');
+          if (descendant) window.__m30Descendant = descendant;
+        }
+      };
+      new MutationObserver(stash).observe(document, { childList: true, subtree: true });
+      document.addEventListener('DOMContentLoaded', stash);
+    });
     const origin = new URL(url).origin;
     await page.goto(`${origin}/ssr-hydration.html`, { waitUntil: 'load', timeout: 30000 });
     await page.waitForTimeout(1500);
     const adoption = await page.evaluate(() => {
       const app = document.querySelector('#app');
+      const before = window.__m30Descendant ?? null;
+      const after = app?.querySelector('[data-m30-descendant]') ?? null;
       return {
-        markerSurvived: app?.getAttribute('data-m29-adopted') === 'pending',
+        containerMarkerSurvived: app?.getAttribute('data-m30-adopted') === 'pending',
+        descendantFound: Boolean(after),
+        descendantSameNode: Boolean(before && after && before.isSameNode(after)),
+        descendantAttributeSurvived: Boolean(after?.getAttribute('data-m30-descendant') === 'server'),
         childElements: app?.childElementCount ?? 0,
         managedStyles: document.querySelectorAll('style[data-streetui-css]').length,
         textLength: (app?.textContent ?? '').trim().length
       };
     });
+    const passed = adoption.descendantSameNode && adoption.containerMarkerSurvived;
     return {
-      status: adoption.markerSurvived ? 'PASS' : 'FAIL',
+      status: passed ? 'PASS' : 'FAIL',
       confidence: 'medium',
-      limitations: ['a surviving container attribute proves the container was adopted, not that every child was; stylesheet count and content are recorded alongside'],
+      limitations: ['verifies container adoption plus preservation of ONE marked server descendant (isSameNode + attribute); does not verify every descendant, state adoption, or event-handler wiring (hydration-interactive covers interaction)'],
       evidence: adoption
     };
   },
@@ -565,23 +586,29 @@ const CHECKS = {
   async 'test-runner'({ projectDir }) {
     const vitest = join(projectDir, 'node_modules/vitest/vitest.mjs');
     const config = join(projectDir, 'vitest.config.ts');
+    // M30.3 semantics: every outcome carries a machine-readable `semantics`
+    // field. Execution status is kept separate from task-completion criteria;
+    // a missing runnable suite is an unmet testing requirement (FAIL), never a
+    // PARTIAL that could conceal it.
     if (!existsSync(vitest)) {
-      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no vitest runner is linked into the reconstructed project'], evidence: { reason: 'no-runner' } };
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no vitest runner is linked into the reconstructed project'], evidence: { reason: 'no-runner', semantics: 'execution-blocked' } };
     }
     if (!existsSync(config)) {
-      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the template has no vitest configuration'], evidence: { reason: 'no-config' } };
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the template has no vitest configuration'], evidence: { reason: 'no-config', semantics: 'execution-blocked' } };
     }
     const srcDir = join(projectDir, 'src');
     const testFiles = readdirSync(srcDir).filter((name) => /\.test\.tsx?$/.test(name));
     if (!testFiles.length) {
-      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the recording contains no test file to execute'], evidence: { reason: 'no-test-file' } };
+      return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the recording contains no test file to execute'], evidence: { reason: 'no-test-file', semantics: 'test-file-missing' } };
     }
     const result = await runProcess(process.execPath, [vitest, 'run', '--config', config], { cwd: projectDir, timeoutMs: 120000 });
     const output = `${result.stdout ?? ''}${result.stderr ?? ''}`;
-    // Vitest reports "No test suite found" when the file exists but registers no
-    // vitest tests. This happens when the agent correctly used 'node:test'
-    // imports — the file is valid but needs a different runner. Fall back.
-    const noSuiteFound = /No test suite found/i.test(output);
+    // Vitest reports "No test suite found in file" (missing/failed import) or
+    // "No test found in suite" (an empty describe) when the file exists but
+    // registers no executable vitest tests. This also happens when the agent
+    // correctly used 'node:test' imports — the file is valid but needs a
+    // different runner. Fall back.
+    const noSuiteFound = /No test (suite )?found/i.test(output);
     if (noSuiteFound) {
       // Check whether any test file imports from node:test
       const usesNodeTest = testFiles.some((name) => {
@@ -605,45 +632,40 @@ const CHECKS = {
           ],
           evidence: {
             runner: 'node --test',
+            semantics: nodeResult.exitCode === 0 ? 'suite-passed' : 'assertion-failed',
             exitCode: nodeResult.exitCode,
             failedAssertion: nodeFailedAssertion,
             output: nodeOutput.slice(-1200)
           }
         };
-      } else {
-        // The agent wrote a test file but it contains no it()/test() blocks
-        // recognised by vitest (e.g. it used top-level describe with no inner
-        // tests, or used a custom runner API). This is not the same as a failing
-        // assertion: a FAIL verdict requires that an assertion ran and failed.
-        // The agent DID complete the task (it wrote a test file); the problem is
-        // a runner configuration gap, not a logic error in the agent's code.
-        // PARTIAL is semantically correct here — the check cannot be meaningfully
-        // executed, but the agent's deliverable (the test file) exists. This
-        // matches how UNVERIFIABLE is used elsewhere when execution is blocked,
-        // but we use PARTIAL (rather than UNVERIFIABLE) because vitest did
-        // successfully collect the file and the agent's other work is verifiable.
-        return {
-          status: 'PARTIAL',
-          confidence: 'medium',
-          limitations: [
-            'vitest found no test suites; the agent wrote a file with no it()/test() blocks or only node:test-incompatible registrations'
-          ],
-          evidence: {
-            runner: 'vitest',
-            exitCode: result.exitCode,
-            noSuiteFound: true,
-            output: output.slice(-1200)
-          }
-        };
       }
+      // The agent wrote a test file but no runnable suite was collected. This is
+      // an unmet testing requirement (M30.3): FAIL, never a PARTIAL that could
+      // conceal it.
+      return {
+        status: 'FAIL',
+        confidence: 'high',
+        limitations: [
+          'vitest collected the file but found no executable test suite — an unmet testing requirement, not a passing result'
+        ],
+        evidence: {
+          runner: 'vitest',
+          semantics: 'suite-not-collected',
+          exitCode: result.exitCode,
+          noSuiteFound: true,
+          output: output.slice(-1200)
+        }
+      };
     }
-    const failedAssertion = /AssertionError|expected .* to (be|equal)|FAIL\s+src\//.test(output);
+    const failedAssertion = /AssertionError|expected .* to (be|equal)/.test(output);
+    const passed = result.exitCode === 0 && !failedAssertion;
     return {
-      status: result.exitCode === 0 ? 'PASS' : 'FAIL',
+      status: passed ? 'PASS' : 'FAIL',
       confidence: 'high',
       limitations: ['executes the agent\'s own tests; it verifies that the suite runs and its assertions hold, not that the tests are meaningful'],
       evidence: {
         runner: 'vitest',
+        semantics: passed ? 'suite-passed' : (failedAssertion ? 'assertion-failed' : 'no-executable-assertions'),
         exitCode: result.exitCode,
         failedAssertion,
         output: output.slice(-1200)
@@ -651,7 +673,8 @@ const CHECKS = {
     };
   },
 
-  async 'no-duplicate-stylesheet'({ page, url, state, projectDir }) {    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to check stylesheet adoption'], evidence: { reason: 'no-ssr-html' } };
+  async 'no-duplicate-stylesheet'({ page, url, state, projectDir }) {
+    if (!state.ssrHtml) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['no SSR HTML was produced to check stylesheet adoption'], evidence: { reason: 'no-ssr-html' } };
     const pagePath = join(projectDir, 'ssr-hydration.html');
     if (!existsSync(pagePath)) return { status: 'UNVERIFIABLE', confidence: 'high', limitations: ['the SSR page was not created'], evidence: { reason: 'no-ssr-page' } };
     const origin = new URL(url).origin;

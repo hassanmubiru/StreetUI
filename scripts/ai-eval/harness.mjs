@@ -258,12 +258,23 @@ function templateSourceFingerprint() {
   return hash.digest('base64url');
 }
 
-function sourceChanged(sourceFiles) {
+/**
+ * Validity guard: true when the captured code sources differ from the frozen
+ * template. Both sides must cover the SAME file set with the SAME path
+ * convention:
+ *  - code sources only (complete captures also record index.html/package.json,
+ *    which would otherwise make the comparison structurally unequal — the M25
+ *    and M28 contamination mechanism);
+ *  - recorded paths normalized (M27+ captures use `src/app.ts`, the template
+ *    fingerprint uses `app.ts`; M25-era captures use `app.ts` directly).
+ */
+export function sourceChanged(sourceFiles) {
   const fingerprint = templateSourceFingerprint();
   const hash = createHash('sha256');
-  for (const file of [...sourceFiles].sort((a, b) => a.path.localeCompare(b.path))) {
-    hash.update(`${file.path}\0${file.content}\0`);
-  }
+  const code = codeSources(sourceFiles)
+    .map((file) => ({ path: file.path.replace(/\\/g, '/').replace(/^src\//, ''), content: file.content }))
+    .sort((a, b) => a.path.localeCompare(b.path));
+  for (const file of code) hash.update(`${file.path}\0${file.content}\0`);
   return hash.digest('base64url') !== fingerprint;
 }
 

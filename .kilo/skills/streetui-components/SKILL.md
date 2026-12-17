@@ -65,7 +65,7 @@ app.page('dashboard', (page) => {
 ### Reusable component with `component()`
 
 ```typescript
-import { component } from 'streetui';
+import { component, type Signal } from 'streetui';
 
 interface CardProps {
   title: Signal<string>;
