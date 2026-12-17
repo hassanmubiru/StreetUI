@@ -1,0 +1,2664 @@
+{
+  "schema": "streetui-m30-evidence-register/v1",
+  "generatedAt": "2026-12-17T03:52:59.707Z",
+  "generatedBy": "scripts/ai-eval/evidence-register.mjs",
+  "erratum": {
+    "claim": "M25: \"All three agents VERIFIED (90/90 each)\" (and the 45/45-on-five-completed-tasks reading)",
+    "status": "RETRACTED — not evidence of agent proficiency",
+    "rootCause": "Validity-guard bug: templateSourceFingerprint() hashed absolutePath\\0content\\0 while sourceChanged() hashed relativePath\\0content\\0; the two hashes could never be equal, so sourceModified was always true and the harness scored untouched template placeholders at 9/9 per task.",
+    "proof": [
+      "recording-{codex,claude,copilot}.json: every captured app.ts is the untouched template (\"Task in progress...\")",
+      "Copilot agent events: \"Changes +0 -0\", \"No files were modified\" while the harness recorded SCORED 9/9",
+      "Claude task 03 events: \"Waiting on your answer above — nothing has been written yet.\"",
+      "m25-claude-rerun-tasks-20261214.json (report §6.4 \"Claude 90/90\"): all five re-run tasks are template placeholders"
+    ],
+    "fix": "The current harness fingerprints with relative POSIX paths on both sides; M30 adds the missing regression test (template-identical sources → sourceModified false, api 0).",
+    "standing": "Genuine proficiency evidence: Codex (M26 recordings; M28 paired benchmark, 5 samples per condition). Claude and Copilot: blocked (quota / model-credits); no genuine completed-task evidence exists.",
+    "originalReportPreservedAt": "m25-live-agent-evaluation:M25-LIVE-AGENT-EVALUATION-REPORT.md (branch untouched; no merge performed)"
+  },
+  "entries": [
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "M25 report (headline: all three agents VERIFIED 90/90)",
+      "kind": "report",
+      "artifact": {
+        "location": "m25-live-agent-evaluation:M25-LIVE-AGENT-EVALUATION-REPORT.md",
+        "available": true,
+        "sha256": "f40daba624b4243662a719af79528abe41e1682e18caec24fb0ff25d83c95ef7"
+      },
+      "verdict": "evidence-only",
+      "note": "ERRATUM: the 90/90 claims are retracted as non-evidence. Root cause: the M25-era validity guard compared structurally different hashes (absolute-path template fingerprint vs relative-path source hash), so sourceModified was always true and untouched template placeholders scored 9/9. Proof below; genuine proficiency evidence is Codex M26/M28 only.",
+      "claimedScore": "all three agents 90/90"
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Three-agent live compare (2026-12-14T04:18Z)",
+      "kind": "report-with-runs",
+      "artifact": {
+        "location": "m25-live-agent-evaluation:benchmarks/results/m25-live-compare-20261213.json",
+        "available": true,
+        "sha256": "b647089200fd2e49c265dd5268185a8486fb040cc83f9bbea6144e68e1c0d67e"
+      },
+      "verdict": "template-baseline",
+      "note": null,
+      "claimedScore": "claude 90/90, codex 90/90, copilot 90/90",
+      "runs": [
+        {
+          "agent": "claude",
+          "cliVersion": null,
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills"
+          },
+          "recordedAt": null,
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "nothing has been written yet"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 10,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        },
+        {
+          "agent": "codex",
+          "cliVersion": null,
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills"
+          },
+          "recordedAt": null,
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 10,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        },
+        {
+          "agent": "copilot",
+          "cliVersion": null,
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills"
+          },
+          "recordedAt": null,
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 10,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        }
+      ]
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Recording: codex (2026-12-14T04:05–04:18)",
+      "kind": "recording",
+      "artifact": {
+        "location": "../../../scripts/ai-eval/results/recording-codex.json",
+        "available": true,
+        "sha256": "321268c67ffd224d0dd9451cd7a8014b8a370751ef96c0b66ab5cd30ceeb835d"
+      },
+      "verdict": "template-baseline",
+      "note": null,
+      "claimedScore": "90/90",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.114.0",
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T04:06:01.819Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 10,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        }
+      ]
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Recording: claude (2026-12-14T04:05–04:18)",
+      "kind": "recording",
+      "artifact": {
+        "location": "../../../scripts/ai-eval/results/recording-claude.json",
+        "available": true,
+        "sha256": "dd7973bbc8dbba2b3b4684abccbda63969aa4b9a451b0d2280b0f7e52375056f"
+      },
+      "verdict": "template-baseline",
+      "note": null,
+      "claimedScore": "45/45 on five completed tasks (report §6.3)",
+      "runs": [
+        {
+          "agent": "claude",
+          "cliVersion": "2.1.162",
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T04:05:22.141Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 5,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        }
+      ]
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Recording: copilot (2026-12-14T04:05–04:18)",
+      "kind": "recording",
+      "artifact": {
+        "location": "../../../scripts/ai-eval/results/recording-copilot.json",
+        "available": true,
+        "sha256": "cc7fac6ad3b0e67fe7c94d70ffdf47fb55cb58f9fb56dd29c427e952f6767dda"
+      },
+      "verdict": "template-baseline",
+      "note": null,
+      "claimedScore": "90/90",
+      "runs": [
+        {
+          "agent": "copilot",
+          "cliVersion": "2.86.0-112-gc30647b78",
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T04:18:18.178Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "No files were modified"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "Permission denied because no interactive user response"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 10,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        }
+      ]
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Claude re-run tasks 02,03,04,06,07 (2026-12-15T05:33Z)",
+      "kind": "report-with-runs",
+      "artifact": {
+        "location": "m25-live-agent-evaluation:benchmarks/results/m25-claude-rerun-tasks-20261214.json",
+        "available": true,
+        "sha256": "63fd8e6a2a2431c047a1d8db9ca568f3216ecb47b2172a026e53ba9b92b9e578"
+      },
+      "verdict": "template-baseline",
+      "note": null,
+      "claimedScore": "claude 90/90 via re-run (report §6.4)",
+      "runs": [
+        {
+          "agent": "claude",
+          "cliVersion": null,
+          "model": null,
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "SuF6CcVANJgYLX-Oq3oN1AI3qHlhrQuqvUbN_Amc2xo",
+            "promptRevision": "m25-1",
+            "skillRevision": "XsT-U7c6n4-82qXzcdubb1Q5puZY1Tqk061X2dkfTD0",
+            "condition": "skills"
+          },
+          "recordedAt": null,
+          "tasks": [
+            {
+              "taskId": "02",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "denialMarker": "nothing has been written yet"
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "SCORED",
+              "score": 9,
+              "sourceModifiedClaim": null,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 0,
+            "templateBaseline": 5,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "template-baseline"
+        }
+      ]
+    },
+    {
+      "milestone": "M25",
+      "branch": "m25-live-agent-evaluation",
+      "commitSha": "e414c834e295625fdee48a8651d766794953c207",
+      "label": "Codex pilot (m25-codex-pilot) and full suite (m25-codex-live), 2026-12-11",
+      "kind": "recording",
+      "artifact": {
+        "location": "not preserved in repo",
+        "available": false,
+        "sha256": null
+      },
+      "verdict": "unverified-superseded",
+      "note": "The 2026-12-11 Codex 90/90 has no surviving recording with source evidence. Superseded by the M26 recordings and the M28 paired benchmark, which contain genuine Codex work verified down to runtime behavior.",
+      "claimedScore": "codex 90/90 (pilot 9/9 + suite 90/90)"
+    },
+    {
+      "milestone": "M26",
+      "branch": "main",
+      "commitSha": null,
+      "label": "Codex paired evidence: codex skills r1",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m26-codex-skills-r1-recording.json",
+        "available": true,
+        "sha256": "addfc8147af8b8c44a385db2133cc85a723632b175a4dc0f3cd2490c8a756691"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work: real edits verified in M27/M28 down to runtime behavior (mount-time defects reproduced cross-engine).",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-11T11:45:28.651Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 10,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M26",
+      "branch": "main",
+      "commitSha": null,
+      "label": "Codex paired evidence: codex skills r2",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m26-codex-skills-r2-recording.json",
+        "available": true,
+        "sha256": "a0493b5320e442ab236f633ab04ae1b0a3b793eeda1a5f22647c74bf876e0064"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work: real edits verified in M27/M28 down to runtime behavior (mount-time defects reproduced cross-engine).",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-11T11:56:16.217Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 10,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M26",
+      "branch": "main",
+      "commitSha": null,
+      "label": "Codex paired evidence: codex skills r3 (corrected)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m26-codex-skills-r3-recording/recording.json",
+        "available": true,
+        "sha256": "8008d2f93087e20172e1ca3e3e9d092644da8af87ef37eacccdde8d99ac0cc08"
+      },
+      "verdict": "mixed",
+      "note": "Genuine Codex work: real edits verified in M27/M28 down to runtime behavior (mount-time defects reproduced cross-engine).",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-11T14:35:03.099Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "blocked",
+              "proof": {
+                "blockedReason": "auth-unavailable"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 8,
+            "templateBaseline": 1,
+            "blocked": 1,
+            "unscored": 0
+          },
+          "verdict": "mixed"
+        }
+      ]
+    },
+    {
+      "milestone": "M26",
+      "branch": "main",
+      "commitSha": null,
+      "label": "Codex paired evidence: codex no-skills r1 (corrected)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m26-codex-no-skills-r1-recording/recording.json",
+        "available": true,
+        "sha256": "43402726e57e05ece2ad3edcfb42ee9d72f767de0a9fc90bd389b3f867ac49c3"
+      },
+      "verdict": "mixed",
+      "note": "Genuine Codex work: real edits verified in M27/M28 down to runtime behavior (mount-time defects reproduced cross-engine).",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-11T14:34:59.305Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "blocked",
+              "proof": {
+                "blockedReason": "auth-unavailable"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "blocked",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template",
+                "blockedReason": "auth-unavailable"
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 8,
+            "templateBaseline": 0,
+            "blocked": 2,
+            "unscored": 0
+          },
+          "verdict": "mixed"
+        }
+      ]
+    },
+    {
+      "milestone": "M26",
+      "branch": "main",
+      "commitSha": null,
+      "label": "Codex paired evidence: codex no-skills r2 (corrected)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m26-codex-no-skills-r2-recording/recording.json",
+        "available": true,
+        "sha256": "105af2df8f001cbd6581e3c9b872cade575f589c9f1d4494bb7e74d40b77d0ff"
+      },
+      "verdict": "mixed",
+      "note": "Genuine Codex work: real edits verified in M27/M28 down to runtime behavior (mount-time defects reproduced cross-engine).",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "Mu9yDpIeMY8Mxm_5BNEb2xdYidRJgDguAQXle-QHEE0",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-11T14:35:01.777Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "blocked",
+              "proof": {
+                "blockedReason": "auth-unavailable"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "blocked",
+              "proof": {
+                "blockedReason": "copilot-cli-not-installed"
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 7,
+            "templateBaseline": 1,
+            "blocked": 2,
+            "unscored": 0
+          },
+          "verdict": "mixed"
+        }
+      ]
+    },
+    {
+      "milestone": "M27",
+      "branch": "m27-multi-agent-benchmark",
+      "commitSha": null,
+      "label": "Agent availability + smoke (network unreachable; all three blocked)",
+      "kind": "availability",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m27/smoke.json",
+        "available": true,
+        "sha256": "71c1b59edfa846b770852dd333e6f851ec6a0e20f704dd8c20afac46fd116fb9"
+      },
+      "verdict": "evidence-only",
+      "note": null
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-skills-baseline-r1 (skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-baseline-r1.json",
+        "available": true,
+        "sha256": "715b530e5ecc682ce1edfc6d053dc892b452105f31aaec08dcfb865d5e3f70a4"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T07:51:01.517Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 10,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-skills-repeats-r2 (skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-repeats-r2.json",
+        "available": true,
+        "sha256": "a8a11dc37ee73fd2a1a8045d90cda91894d7f72670ec15511fe645189d7027e5"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T07:57:24.684Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-skills-repeats-r3 (skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-repeats-r3.json",
+        "available": true,
+        "sha256": "9ea062d26010af1f1040030970662ab9f1f6a01f27b912f6708bbfd902145f14"
+      },
+      "verdict": "mixed",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:05:40.898Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            }
+          ],
+          "counts": {
+            "completed": 4,
+            "templateBaseline": 1,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "mixed"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-skills-repeats-r4 (skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-repeats-r4.json",
+        "available": true,
+        "sha256": "db6daef1e91f5c6ab0c527a60d03ae0181e3bc0b6c43252757b248172e8512da"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:13:24.342Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-skills-repeats-r5 (skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-repeats-r5.json",
+        "available": true,
+        "sha256": "6533f57cda5efe9e1f1fde811a2435e5c948f25194af2600069827f52b415bfd"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "Qe5g954wxx2nw6XTzCe7t2cBKJGI_4nDs0tWCeDn51Q",
+            "condition": "skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:22:51.278Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-no-skills-baseline-r1 (no-skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-no-skills-baseline-r1.json",
+        "available": true,
+        "sha256": "02f6081d5e2fa60ede2bcb976d087f27269f09ba4d795898473a6e274c1bc0fb"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:39:46.551Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "02",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "03",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "05",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "07",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "09",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 10,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-no-skills-repeats-r2 (no-skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-no-skills-repeats-r2.json",
+        "available": true,
+        "sha256": "a8b1a3ee3146353a959b2c909ca62ee36c3a972e92dabed1bb5a97289e4f35eb"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:46:24.579Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-no-skills-repeats-r3 (no-skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-no-skills-repeats-r3.json",
+        "available": true,
+        "sha256": "1790e9567eeab9dda3af884d84a98aa952c7945c6553eb26f8a4d9a4223eb3ab"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:53:24.667Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-no-skills-repeats-r4 (no-skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-no-skills-repeats-r4.json",
+        "available": true,
+        "sha256": "1e521449775ec73828cc5766f86dbefb6c1ba60df0768b83d2bcfb657c4f6cb6"
+      },
+      "verdict": "mixed",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T08:59:47.944Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "template-baseline",
+              "proof": {
+                "templateBaseline": "all-code-sources-match-template"
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 4,
+            "templateBaseline": 1,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "mixed"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Codex paired suite unit: m28-codex-no-skills-repeats-r5 (no-skills)",
+      "kind": "recording",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/recordings/m28-codex-no-skills-repeats-r5.json",
+        "available": true,
+        "sha256": "e51b7d095bd97b2c717f2b769f6b1f38731ed8d11318e9a05c3c89ac4e12c53c"
+      },
+      "verdict": "genuine",
+      "note": "Genuine Codex work; 5-sample paired condition.",
+      "runs": [
+        {
+          "agent": "codex",
+          "cliVersion": "0.177.1",
+          "model": "gpt-6-luna",
+          "condition": "no-skills",
+          "provenance": {
+            "taskSetHash": "gQ2PXZZ0BwyDh4rMeG9u4LadATzljvVlMDbh14gdUe8",
+            "taskSetHashSchema": "streetui-task-set/v2",
+            "taskSetHashLegacy": "5B1Lzyp1Vvk3Sz2XreuGCkjU3lVmHn9qFwfkj7UGJlo",
+            "promptRevision": "m25-1",
+            "skillRevision": "none",
+            "condition": "no-skills",
+            "scorerVersion": "m22-1"
+          },
+          "recordedAt": "2026-12-14T09:10:00.348Z",
+          "tasks": [
+            {
+              "taskId": "01",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "04",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "06",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "08",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            },
+            {
+              "taskId": "10",
+              "status": "UNKNOWN",
+              "score": null,
+              "sourceModifiedClaim": true,
+              "verdict": "genuine",
+              "proof": {
+                "scoreNotStoredInRecording": true
+              }
+            }
+          ],
+          "counts": {
+            "completed": 5,
+            "templateBaseline": 0,
+            "blocked": 0,
+            "unscored": 0
+          },
+          "verdict": "genuine"
+        }
+      ]
+    },
+    {
+      "milestone": "M28",
+      "branch": "m28-benchmark-completion",
+      "commitSha": null,
+      "label": "Claude/Copilot availability (quota / model-credits blocked)",
+      "kind": "availability",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m28/smoke.json",
+        "available": true,
+        "sha256": "7829f37c0097de3dc2969f9a8de0e394c9e4af0b37ceae8bf5d22e6c464c73ff"
+      },
+      "verdict": "evidence-only",
+      "note": "Claude: quota-exhausted (all ten tasks attempted individually, ~6s each, zero timeouts). Copilot: model claude-opus-4.5 unavailable, AI Credits 0."
+    },
+    {
+      "milestone": "M29",
+      "branch": "m29-ai-development-quality",
+      "commitSha": null,
+      "label": "Runtime verification evidence: benchmarks/results/ai-eval/m29/runtime-check",
+      "kind": "runtime-evidence",
+      "artifact": {
+        "location": "benchmarks/results/ai-eval/m29/runtime-check",
+        "available": true,
+        "sha256": "186381d4f9c489461cf18e04e8fd8f9d8ca8f5a29172d3922141fc2453f7d7dd",
+        "fileCount": 3
+      },
+      "verdict": "evidence-only",
+      "note": "Browser behavioral verification (M27 infrastructure)."
+    }
+  ]
+}

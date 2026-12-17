@@ -193,3 +193,81 @@ describe('counter', () => {
   assert.equal(failedCheck.status, 'FAIL');
   assert.equal(failedCheck.evidence.failedAssertion, true);
 });
+
+test('hydration negative control: replaced server descendant is detected', async (t) => {
+  // A source whose client entry rebuilds the container (replacing the marked
+  // server child) must FAIL the adoption check — proving the check detects
+  // replacement rather than passing unconditionally.
+  const replacingSources = [
+    { path: 'app.ts', content: `import { streetui, compile } from 'streetui';\nconst app = streetui.app({ name: 'rebuild' });\napp.page('home', (page) => { page.text('rebuilt'); });\nexport const compiled = compile(app);` },
+    { path: 'main.ts', content: `import { BrowserDOMAdapter, createRenderer } from 'streetui';\nimport { compiled } from './app';\n// Deliberately REPLACES the container content (not hydration): the marked\n// server descendant is destroyed.\nconst container = document.getElementById('app')!;\ncontainer.replaceChildren();\ncreateRenderer({ domAdapter: new BrowserDOMAdapter() }).mount(compiled, container);` },
+    { path: 'server.ts', content: `import { renderToString } from 'streetui/server';\nimport { compiled } from './app';\nconsole.log(\`<div id="app">\${renderToString(compiled)}</div>\`);` }
+  ];
+  const support = await resolveBrowserSupport('chromium');
+  const result = await verifyTaskRuntime({ taskId: '08', sourceFiles: replacingSources, engine: 'chromium', evidenceDir: tempDir(t, 'runtime-negctl-') });
+  if (!support.ok) {
+    assert.equal(result.status, 'BLOCKED');
+    return;
+  }
+  const check = result.checks.find((entry) => entry.id === 'hydration-adopts-markup');
+  assert.equal(check.status, 'FAIL');
+  assert.equal(check.evidence.descendantSameNode, false);
+});
+
+test('hydration descendant identity passes on the real M28 task-08 recording', async (t) => {
+  const { readFileSync } = await import('node:fs');
+  const recordingPath = join(evalDir, '../../benchmarks/results/ai-eval/m28/recordings/m28-codex-skills-baseline-r1.json');
+  if (!existsSync(recordingPath)) t.skip('M28 recordings not present on this machine');
+  const entry = JSON.parse(readFileSync(recordingPath, 'utf8')).tasks.find((task) => task.taskId === '08');
+  const support = await resolveBrowserSupport('chromium');
+  const result = await verifyTaskRuntime({ taskId: '08', sourceFiles: entry.sourceFiles, engine: 'chromium', evidenceDir: tempDir(t, 'runtime-desc-') });
+  if (!support.ok) {
+    assert.equal(result.status, 'BLOCKED');
+    return;
+  }
+  const check = result.checks.find((entry) => entry.id === 'hydration-adopts-markup');
+  assert.equal(check.status, 'PASS', JSON.stringify(check.evidence).slice(0, 400));
+  assert.equal(check.evidence.descendantSameNode, true);
+  assert.equal(check.evidence.descendantAttributeSurvived, true);
+});
+
+test('task-09 semantics: suite-not-collected is FAIL with machine-readable semantics', async (t) => {
+  // A test file that vitest collects but registers no executable suite in.
+  const sources = [
+    { path: 'counter.test.ts', content: `import { describe, it, expect } from 'vitest';
+// Only comments — no registered tests.
+describe('counter', () => {});` }
+  ];
+  const result = await verifyTaskRuntime({ taskId: '09', sourceFiles: sources, engine: 'chromium', evidenceDir: tempDir(t, 'runtime-sem-') });
+  const check = result.checks.find((entry) => entry.id === 'test-runner');
+  const support = await resolveBrowserSupport('chromium');
+  if (!support.ok) {
+    assert.equal(check.evidence.semantics, 'execution-blocked');
+    return;
+  }
+  assert.equal(check.status, 'FAIL');
+  assert.equal(check.evidence.semantics, 'suite-not-collected');
+});
+
+test('task-09 semantics: node:test suites execute via node --test', async (t) => {
+  const sources = [
+    { path: 'counter.test.ts', content: `import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { signal } from 'streetui';
+test('signal set updates value', () => {
+  const count = signal(0);
+  count.set(count.get() + 1);
+  assert.equal(count.get(), 1);
+});` }
+  ];
+  const result = await verifyTaskRuntime({ taskId: '09', sourceFiles: sources, engine: 'chromium' });
+  const check = result.checks.find((entry) => entry.id === 'test-runner');
+  const support = await resolveBrowserSupport('chromium');
+  if (!support.ok) {
+    assert.equal(check.evidence.semantics, 'execution-blocked');
+    return;
+  }
+  assert.equal(check.status, 'PASS', JSON.stringify(check.evidence).slice(0, 500));
+  assert.equal(check.evidence.runner, 'node --test');
+  assert.equal(check.evidence.semantics, 'suite-passed');
+});

@@ -53,7 +53,7 @@ app.page('users', (page) => {
 ### resource() — async data with reactive state
 
 ```typescript
-import { signal, resource } from 'streetui';
+import { derived, resource } from 'streetui';
 
 interface User { id: number; name: string; email: string; }
 
@@ -71,7 +71,7 @@ page.section('user-profile', async (s) => {
   if (loading.get()) {
     s.text('Loading...');
   } else if (error.get()) {
-    s.text(signal.map(error, e => e?.message ?? 'Error'));
+    s.text(derived(() => error.get()?.message ?? 'Error'));
     s.button('Retry', { on: { click: () => reload() } });
   } else if (data.get()) {
     s.heading(data.map(d => d.name), { level: 2 });
@@ -83,6 +83,7 @@ page.section('user-profile', async (s) => {
 ### mutation() — write operations
 
 ```typescript
+// Continuation: assumes a `User` type from your app module.
 import { mutation } from 'streetui';
 
 const updateUser = mutation(async (id: number, patch: Partial<User>) => {
@@ -103,9 +104,10 @@ const handleSave = async () => {
 ### createClient() — typed HTTP client
 
 ```typescript
+// Continuation: assumes a `User` type from your app module.
 import { createClient } from 'streetui';
 
-const api = createClient({ baseURL: '/api' });
+const api = createClient({ baseUrl: '/api' });
 
 // GET
 const users = await api.get<User[]>('/users');
@@ -139,12 +141,15 @@ page.button('Save', {
 
 On the server, call `resource.ensure()` to eagerly load:
 ```typescript
-import { renderToString, readState } from 'streetui/server';
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts) are two
+// separate modules — shown together for brevity. Continuation: assumes
+// `userResource` and `compiled` from your app module.
+import { renderToString, readState, ServerDOMAdapter } from 'streetui/server';
 
 const userData = userResource(42);
 userData.ensure(); // triggers loader synchronously
 const html = renderToString(compiled);
-const serializedState = readState(); // serialize resource state for client
+const initialData = readState(new ServerDOMAdapter(), container); // read the state island for the client
 ```
 
 On the client, seed with `initialData`:
@@ -212,6 +217,10 @@ s.button('Refresh', { on: { click: () => reload() } });
 Without seeding, the client refetches data already loaded on the server. The correct sequence:
 
 ```typescript
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts).
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts) are two
+// separate modules — shown together for brevity. Continuation: assumes
+// `userResource` and `compiled` from your app module.
 // SERVER (src/server.ts)
 import { renderToString, serializeState } from 'streetui/server';
 
@@ -221,7 +230,7 @@ const html = renderToString(compiled);
 const state = serializeState({ users: userRef.data.get() });
 // embed state in HTML
 
-// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating
+// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating. Continuation: assumes `userResource` and `compiled` from your app module.
 import { readState } from 'streetui/server';
 const initialData = readState(domAdapter, container);
 const userRef = userResource({ initialData: initialData.users });

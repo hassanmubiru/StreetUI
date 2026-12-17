@@ -93,9 +93,9 @@ batch(() => {
 import { createStore } from 'streetui';
 
 const user = createStore({ name: 'Alice', age: 30 });
-user.name;          // 'Alice' (property access)
-user.name = 'Bob';  // triggers update
-user.age;           // 30
+user.get('name');          // 'Alice'
+user.set('name', 'Bob');   // triggers update
+user.get('age');           // 30
 ```
 
 ### Reactive bindings in DSL

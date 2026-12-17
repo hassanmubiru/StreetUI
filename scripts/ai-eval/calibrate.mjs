@@ -14,6 +14,7 @@ import { SCORER_V2_VERSION, scoreApiSourcesV2, analyzeTypeScript, classifyBuild,
 import { runCriteria, summarizeCriteria } from './criteria.mjs';
 import { TASK_SET_HASH_SCHEMA, canonicalTaskSetHash, identifyTaskSetHash } from './task-identity.mjs';
 import { codeSources } from './capture.mjs';
+import { sourceChanged } from './harness.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, '../..');
@@ -62,7 +63,7 @@ function templateSourceFingerprint() {
   return hash.digest('base64url');
 }
 
-function sourceChanged(sourceFiles) {
+function recordedSourcesDifferFromTemplate(sourceFiles) {
   const fingerprint = templateSourceFingerprint();
   const hash = createHash('sha256');
   for (const file of [...sourceFiles].sort((a, b) => String(a.path).localeCompare(String(b.path)))) {
@@ -71,8 +72,17 @@ function sourceChanged(sourceFiles) {
   return hash.digest('base64url') !== fingerprint;
 }
 
+// Validity guard, recomputed from sources (M30): M25/M28-era writers could
+// record sourceModified=true for template-identical projects. A recording
+// without code sources falls back to the fingerprint/flag check.
+function effectiveSourceModified(entry, fingerprintCheck) {
+  const hasCode = codeSources(entry.sourceFiles ?? []).length > 0;
+  if (hasCode) return sourceChanged(entry.sourceFiles);
+  return entry.sourceModified ?? fingerprintCheck;
+}
+
 function scoreM22_1(taskId, entry, fingerprintCheck) {
-  const sourceModified = entry.sourceModified ?? fingerprintCheck;
+  const sourceModified = effectiveSourceModified(entry, fingerprintCheck);
   if (!sourceModified) return { api: 0, ts: null, build: null, total: 0, maxScore: 3, sourceModified };
   const api = scoreApiSources(taskId, codeSources(entry.sourceFiles).map((file) => file.content));
   const ts = scoreTypeScript(entry.typecheckResult);
@@ -81,7 +91,7 @@ function scoreM22_1(taskId, entry, fingerprintCheck) {
 }
 
 function scoreM22_2(taskId, entry, fingerprintCheck) {
-  const sourceModified = entry.sourceModified ?? fingerprintCheck;
+  const sourceModified = effectiveSourceModified(entry, fingerprintCheck);
   return scoreTaskV2({ taskId, sourceFiles: entry.sourceFiles ?? [], sourceModified, typecheckResult: entry.typecheckResult, buildResult: entry.buildResult });
 }
 
@@ -184,7 +194,7 @@ async function main() {
       join(opts.out, 'raw', `${checks.label}-raw.json`),
       `${JSON.stringify(recording.tasks.map((task) => ({ taskId: task.taskId, agentResult: task.agentResult, typecheckResult: task.typecheckResult, buildResult: task.buildResult })), null, 2)}\n`
     );
-    const fingerprintCheck = sourceChanged(recording.tasks[0]?.sourceFiles ?? []);
+    const fingerprintCheck = recordedSourcesDifferFromTemplate(recording.tasks[0]?.sourceFiles ?? []);
     const taskRows = [];
     for (const entry of recording.tasks) {
       const taskId = entry.taskId;

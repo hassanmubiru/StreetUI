@@ -17,7 +17,7 @@ description: Teach agents to implement navigation in StreetUI using createRouter
 StreetUI routing is signal-based: `createRouter()` returns a `Router` with a reactive `currentRoute` signal. `mountRouter()` connects the router to a DOM shell (with `<router-outlet>`). Navigation is via `router.navigate()`. Routes are defined as a typed array of `RouteDefinition` objects.
 
 ```typescript
-import { createRouter, mountRouter, routerOutlet } from 'streetui';
+import { createRouter, derived, mountRouter, routerOutlet } from 'streetui';
 ```
 
 ## Ground Rules
@@ -48,7 +48,7 @@ const router = createRouter({
 ### 2. Add router-outlet to your app description
 
 ```typescript
-import { routerOutlet } from 'streetui';
+import { streetui, routerOutlet } from 'streetui';
 
 const app = streetui.app({ name: 'routed-app' });
 app.page('app', (page) => {
@@ -56,18 +56,17 @@ app.page('app', (page) => {
     s.link('Home', { href: '/' });
     s.link('About', { href: '/about' });
   });
-  page.routerOutlet({ router });  // renders matched route here
+  routerOutlet(page);  // renders matched route here
 });
 ```
 
 ### 3. Mount the router
 
 ```typescript
-import { createRenderer } from 'streetui';
-import { compiled } from './app';
+import { mountRouter } from 'streetui';
+import { router } from './router';
 
-const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
-mountRouter(renderer, compiled, document.getElementById('app')!);
+mountRouter(router, { container: document.getElementById('app')! });
 ```
 
 ### Navigation
@@ -97,7 +96,7 @@ s.link('About', {
 app.page('user', (page) => {
   // matched.params.id is available on the current route
   const userId = derived(() => router.currentRoute.get().params['id']);
-  page.heading(signal.map(userId, id => `User ${id}`), { level: 1 });
+  page.heading(derived(() => `User ${userId.get()}`), { level: 1 });
 });
 ```
 
@@ -105,7 +104,7 @@ app.page('user', (page) => {
 
 ```typescript
 const router = createRouter({
-  routes: [...],
+  routes: [], // add your routes
   notFound: {
     path: '*',
     builder: (page) => {
@@ -144,7 +143,7 @@ import { createRouter, createBrowserHistory } from 'streetui';
 
 const router = createRouter({
   history: createBrowserHistory(),   // ← required for real URL navigation
-  routes: [ ... ],
+  routes: [], // add your routes
 });
 ```
 

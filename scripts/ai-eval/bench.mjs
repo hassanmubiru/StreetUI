@@ -4,6 +4,7 @@ import { join, dirname, resolve, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scoreApiSources, scoreTypeScript, scoreBuild } from './scorer.mjs';
 import { codeSources } from './capture.mjs';
+import { sourceChanged } from './harness.mjs';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -110,7 +111,13 @@ export function summarizeRecordings(recordings, calibration = null) {
         taskRows.push({ agent: agentId, condition, model, taskId: task.taskId, status: 'agent-blocked', blockedReason: task.agentResult.blockedReason, file: rec.file });
         continue;
       }
-      const modified = task.sourceModified !== false;
+      // Validity guard, recomputed from the captured sources rather than
+      // trusting the recorded flag: M25/M28-era writers could record
+      // sourceModified=true for template-identical projects (the harness bug
+      // fixed in M30). A recording without sources falls back to the flag.
+      const modified = (task.sourceFiles ?? []).some((file) => /\.(ts|tsx|js|jsx)$/.test(file?.path ?? ''))
+        ? sourceChanged(task.sourceFiles)
+        : task.sourceModified !== false;
       // Prefer a stored scoreResult (rescored recordings carry one); otherwise
       // re-derive with the frozen m22-1 rules from the stored evidence.
       const score = task.scoreResult

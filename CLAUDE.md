@@ -84,7 +84,7 @@ app.page('dashboard', (page) => {
 ### Reusable component with `component()`
 
 ```typescript
-import { component } from 'streetui';
+import { component, type Signal } from 'streetui';
 
 interface CardProps {
   title: Signal<string>;
@@ -195,15 +195,36 @@ import { resource, mutation, createClient } from 'streetui';
 
 - Resources are created with a **loader function** — not a promise directly. The loader is called lazily when the resource is first read.
 - `resource()` state is: `{ data, loading, error, reload }` — all are signals.
+- `resource.data` is a **`Signal<T | undefined>`** — read it with `.get()` in component logic or bind it directly in the DSL (e.g. `.text(data.map(d => d?.name ?? ''))`).
 - Use `readState()` on the server to serialize resource state; seed resources on the client with `initialData`.
 - **Never** fetch data during `streetui.app()` setup — use `resource()` or `effect()` in a mounted component.
 
 ## Step-by-Step
 
+### resource() placement — inside components, not app setup
+
+Always create `resource()` calls inside a component or page section callback. Creating them during `streetui.app()` setup (top-level, before any component scope) causes them to fire before the DOM is ready and before component lifecycle events have run.
+
+```typescript
+// ✗ WRONG — resource created during app setup
+const app = streetui.app({ name: 'my-app' });
+const usersResource = resource<User[]>(fetchUsers); // too early!
+app.page('users', (page) => { /* ... */ });
+
+// ✓ CORRECT — resource created inside the page (mount-time scope)
+const app = streetui.app({ name: 'my-app' });
+app.page('users', (page) => {
+  const usersResource = resource<User[]>(fetchUsers); // correct placement
+  const { data, loading, error, reload } = usersResource();
+  page.text(loading.map(l => l ? 'Loading...' : ''));
+  page.text(data.map(d => d?.map(u => u.name).join(', ') ?? ''));
+});
+```
+
 ### resource() — async data with reactive state
 
 ```typescript
-import { signal, resource } from 'streetui';
+import { derived, resource } from 'streetui';
 
 interface User { id: number; name: string; email: string; }
 
@@ -221,7 +242,7 @@ page.section('user-profile', async (s) => {
   if (loading.get()) {
     s.text('Loading...');
   } else if (error.get()) {
-    s.text(signal.map(error, e => e?.message ?? 'Error'));
+    s.text(derived(() => error.get()?.message ?? 'Error'));
     s.button('Retry', { on: { click: () => reload() } });
   } else if (data.get()) {
     s.heading(data.map(d => d.name), { level: 2 });
@@ -233,6 +254,7 @@ page.section('user-profile', async (s) => {
 ### mutation() — write operations
 
 ```typescript
+// Continuation: assumes a `User` type from your app module.
 import { mutation } from 'streetui';
 
 const updateUser = mutation(async (id: number, patch: Partial<User>) => {
@@ -253,9 +275,10 @@ const handleSave = async () => {
 ### createClient() — typed HTTP client
 
 ```typescript
+// Continuation: assumes a `User` type from your app module.
 import { createClient } from 'streetui';
 
-const api = createClient({ baseURL: '/api' });
+const api = createClient({ baseUrl: '/api' });
 
 // GET
 const users = await api.get<User[]>('/users');
@@ -289,12 +312,15 @@ page.button('Save', {
 
 On the server, call `resource.ensure()` to eagerly load:
 ```typescript
-import { renderToString, readState } from 'streetui/server';
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts) are two
+// separate modules — shown together for brevity. Continuation: assumes
+// `userResource` and `compiled` from your app module.
+import { renderToString, readState, ServerDOMAdapter } from 'streetui/server';
 
 const userData = userResource(42);
 userData.ensure(); // triggers loader synchronously
 const html = renderToString(compiled);
-const serializedState = readState(); // serialize resource state for client
+const initialData = readState(new ServerDOMAdapter(), container); // read the state island for the client
 ```
 
 On the client, seed with `initialData`:
@@ -362,6 +388,10 @@ s.button('Refresh', { on: { click: () => reload() } });
 Without seeding, the client refetches data already loaded on the server. The correct sequence:
 
 ```typescript
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts).
+// Multi-file example: SERVER (src/server.ts) and CLIENT (src/main.ts) are two
+// separate modules — shown together for brevity. Continuation: assumes
+// `userResource` and `compiled` from your app module.
 // SERVER (src/server.ts)
 import { renderToString, serializeState } from 'streetui/server';
 
@@ -371,7 +401,7 @@ const html = renderToString(compiled);
 const state = serializeState({ users: userRef.data.get() });
 // embed state in HTML
 
-// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating
+// CLIENT (src/main.ts) — read state BEFORE mounting/hydrating. Continuation: assumes `userResource` and `compiled` from your app module.
 import { readState } from 'streetui/server';
 const initialData = readState(domAdapter, container);
 const userRef = userResource({ initialData: initialData.users });
@@ -484,7 +514,7 @@ Call `readState()` **before** mounting — mounting removes surplus container ch
 StreetUI forms are built with `createForm()` and are fully reactive — every piece of form state (`values`, `errors`, `touched`, `dirty`, `valid`, `submitting`) is a signal. Field values bind to `Signal<string>` or typed signals; the renderer handles the two-way binding.
 
 ```typescript
-import { createForm, required, email, minLength } from 'streetui';
+import { createForm, derived, required, email, minLength } from 'streetui';
 ```
 
 Named TypeScript interfaces are used for form models — **not** index signatures (StreetUI's type system uses structural types, not index signatures).
@@ -542,19 +572,19 @@ app.page('contact', (page) => {
       l.input({ bind: form.field('name').value, id: 'name' });
     });
     // Show error if any
-    s.text(signal.map(form.errors, e => e.name ?? ''));
+    s.text(derived(() => form.errors.get().name ?? ''));
 
     // Email field
     s.label('Email', (l) => {
       l.input({ type: 'email', bind: form.field('email').value, id: 'email' });
     });
-    s.text(signal.map(form.errors, e => e.email ?? ''));
+    s.text(derived(() => form.errors.get().email ?? ''));
 
     // Message textarea
     s.label('Message', (l) => {
       l.textarea({ bind: form.field('message').value, id: 'message', rows: 4 });
     });
-    s.text(signal.map(form.errors, e => e.message ?? ''));
+    s.text(derived(() => form.errors.get().message ?? ''));
 
     // Submit button (disabled while submitting or invalid)
     const canSubmit = derived(() => form.valid.get() && !form.submitting.get());
@@ -569,13 +599,16 @@ app.page('contact', (page) => {
 
 ### 4. Async validation
 
+Async validators are functions with signature `(value: string) => Promise<string | undefined>`. Return a string as the error message; return `undefined` to indicate the field is valid:
+
 ```typescript
 const form = createForm<{ username: string }>({
   initialValues: { username: '' },
   validators: {
     username: [
       required(),
-      async (value) => {
+      // Async validator: return string = error, undefined = valid
+      async (value): Promise<string | undefined> => {
         const exists = await checkUsernameAvailable(value);
         return exists ? 'Username taken' : undefined;
       },
@@ -906,9 +939,9 @@ batch(() => {
 import { createStore } from 'streetui';
 
 const user = createStore({ name: 'Alice', age: 30 });
-user.name;          // 'Alice' (property access)
-user.name = 'Bob';  // triggers update
-user.age;           // 30
+user.get('name');          // 'Alice'
+user.set('name', 'Bob');   // triggers update
+user.get('age');           // 30
 ```
 
 ### Reactive bindings in DSL
@@ -982,7 +1015,7 @@ page.input({ bind: mySignal, placeholder: 'Type here' });
 StreetUI routing is signal-based: `createRouter()` returns a `Router` with a reactive `currentRoute` signal. `mountRouter()` connects the router to a DOM shell (with `<router-outlet>`). Navigation is via `router.navigate()`. Routes are defined as a typed array of `RouteDefinition` objects.
 
 ```typescript
-import { createRouter, mountRouter, routerOutlet } from 'streetui';
+import { createRouter, derived, mountRouter, routerOutlet } from 'streetui';
 ```
 
 ## Ground Rules
@@ -992,6 +1025,7 @@ import { createRouter, mountRouter, routerOutlet } from 'streetui';
 - `router.navigate()` is preferred over `window.history.pushState()` — it goes through the router.
 - Route parameters are available via `match.params` after matching.
 - **Never** import from `@streetui/router` directly — use the `streetui` barrel.
+- `routerOutlet()` is a **DSL function that returns a builder node** — it is not an HTML element and cannot be used as a component or JSX tag.
 
 ## Step-by-Step
 
@@ -1012,7 +1046,7 @@ const router = createRouter({
 ### 2. Add router-outlet to your app description
 
 ```typescript
-import { routerOutlet } from 'streetui';
+import { streetui, routerOutlet } from 'streetui';
 
 const app = streetui.app({ name: 'routed-app' });
 app.page('app', (page) => {
@@ -1020,18 +1054,17 @@ app.page('app', (page) => {
     s.link('Home', { href: '/' });
     s.link('About', { href: '/about' });
   });
-  page.routerOutlet({ router });  // renders matched route here
+  routerOutlet(page);  // renders matched route here
 });
 ```
 
 ### 3. Mount the router
 
 ```typescript
-import { createRenderer } from 'streetui';
-import { compiled } from './app';
+import { mountRouter } from 'streetui';
+import { router } from './router';
 
-const renderer = createRenderer({ domAdapter: new BrowserDOMAdapter() });
-mountRouter(renderer, compiled, document.getElementById('app')!);
+mountRouter(router, { container: document.getElementById('app')! });
 ```
 
 ### Navigation
@@ -1061,7 +1094,7 @@ s.link('About', {
 app.page('user', (page) => {
   // matched.params.id is available on the current route
   const userId = derived(() => router.currentRoute.get().params['id']);
-  page.heading(signal.map(userId, id => `User ${id}`), { level: 1 });
+  page.heading(derived(() => `User ${userId.get()}`), { level: 1 });
 });
 ```
 
@@ -1069,7 +1102,7 @@ app.page('user', (page) => {
 
 ```typescript
 const router = createRouter({
-  routes: [...],
+  routes: [], // add your routes
   notFound: {
     path: '*',
     builder: (page) => {
@@ -1108,7 +1141,7 @@ import { createRouter, createBrowserHistory } from 'streetui';
 
 const router = createRouter({
   history: createBrowserHistory(),   // ← required for real URL navigation
-  routes: [ ... ],
+  routes: [], // add your routes
 });
 ```
 
@@ -1172,9 +1205,12 @@ Trigger `router.back()` in a click handler, never during description constructio
 StreetUI uses the **same renderer pipeline** on server and client — no second SSR-specific renderer. The server renders with a `ServerDOMAdapter` (in-memory tree); the client hydrates against real DOM with `hydrate()`. Styles are managed process-wide: `renderStyles()` emits a single `<style data-streetui-css>` block; `adoptServerStyles()` reads server-emitted identity keys to seed the client registry.
 
 ```typescript
-import { renderToString, renderStyles, serializeState, readState, adoptServerStyles, hydrate } from 'streetui';
-// or from streetui/server:
-import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from 'streetui/server';
+// Server entry points import from streetui/server:
+import { renderToString, renderStyles, serializeState, readState, ServerDOMAdapter } from 'streetui/server';
+// adoptServerStyles is browser-side — import it from the main streetui entry:
+import { adoptServerStyles } from 'streetui';
+// Client hydration is a renderer method — no free-function `hydrate` export:
+//   createRenderer({ domAdapter }).hydrate(compiled, container)
 ```
 
 ## Ground Rules
@@ -1390,16 +1426,13 @@ page.heading('Title', {
 import { createThemeTokens } from 'streetui';
 
 const theme = createThemeTokens({
-  primary: '#0070f3',
-  secondary: '#6b7280',
-  spacing: {
-    small: '0.5rem',
-    medium: '1rem',
-    large: '2rem',
+  light: {
+    color: { primary: '#0070f3', secondary: '#6b7280' },
+    space: { small: '0.5rem', medium: '1rem', large: '2rem' },
+    radius: { md: '4px' },
   },
-  borderRadius: '4px',
 });
-// tokens.primary, tokens.spacing.small, etc. — use throughout style() calls
+// theme.token('color.primary'), theme.token('space.small') — use throughout style() calls
 ```
 
 ### Multiple style classes with cx()
@@ -1515,7 +1548,7 @@ import { render, findByRole, waitFor, renderServerThenHydrate } from 'streetui/t
 
 ```typescript
 import { render } from 'streetui/testing';
-import { streetui, compile } from 'streetui';
+import { streetui } from 'streetui';
 
 test('renders a heading', () => {
   const app = streetui.app({ name: 'test' });
@@ -1523,7 +1556,7 @@ test('renders a heading', () => {
     p.heading('Hello', { level: 1 });
   });
 
-  const result = render(compile(app));
+  const result = render(app);
 
   const heading = result.getByTag('h1');
   expect(heading.textContent).toBe('Hello');
@@ -1535,10 +1568,11 @@ test('renders a heading', () => {
 ### Using renderOnce() for auto-cleanup
 
 ```typescript
-import { renderOnce } from 'streetui/testing';
+import { renderOnce, waitFor } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 test('button click increments counter', async () => {
-  await renderOnce(compile(app), async (result) => {
+  await renderOnce(app, async (result) => {
     const btn = result.getByTag('button');
     btn.click();
     await waitFor(() => result.getByText('Count: 1'));
@@ -1549,10 +1583,11 @@ test('button click increments counter', async () => {
 ### findByRole() — ARIA role queries
 
 ```typescript
-import { findByRole } from 'streetui/testing';
+import { findByRole, render } from 'streetui/testing';
 
+// Continuation: assumes `formApp` from your app module.
 test('form has submit button', () => {
-  const result = render(compile(formApp));
+  const result = render(formApp);
 
   const submitBtn = findByRole(result.container, 'button', { name: 'Submit' });
   expect(submitBtn).toBeTruthy();
@@ -1564,10 +1599,11 @@ test('form has submit button', () => {
 ### waitFor() — async assertions
 
 ```typescript
-import { waitFor } from 'streetui/testing';
+import { waitFor, render } from 'streetui/testing';
 
+// Continuation: assumes `userApp` from your app module.
 test('displays loaded user name', async () => {
-  const result = render(compile(userApp));
+  const result = render(userApp);
 
   await waitFor(() => {
     const name = result.getByText('Alice');
@@ -1583,6 +1619,7 @@ test('displays loaded user name', async () => {
 ```typescript
 import { renderServerThenHydrate } from 'streetui/testing';
 
+// Continuation: assumes `buildApp` — your factory returning the StreetApp.
 test('SSR output matches hydration', () => {
   const result = renderServerThenHydrate(() => buildApp());
 
@@ -1596,10 +1633,11 @@ test('SSR output matches hydration', () => {
 ### flushUpdates() — force pending scheduler work
 
 ```typescript
-import { flushUpdates } from 'streetui/testing';
+import { flushUpdates, render } from 'streetui/testing';
 
+// Continuation: assumes `app` (with a `countSignal`) from your app module.
 test('signal update reflects in DOM', async () => {
-  const result = render(compile(app));
+  const result = render(app);
 
   countSignal.set(42);
   await flushUpdates();
@@ -1612,10 +1650,12 @@ test('signal update reflects in DOM', async () => {
 ### Testing interactive components
 
 ```typescript
-import { pressKey, focus, blur } from 'streetui/testing';
+import { pressKey, focus, blur, render } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 test('Escape closes dialog', async () => {
-  const result = render(compile(dialogApp));
+  // Continuation: assumes `dialogApp` from your app module.
+  const result = render(dialogApp);
 
   const dialog = findByRole(result.container, 'dialog');
   expect(dialog).toBeTruthy();
@@ -1672,7 +1712,7 @@ import { render } from 'streetui/testing';
 
 describe('counter', () => {
   it('renders at zero', () => {
-    const result = render(compile(app));
+    const result = render(app);
     expect(result.getByText('0')).toBeTruthy();
     result.unmount();
   });
@@ -1686,6 +1726,7 @@ describe('counter', () => {
 ```typescript
 import { findByRole } from 'streetui/testing';
 
+// Continuation: assumes `result` (a RenderResult) from the previous example.
 // ✓ correct usage
 const btn = findByRole(result.container, 'button', { name: 'Submit' });
 expect(btn).toBeTruthy();
@@ -1696,10 +1737,11 @@ expect(btn).toBeTruthy();
 DOM patches are batched. After a signal change in a test, await `flushUpdates()` before asserting:
 
 ```typescript
-import { flushUpdates } from 'streetui/testing';
+import { flushUpdates, render } from 'streetui/testing';
 
+// Continuation: assumes `app` from your app module.
 it('increments counter', async () => {
-  const result = render(compile(app));
+  const result = render(app);
 
   const btn = result.getByTag('button');
   btn.click();

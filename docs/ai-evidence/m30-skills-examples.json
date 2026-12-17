@@ -1,0 +1,722 @@
+{
+  "schema": "streetui-m30-skills-examples/v1",
+  "generatedAt": "2026-12-17T02:53:12.975Z",
+  "note": "Examples are compiled against workspace sources with strict TypeScript; they are not executed. Obsolete-API detection flags removed or mis-signatured calls.",
+  "totals": {
+    "examples": 76,
+    "standalone": 21,
+    "contextual": 55,
+    "passed": 21,
+    "failed": 0,
+    "obsolete": 0
+  },
+  "skills": [
+    {
+      "skill": "streetui-components",
+      "total": 5,
+      "standalone": 2,
+      "contextual": 3,
+      "passed": 2,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 41,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 55,
+          "file": "example-02.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 68,
+          "file": "example-03.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 4,
+          "line": 87,
+          "file": "example-04.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 5,
+          "line": 118,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-reactivity",
+      "total": 8,
+      "standalone": 6,
+      "contextual": 2,
+      "passed": 6,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 22,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 39,
+          "file": "example-02.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 3,
+          "line": 50,
+          "file": "example-03.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 4,
+          "line": 64,
+          "file": "example-04.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 5,
+          "line": 77,
+          "file": "example-05.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 6,
+          "line": 93,
+          "file": "example-06.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 7,
+          "line": 106,
+          "file": "example-07.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 8,
+          "line": 119,
+          "file": "example-08.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-ssr-hydration",
+      "total": 7,
+      "standalone": 3,
+      "contextual": 4,
+      "passed": 3,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 41,
+          "file": "example-02.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 70,
+          "file": "example-03.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 4,
+          "line": 92,
+          "file": "example-04.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 5,
+          "line": 103,
+          "file": "example-05.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 6,
+          "line": 116,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 147,
+          "file": "example-07.ts",
+          "kind": "demonstration",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-testing",
+      "total": 11,
+      "standalone": 2,
+      "contextual": 9,
+      "passed": 2,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 37,
+          "file": "example-02.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 3,
+          "line": 58,
+          "file": "example-03.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 4,
+          "line": 73,
+          "file": "example-04.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 5,
+          "line": 89,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 6,
+          "line": 107,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 123,
+          "file": "example-07.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 8,
+          "line": 140,
+          "file": "example-08.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 9,
+          "line": 191,
+          "file": "example-09.ts",
+          "kind": "demonstration",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 10,
+          "line": 214,
+          "file": "example-10.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 11,
+          "line": 227,
+          "file": "example-11.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-data",
+      "total": 15,
+      "standalone": 1,
+      "contextual": 14,
+      "passed": 1,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 38,
+          "file": "example-02.ts",
+          "kind": "demonstration",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 56,
+          "file": "example-03.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 4,
+          "line": 86,
+          "file": "example-04.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 5,
+          "line": 107,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 6,
+          "line": 122,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 144,
+          "file": "example-07.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 8,
+          "line": 157,
+          "file": "example-08.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 9,
+          "line": 182,
+          "file": "example-09.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 10,
+          "line": 211,
+          "file": "example-10.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 11,
+          "line": 220,
+          "file": "example-11.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 12,
+          "line": 245,
+          "file": "example-12.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 13,
+          "line": 264,
+          "file": "example-13.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 14,
+          "line": 285,
+          "file": "example-14.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 15,
+          "line": 304,
+          "file": "example-15.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-forms",
+      "total": 9,
+      "standalone": 1,
+      "contextual": 8,
+      "passed": 1,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 38,
+          "file": "example-02.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 48,
+          "file": "example-03.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 4,
+          "line": 71,
+          "file": "example-04.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 5,
+          "line": 108,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 6,
+          "line": 144,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 175,
+          "file": "example-07.ts",
+          "kind": "demonstration",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 8,
+          "line": 189,
+          "file": "example-08.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 9,
+          "line": 209,
+          "file": "example-09.ts",
+          "kind": "demonstration",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-routing",
+      "total": 11,
+      "standalone": 3,
+      "contextual": 8,
+      "passed": 3,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 37,
+          "file": "example-02.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 51,
+          "file": "example-03.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 4,
+          "line": 66,
+          "file": "example-04.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 5,
+          "line": 75,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 6,
+          "line": 84,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 96,
+          "file": "example-07.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 8,
+          "line": 106,
+          "file": "example-08.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 9,
+          "line": 142,
+          "file": "example-09.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 10,
+          "line": 157,
+          "file": "example-10.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 11,
+          "line": 176,
+          "file": "example-11.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-styling",
+      "total": 7,
+      "standalone": 2,
+      "contextual": 5,
+      "passed": 2,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 20,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 35,
+          "file": "example-02.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 52,
+          "file": "example-03.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 4,
+          "line": 68,
+          "file": "example-04.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 5,
+          "line": 83,
+          "file": "example-05.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 6,
+          "line": 99,
+          "file": "example-06.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 7,
+          "line": 117,
+          "file": "example-07.ts",
+          "kind": "contextual",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    },
+    {
+      "skill": "streetui-getting-started",
+      "total": 3,
+      "standalone": 1,
+      "contextual": 2,
+      "passed": 1,
+      "failed": 0,
+      "obsolete": 0,
+      "examples": [
+        {
+          "index": 1,
+          "line": 58,
+          "file": "example-01.ts",
+          "kind": "standalone",
+          "obsoleteApis": [],
+          "compile": "pass"
+        },
+        {
+          "index": 2,
+          "line": 71,
+          "file": "example-02.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        },
+        {
+          "index": 3,
+          "line": 81,
+          "file": "example-03.ts",
+          "kind": "multi-file",
+          "obsoleteApis": [],
+          "compile": "skipped-contextual"
+        }
+      ]
+    }
+  ]
+}
