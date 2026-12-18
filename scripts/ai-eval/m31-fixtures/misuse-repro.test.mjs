@@ -12,11 +12,10 @@
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { Window } from '../../../packages/testing/node_modules/happy-dom/lib/index.js';
 
 import { streetui } from '../../../packages/dsl/dist/index.js';
 import { signal, derived, effect, resource } from '../../../packages/state/dist/index.js';
-import { createThemeTokens, tokens } from '../../../packages/core/dist/index.js';
+import { createThemeTokens } from '../../../packages/core/dist/index.js';
 import { createForm, required } from '../../../packages/forms/dist/index.js';
 import { createRouter, createMemoryHistory } from '../../../packages/router/dist/index.js';
 import { adoptServerStyles, readState, createRenderer } from '../../../packages/renderer/dist/index.js';
@@ -97,10 +96,11 @@ test('F6 form.errors values are strings — .join on a field error throws', asyn
   assert.match(error.message, /\.join is not a function/);
 });
 
-test('F7 adoptServerStyles expects a DOMAdapter — an Element yields "dom.head is not a function"', () => {
-  const window = new Window();
-  const container = window.document.createElement('div');
-  const error = catchError(() => adoptServerStyles(container, null));
+test('F7 adoptServerStyles expects a DOMAdapter — a non-adapter yields "dom.head is not a function"', () => {
+  // The recorded misuse (M28 r2 task-08) passed a real DOM Element; any object
+  // without a head() method produces the identical crash the recordings show.
+  const notAnAdapter = {};
+  const error = catchError(() => adoptServerStyles(notAnAdapter, null));
   assert.ok(error instanceof TypeError, `expected TypeError, got ${String(error)}`);
   assert.match(error.message, /dom\.head is not a function/);
 });
