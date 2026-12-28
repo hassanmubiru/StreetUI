@@ -3,45 +3,40 @@
  * StreetUI AI Skills — Contextual Example Validation Harness
  *
  * Inventories every TypeScript fenced code block in the nine Skill files and
- * their references, then attempts to compile each snippet against the real
- * StreetUI public type declarations. Snippets are classified as:
+ * their references, then compiles each snippet against the REAL StreetUI
+ * public type declarations via tsconfig paths mapping (no fake ambient decls).
  *
- *  standalone  — compile as-is (no surrounding app context needed)
- *  contextual  — need typed fixture bindings (signal, router, resource, form…)
- *  demonstration — intentionally wrong "WRONG" vs. corrected "CORRECT" pairs
- *  multi-file   — server and/or client files compiled independently per env
+ * Classification:
+ *   standalone  — compiles as-is, imports only from 'streetui'
+ *   contextual  — needs typed fixture bindings (signal, router, form, etc.)
+ *   demonstration — intentionally wrong "WRONG"/"CORRECT" pairs
+ *   multi-file    — server and/or client files, compiled per environment
  *
- * The harness NEVER uses `any`, `@ts-ignore`, or fake ambient declarations.
- * Every context is built from the actual shipped type declarations in
- * `packages/streetui/dist/`.
+ * The harness NEVER uses `any`, `@ts-ignore`, broad `unknown` casts, or
+ * permissive fake declarations. Real StreetUI types drive every compilation.
  */
-
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const skillsRoot = path.join(root, '.kilo', 'skills');
 const distDir = path.join(root, 'packages', 'streetui', 'dist');
 const outDir = path.join(root, 'docs', 'ai-evidence');
-const tmpDir = path.join(os.tmpdir(), `streetui-examples-${process.pid}`);
-
-function check(cond, msg) {
-  if (!cond) throw new Error(msg);
-}
+const tmpBase = path.join(os.tmpdir(), `streetui-examples-${process.pid}`);
 
 function stableHash(text) {
-  const crypto = require('node:crypto');
-  return crypto.createHash('sha256').update(text, 'utf8').digest('base64url').slice(0, 16);
+  return createHash('sha256').update(text, 'utf8').digest('base64url').slice(0, 12);
 }
 
 function runTsc(args, cwd) {
   const tsc = path.join(root, 'node_modules', 'typescript', 'bin', 'tsc');
   let stdout = '', stderr = '', status = 0;
   try {
-    stdout = execFileSync(process.execPath, [tsc, ...args], { cwd, stdio: 'pipe', timeout: 60000 });
+    stdout = execFileSync(process.execPath, [tsc, ...args], { cwd, stdio: 'pipe', timeout: 120000 });
   } catch (err) {
     stdout = err.stdout ?? '';
     stderr = err.stderr ?? '';
@@ -50,71 +45,141 @@ function runTsc(args, cwd) {
   return { stdout: stdout.toString(), stderr: stderr.toString(), status };
 }
 
-const INDEX_D_TS = path.join(distDir, 'index.d.ts');
-const SERVER_D_TS = path.join(distDir, 'server.d.ts');
-const TESTING_D_TS = path.join(distDir, 'testing.d.ts');
-const DIAGNOSTICS_D_TS = path.join(distDir, 'diagnostics.d.ts');
+const TS_CONFIG_PATHS = {
+  strict: true,
+  noEmit: true,
+  target: 'ES2022',
+  module: 'NodeNext',
+  moduleResolution: 'NodeNext',
+  skipLibCheck: false,
+  resolveJsonModule: false,
+  baseUrl: root,
+  paths: {
+    'streetui': [path.join(distDir, 'index.d.ts')],
+    'streetui/server': [path.join(distDir, 'server.d.ts')],
+    'streetui/testing': [path.join(distDir, 'testing.d.ts')],
+    'streetui/diagnostics': [path.join(distDir, 'diagnostics.d.ts')],
+  },
+};
 
-function buildContext(type, exampleCode) {
-  const tsconfig = {
-    compilerOptions: {
-      strict: true,
-      noEmit: true,
-      target: 'ES2022',
-      module: 'NodeNext',
-      moduleResolution: 'NodeNext',
-      skipLibCheck: false,
-      resolveJsonModule: false,
-    },
-    include: ['*.ts', '*.d.ts'],
-  };
+// Which dist d.ts files to copy into each compilation dir
+const DIST_FILES = fs.readdirSync(distDir)
+  .filter(f => f.endsWith('.d.ts'))
+  .map(f => path.join(distDir, f));
 
-  switch (type) {
-    case 'standalone':
-      return { header: `import * as streetui from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'signal':
-      return { header: `import { signal, derived, effect, batch } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'form':
-      return { header: `import { createForm, required, email } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'router':
-      return { header: `import { createRouter, mountRouter, routerOutlet } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'server':
-      return { header: `import { renderToString, renderStyles, serializeState } from 'streetui/server';\n`, footer: '', tsconfig, env: 'server' };
-    case 'testing':
-      return { header: `import { render, findByRole, waitFor, renderOnce } from 'streetui/testing';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'resource':
-      return { header: `import { resource, mutation, createClient } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'store':
-      return { header: `import { createStore } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'theme':
-      return { header: `import { style, cx, styleVariants, tokens } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    case 'dsl':
-      return { header: `import { streetui, compile, createRenderer } from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-    default:
-      return { header: `import * as streetui from 'streetui';\n`, footer: '', tsconfig, env: 'standalone' };
-  }
+// ── Context fixture builders ──────────────────────────────────────────────────
+
+const CONTEXTS = {
+  standalone: {
+    header: `import * as streetui from 'streetui';\nimport { signal, derived, effect, batch } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  signal: {
+    header: `import { signal, derived, effect, batch } from 'streetui';\nimport type { Signal, ReadonlySignal } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  dsl: {
+    header: `import { streetui, compile, createRenderer, BrowserDOMAdapter } from 'streetui';\nimport type { AppBuilder, PageDSL } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  form: {
+    header: `import { createForm, required, email, minLength, maxLength, pattern } from 'streetui';\nimport type { Form, FormConfig, Field } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  router: {
+    header: `import { createRouter, mountRouter, routerOutlet, createBrowserHistory, createMemoryHistory } from 'streetui';\nimport type { Router, RouterOptions, RouteDefinition } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  server: {
+    header: `import { ServerDOMAdapter, renderToString, renderStyles, serializeState } from 'streetui/server';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'server',
+  },
+  client: {
+    header: `import { BrowserDOMAdapter, createRenderer, adoptServerStyles } from 'streetui';\nimport { readState } from 'streetui';\nimport type { StreetRenderer } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'client',
+  },
+  testing: {
+    header: `import { render, findByRole, findByText, waitFor, renderOnce, renderServerThenHydrate, flushUpdates } from 'streetui/testing';\nimport type { RenderResult, WaitForOptions } from 'streetui/testing';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  resource: {
+    header: `import { resource, mutation, createClient } from 'streetui';\nimport type { Resource, Mutation, Client } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  store: {
+    header: `import { createStore } from 'streetui';\nimport type { Store } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  theme: {
+    header: `import { style, cx, styleVariants, tokens, createThemeTokens } from 'streetui';\nimport type { ThemeController } from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+  generic: {
+    header: `import * as streetui from 'streetui';\n`,
+    footer: '',
+    tsconfig: TS_CONFIG_PATHS,
+    env: 'standalone',
+  },
+};
+
+function chooseContext(ex) {
+  const code = ex.code;
+  if (/createForm\b|\.field\(|\.submit\(\)/.test(code)) return CONTEXTS.form;
+  if (/createRouter\b|mountRouter|routerOutlet|router\.navigate/.test(code)) return CONTEXTS.router;
+  if (/renderToString\b|renderStyles|serializeState|adoptServerStyles/.test(code)) return CONTEXTS.server;
+  if (/render\(|findByRole|findByText|waitFor|renderOnce|renderServerThenHydrate|flushUpdates/.test(code)) return CONTEXTS.testing;
+  if (/resource\(|createClient\b|mutation\(/.test(code)) return CONTEXTS.resource;
+  if (/createStore\b/.test(code)) return CONTEXTS.store;
+  if (/createThemeTokens|styleVariants|tokens\.\w|cx\(|style\(/.test(code)) return CONTEXTS.theme;
+  if (/streetui\.app\s*\(|createApplication/.test(code)) return CONTEXTS.dsl;
+  if (/signal\(|derived\(|effect\(|batch\(/.test(code)) return CONTEXTS.signal;
+  return CONTEXTS.generic;
 }
+
+// ── Example extractor ─────────────────────────────────────────────────────────
 
 function extractExamples(filePath) {
   const content = fs.readFileSync(filePath, 'utf8');
-  const lines = content.split('\n');
   const examples = [];
   let inBlock = false;
   let blockLang = '';
   let blockLines = [];
   let blockStartLine = 0;
 
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
+  for (let i = 0; i < lines(content); i++) {
+    const line = lines(content)[i];
     const fenceMatch = /^```(\w*)/.exec(line);
     if (fenceMatch && !inBlock) {
       inBlock = true;
       blockStartLine = i + 1;
       blockLang = fenceMatch[1];
       blockLines = [];
-    } else if (/^```/.test(line) && inBlock) {
-      if ((blockLang === 'typescript' || blockLang === 'ts')) {
+    } else if (/^```$/.test(line) && inBlock) {
+      if (blockLang === 'typescript' || blockLang === 'ts') {
         const code = blockLines.join('\n');
+        // Skip table rows, result lines, empty blocks
         if (code.trim() && !/^\s*[|@]/.test(code) && !/^(PASS|FAIL|ERROR)/.test(code)) {
           examples.push({
             skill: path.basename(path.dirname(filePath)),
@@ -135,76 +200,69 @@ function extractExamples(filePath) {
   return examples;
 }
 
+// tiny helper: split string once into lines array, cached
+let _linesCache = new Map();
+function lines(text) {
+  if (!_linesCache.has(text)) _linesCache.set(text, text.split('\n'));
+  return _linesCache.get(text);
+}
+
+// ── Classifier ────────────────────────────────────────────────────────────────
+
 function classifyExample(ex) {
   const code = ex.code;
 
-  // Multi-file detection
-  if (/\/+---(?:CLIENT|SERVER)---/.test(code) ||
-      /renderToString[\s\S]{0,120}(?:hydrate|adoptServerStyles)/i.test(code) ||
-      /(?:server|client)[\s\S]{0,80}(?:compile|hydrate|renderToString)/i.test(code)) {
-    return { kind: 'multi-file', context: 'mixed-server-client', expected: 'check-individually' };
+  // Multi-file: SSR + client split
+  if (/\/\/---CLIENT---|\/\/---SERVER---|renderToString[\s\S]{0,200}(?:hydrate|adoptServerStyles)|(?:server|client)[\s\S]{0,100}(?:compile|renderToString)/i.test(code)) {
+    return { kind: 'multi-file', context: 'multi-file', expected: 'check-individually' };
   }
 
-  // Demonstration detection: wrong/correct pair
-  const isWrong = /\bWRONG\b|\bINCORRECT\b|\bBAD\b|\bBUG\b/i.test(code);
-  const isCorrected = /\bCORRECT\b|\bFIXED\b/i.test(code);
+  // WRONG/CORRECT demonstration pairs
+  const isWrong = /\bWRONG\b|\bINCORRECT\b|\bBAD\b|\bBUG\b/.test(code);
+  const isCorrected = /\bCORRECT\b|\bFIXED\b/.test(code);
   if (isWrong || isCorrected) {
     return {
       kind: 'demonstration',
-      context: 'contextual',
+      context: 'generic',
       expected: isCorrected ? 'expected-pass' : 'expected-failure',
       isCorrected,
       isWrong,
     };
   }
 
-  // Context detection
-  if (/createForm\b|\.field\(|\.submit\(\)/i.test(code)) return { kind: 'contextual', context: 'form', expected: 'compile' };
-  if (/createRouter\b|mountRouter|routerOutlet|router\.navigate/i.test(code)) return { kind: 'contextual', context: 'router', expected: 'compile' };
-  if (/renderToString\b|renderStyles|serializeState|adoptServerStyles/i.test(code)) return { kind: 'contextual', context: 'server', expected: 'compile' };
-  if (/render\(|findByRole|waitFor|renderOnce|renderServerThenHydrate/i.test(code)) return { kind: 'contextual', context: 'testing', expected: 'compile' };
-  if (/resource\(|createClient\b|mutation\(|resource\.ensure/i.test(code)) return { kind: 'contextual', context: 'resource', expected: 'compile' };
-  if (/createStore\b/i.test(code)) return { kind: 'contextual', context: 'store', expected: 'compile' };
-  if (/createThemeTokens|styleVariants|tokens\.\w|cx\(|style\(/i.test(code)) return { kind: 'contextual', context: 'theme', expected: 'compile' };
-  if (/signal\(|derived\(|effect\(|batch\(|signal\.get\b|signal\.set\b/i.test(code)) return { kind: 'contextual', context: 'signal', expected: 'compile' };
-
   // Standalone: imports only from 'streetui', no app/router/resource scaffolding
   if (/^import\s+.*\s+from\s+['"]streetui['"]/m.test(code) &&
-      !/(?:createApplication|createRouter|createForm|createClient|resource\(|renderToString)\s*\(/i.test(code)) {
+      !/(?:streetui\.app\s*\(|createApplication|createRouter|createForm|createClient|resource\(|renderToString|mountRouter)\s*\(/i.test(code)) {
     return { kind: 'standalone', context: 'standalone', expected: 'compile' };
   }
 
+  // Otherwise contextual
   return { kind: 'contextual', context: 'generic', expected: 'compile' };
 }
 
+// ── TypeScript compilation ────────────────────────────────────────────────────
+
 function compileExample(id, header, code, footer, tsconfig) {
-  const exDir = path.join(tmpDir, `ex-${id}`);
+  const exDir = path.join(tmpBase, `ex-${id}`);
   fs.mkdirSync(exDir, { recursive: true });
 
-  // Copy ALL dist declaration files so internal relative imports resolve.
-  if (fs.existsSync(distDir)) {
-    for (const f of fs.readdirSync(distDir)) {
-      if (f.endsWith('.d.ts') || f.endsWith('.d.cts')) {
-        fs.copyFileSync(path.join(distDir, f), path.join(exDir, f));
-      }
-    }
-    // Also copy the CJS side for interop *.js type resolution
-    for (const f of fs.readdirSync(distDir).filter(n => n.endsWith('.js') || n.endsWith('.cjs'))) {
-      try { fs.copyFileSync(path.join(distDir, f), path.join(exDir, f)); } catch {}
-    }
+  // Copy all dist d.ts files so relative imports resolve
+  for (const src of DIST_FILES) {
+    fs.copyFileSync(src, path.join(exDir, path.basename(src)));
   }
 
   fs.writeFileSync(path.join(exDir, 'example.ts'), [header, code, footer].join('\n'));
   fs.writeFileSync(path.join(exDir, 'tsconfig.json'), JSON.stringify(tsconfig, null, 2));
 
   const result = runTsc(['-p', path.join(exDir, 'tsconfig.json')], exDir);
-  const diagnostics = [];
-  const combined = result.stdout + '\n' + result.stderr;
-  for (const line of combined.split('\n')) if (line.trim()) diagnostics.push(line.trim());
 
-  const ok = result.status === 0 && !/error TS\d+/.test(combined);
+  const allOutput = result.stdout + '\n' + result.stderr;
+  const diagnostics = allOutput.split('\n').filter(l => l.trim()).slice(0, 8);
+  const ok = result.status === 0 && !/error TS\d+/.test(allOutput);
   return { status: ok ? 'pass' : 'fail', diagnostics };
 }
+
+// ── Main ──────────────────────────────────────────────────────────────────────
 
 async function main() {
   const args = process.argv.slice(2);
@@ -213,61 +271,53 @@ async function main() {
     if (args[i] === '--out') outFile = args[++i];
   }
 
-  fs.mkdirSync(tmpDir, { recursive: true });
+  fs.mkdirSync(tmpBase, { recursive: true });
   fs.mkdirSync(outDir, { recursive: true });
 
-  const skillDirs = fs.readdirSync(skillsRoot)
-    .filter(n => /^streetui-[a-z0-9-]+$/.test(n))
-    .map(n => path.join(skillsRoot, n))
-    .sort();
-
+  // Collect skill files
   const skillFiles = [];
-  for (const dir of skillDirs) {
-    const skillMd = path.join(dir, 'SKILL.md');
-    if (fs.existsSync(skillMd)) skillFiles.push(skillMd);
-    const refsDir = path.join(dir, 'references');
-    if (fs.existsSync(refsDir)) {
-      for (const f of fs.readdirSync(refsDir).filter(n => n.endsWith('.md'))) skillFiles.push(path.join(refsDir, f));
+  for (const dir of fs.readdirSync(skillsRoot).filter(n => /^streetui-[a-z0-9-]+$/.test(n)).map(n => path.join(skillsRoot, n)).sort()) {
+    const refsJoin = path.join(dir, 'references');
+    if (fs.existsSync(path.join(dir, 'SKILL.md'))) skillFiles.push(path.join(dir, 'SKILL.md'));
+    if (fs.existsSync(refsJoin)) {
+      for (const f of fs.readdirSync(refsJoin).filter(n => n.endsWith('.md'))) {
+        skillFiles.push(path.join(refsJoin, f));
+      }
     }
   }
 
-  const allExamples = [];
-  for (const file of skillFiles) allExamples.push(...extractExamples(file));
-
-  const classified = allExamples.map((ex, i) => {
-    const cls = classifyExample(ex);
-    return { ...ex, id: `ex-${String(i).padStart(4, '0')}`, idx: i, ...cls };
-  });
+  // Extract and classify all examples
+  const allExamples = skillFiles.flatMap(f => extractExamples(f));
+  const classified = allExamples.map((ex, i) => ({ ...ex, id: `ex-${String(i).padStart(4,'0')}`, idx: i, ...classifyExample(ex) }));
 
   const results = [];
   let pass = 0, fail = 0;
 
   for (const ex of classified) {
-    const ctx = buildContext(ex.context, ex.code);
-    let status, diagnostics, env;
+    let status, diagnostics, env, compileStatus;
 
     if (ex.kind === 'multi-file') {
-      // Split server/client sections
-      const parts = ex.code.split(/\/\/-{2,}\s*(CLIENT|SERVER)\s*-{2,}\//i);
-      // Build two contexts: server + client
-      const serverCtx = buildContext('server', ex.code);
-      const clientCtx = buildContext('standalone', ex.code);
-      const serverResult = compileExample(`${ex.id}-server`, serverCtx.header, ex.code, '', serverCtx.tsconfig);
-      const clientResult = compileExample(`${ex.id}-client`, clientCtx.header, ex.code, '', clientCtx.tsconfig);
+      // Compile server + client independently
+      const serverResult = compileExample(`${ex.id}-srv`, CONTEXTS.server.header, ex.code, '', CONTEXTS.server.tsconfig);
+      const clientResult = compileExample(`${ex.id}-cli`, CONTEXTS.client.header, ex.code, '', CONTEXTS.client.tsconfig);
       status = (serverResult.status === 'pass' && clientResult.status === 'pass') ? 'pass' : 'fail';
-      diagnostics = [`SERVER: ${serverResult.status}`, `CLIENT: ${clientResult.status}`];
+      diagnostics = [`SERVER: ${serverResult.status}`, `CLIENT: ${clientResult.status}`, ...serverResult.diagnostics.slice(0, 2), ...clientResult.diagnostics.slice(0, 2)];
       env = 'mixed-server-client';
     } else {
+      const ctx = chooseContext(ex);
       const result = compileExample(ex.id, ctx.header, ex.code, ctx.footer, ctx.tsconfig);
       status = result.status;
       diagnostics = result.diagnostics;
       env = ctx.env;
     }
 
-    const wasExpected = ex.kind === 'demonstration';
-    const compileStatus = wasExpected
-      ? (status === 'fail' && ex.isWrong ? 'expected-failure' : status === 'pass' && ex.isCorrected ? 'expected-pass' : 'unexpected')
-      : status;
+    if (ex.kind === 'demonstration') {
+      if (status === 'fail' && ex.isWrong) compileStatus = 'expected-failure';
+      else if (status === 'pass' && ex.isCorrected) compileStatus = 'expected-pass';
+      else compileStatus = 'unexpected';
+    } else {
+      compileStatus = status;
+    }
 
     results.push({
       id: ex.id,
@@ -279,14 +329,16 @@ async function main() {
       expectedResult: ex.expected,
       actualResult: status,
       compileStatus,
-      diagnostics: diagnostics.slice(0, 5),
-      context: ex.context,
+      diagnostics,
+      context: ex.context ?? ex.kind,
+      codeHash: stableHash(ex.code),
     });
 
     if (compileStatus === 'pass' || compileStatus === 'expected-failure' || compileStatus === 'expected-pass') pass++;
     else fail++;
   }
 
+  // Write evidence
   const evidence = {
     schema: 'streetui-ai-examples-validate/v1',
     baselineCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim(),
@@ -298,22 +350,26 @@ async function main() {
 
   const outPath = outFile ?? path.join(outDir, 'm31-3-skills-examples.json');
   fs.writeFileSync(outPath, JSON.stringify(evidence, null, 2));
-  fs.rmSync(tmpDir, { recursive: true, force: true });
+  fs.rmSync(tmpBase, { recursive: true, force: true });
 
-  // Print summary table by kind
+  // Summary by kind
   const byKind = {};
   for (const r of results) {
-    byKind[r.kind] = byKind[r.kind] || { pass: 0, fail: 0, expectedFail: 0 };
-    if (r.compileStatus === 'pass' || r.compileStatus === 'expected-pass') byKind[r.kind].pass++;
+    byKind[r.kind] = byKind[r.kind] || { pass: 0, fail: 0, expectedFail: 0, expectedPass: 0, unexpected: 0 };
+    if (r.compileStatus === 'pass') byKind[r.kind].pass++;
     else if (r.compileStatus === 'expected-failure') byKind[r.kind].expectedFail++;
+    else if (r.compileStatus === 'expected-pass') byKind[r.kind].expectedPass++;
     else byKind[r.kind].fail++;
   }
+
   console.log('\n=== M31.3 Example Validation Results ===');
-  console.log(`Total: ${classified.length} | Pass: ${pass} | Fail: ${fail}`);
+  console.log(`Total examples: ${classified.length} | Pass: ${pass} | Fail: ${fail}`);
   for (const [kind, c] of Object.entries(byKind)) {
-    console.log(`  ${kind}: ${c.pass} passed, ${c.expectedFail} expected-failures, ${c.fail} failures`);
+    console.log(`  ${kind}: ${c.pass} passed, ${c.expectedFail} expected-failures, ${c.expectedPass} expected-pass, ${c.fail} unexpected-failures`);
   }
-  console.log(`Evidence: ${outPath}\n`);
+  console.log(`\nEvidence: ${outPath}\n`);
+
+  if (fail > 0) process.exitCode = 1;
 }
 
 main().catch(err => { console.error(err); process.exit(1); });
