@@ -168,7 +168,7 @@ function extractExamples(filePath) {
   let blockLines = [];
   let blockStartLine = 0;
 
-  for (let i = 0; i < lines(content); i++) {
+  for (let i = 0; i < lines(content).length; i++) {
     const line = lines(content)[i];
     const fenceMatch = /^```(\w*)/.exec(line);
     if (fenceMatch && !inBlock) {
