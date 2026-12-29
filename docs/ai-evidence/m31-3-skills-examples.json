@@ -1,0 +1,3570 @@
+{
+  "schema": "streetui-ai-examples-validate/v1",
+  "baselineCommit": "5ac43cef4c0aa1561959dd083e79609ecef425d6",
+  "baselineBranch": "m31-3-contextual-example-validation",
+  "generated": "2026-12-29T01:43:40.645Z",
+  "notes": "Built against packages/streetui/dist real declarations; no any/@ts-ignore/permissive ambients.",
+  "summary": {
+    "total": 206,
+    "pass": 28,
+    "fail": 160,
+    "skipped": 18
+  },
+  "controls": {
+    "pass": 18,
+    "fail": 0,
+    "results": [
+      {
+        "id": "neg-signal-map",
+        "label": "signal.map exists",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "Signal has no .map() in real API",
+        "diagnostics": [
+          "example.ts(2,34): error TS2339: Property 'map' does not exist on type 'Signal<number>'.",
+          "example.ts(2,38): error TS7006: Parameter 'n' implicitly has an 'any' type."
+        ]
+      },
+      {
+        "id": "neg-resource-reload",
+        "label": "resource.reload exists",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "Resource has refetch(), not reload()",
+        "diagnostics": [
+          "example.ts(2,38): error TS2339: Property 'reload' does not exist on type 'Resource<number>'."
+        ]
+      },
+      {
+        "id": "neg-resource-callable",
+        "label": "resource(...) is callable",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "resource returns a Resource object, not a callable",
+        "diagnostics": [
+          "example.ts(2,54): error TS2349: This expression is not callable.",
+          "  Type 'Resource<number>' has no call signatures."
+        ]
+      },
+      {
+        "id": "neg-dsl-builder",
+        "label": "nonexistent DSL builder",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "no marquee() builder in DSL",
+        "diagnostics": [
+          "example.ts(2,65): error TS2339: Property 'marquee' does not exist on type 'PageDSL'."
+        ]
+      },
+      {
+        "id": "neg-theme-accessor",
+        "label": "theme accessor type",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "property does not exist on ThemeTokens",
+        "diagnostics": [
+          "example.ts(2,76): error TS2339: Property 'sectionsLayout' does not exist on type 'ThemeTokens<{ color: { primary: \"#fff1\"; }; }>'."
+        ]
+      },
+      {
+        "id": "neg-router-method",
+        "label": "router wrong method",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "Router has navigate(), not goto()",
+        "diagnostics": [
+          "example.ts(2,117): error TS2339: Property 'goto' does not exist on type 'Router'."
+        ]
+      },
+      {
+        "id": "neg-form-state",
+        "label": "form invalid call",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "Form has submit(), not submitNow()",
+        "diagnostics": [
+          "example.ts(2,58): error TS2551: Property 'submitNow' does not exist on type 'Form<{ name: string; }>'. Did you mean 'submit'?"
+        ]
+      },
+      {
+        "id": "neg-ssr-signature",
+        "label": "SSR wrong signature",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "renderToString requires a CompiledApplication",
+        "diagnostics": [
+          "example.ts(2,16): error TS2345: Argument of type 'number' is not assignable to parameter of type 'CompiledApplication'."
+        ]
+      },
+      {
+        "id": "neg-missing-import",
+        "label": "missing import signal",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "signal not imported",
+        "diagnostics": [
+          "example.ts(1,11): error TS2304: Cannot find name 'signal'."
+        ]
+      },
+      {
+        "id": "pos-signal",
+        "label": "signal core",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "signal core",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-derived",
+        "label": "derived",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "derived",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-resource",
+        "label": "resource refetch",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "resource refetch",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-form",
+        "label": "createForm + field",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "createForm + field",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-router",
+        "label": "router navigate",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "router navigate",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-dsl",
+        "label": "streetui.app + page",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "streetui.app + page",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-ssr",
+        "label": "SSR render",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "SSR render",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-theme",
+        "label": "theme + style",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "theme + style",
+        "diagnostics": []
+      },
+      {
+        "id": "pos-testing",
+        "label": "testing helpers",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "testing helpers",
+        "diagnostics": []
+      }
+    ]
+  },
+  "results": [
+    {
+      "id": "ex-0000",
+      "skill": "streetui-components",
+      "sourceFile": ".kilo/skills/streetui-components/SKILL.md",
+      "line": 40,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0001",
+      "skill": "streetui-components",
+      "sourceFile": ".kilo/skills/streetui-components/SKILL.md",
+      "line": 54,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'app'.",
+        "example.ts(5,24): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(6,27): error TS7006: Parameter 'header' implicitly has an 'any' type.",
+        "example.ts(9,28): error TS7006: Parameter 'content' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0002",
+      "skill": "streetui-components",
+      "sourceFile": ".kilo/skills/streetui-components/SKILL.md",
+      "line": 67,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0003",
+      "skill": "streetui-components",
+      "sourceFile": ".kilo/skills/streetui-components/SKILL.md",
+      "line": 86,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'app'.",
+        "example.ts(5,19): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(6,17): error TS2304: Cannot find name 'signal'.",
+        "example.ts(7,20): error TS2304: Cannot find name 'signal'.",
+        "example.ts(9,25): error TS7006: Parameter 's' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0004",
+      "skill": "streetui-components",
+      "sourceFile": ".kilo/skills/streetui-components/SKILL.md",
+      "line": 117,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0005",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 9,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0006",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 23,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0007",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 30,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0008",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 37,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0009",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 43,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0010",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 52,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0011",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 62,
+      "kind": "demonstration",
+      "environment": "standalone",
+      "expectedResult": "expected-pass",
+      "actualResult": "fail",
+      "compileStatus": "expected-failure",
+      "diagnostics": [
+        "example.ts(6,7): error TS2451: Cannot redeclare block-scoped variable 'name'.",
+        "example.ts(6,14): error TS2304: Cannot find name 'signal'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(10,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(13,1): error TS2304: Cannot find name 'app'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0012",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 80,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0013",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 106,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(9,19): error TS2339: Property 'primary' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'.",
+        "example.ts(10,13): error TS2339: Property 'bands' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0014",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 121,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(7,20): error TS2304: Cannot find name 'count'.",
+        "example.ts(7,33): error TS7006: Parameter 'n' implicitly has an 'any' type.",
+        "example.ts(8,25): error TS2304: Cannot find name 'isHovered'.",
+        "example.ts(9,25): error TS2304: Cannot find name 'isHovered'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0015",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
+      "line": 133,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(6,20): error TS2304: Cannot find name 'mySignal'.",
+        "example.ts(9,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(9,14): error TS2304: Cannot find name 'mySignal'.",
+        "example.ts(10,1): error TS2304: Cannot find name 'page'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0016",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 12,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0017",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 23,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,21): error TS2552: Cannot find name 'component'. Did you mean 'MyComponent'?",
+        "example.ts(1,31): error TS2304: Cannot find name 'Props'.",
+        "example.ts(1,39): error TS7006: Parameter 'props' implicitly has an 'any' type.",
+        "example.ts(1,46): error TS7006: Parameter 'ctx' implicitly has an 'any' type.",
+        "example.ts(8,11): error TS7006: Parameter 'content' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0018",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 39,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'ctx'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'props'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0019",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 54,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,14): error TS2304: Cannot find name 'component'.",
+        "example.ts(5,33): error TS2304: Cannot find name 'Signal'.",
+        "example.ts(5,52): error TS7006: Parameter 'props' implicitly has an 'any' type.",
+        "example.ts(5,59): error TS7006: Parameter 'ctx' implicitly has an 'any' type.",
+        "example.ts(6,11): error TS7006: Parameter 'content' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0020",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 64,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(5,27): error TS2304: Cannot find name 'Card'.",
+        "example.ts(5,42): error TS2304: Cannot find name 'cardTitle'.",
+        "example.ts(5,56): error TS7006: Parameter 'slot' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0021",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 74,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,14): error TS2304: Cannot find name 'component'.",
+        "example.ts(7,17): error TS2304: Cannot find name 'signal'.",
+        "example.ts(8,11): error TS7006: Parameter 'content' implicitly has an 'any' type.",
+        "example.ts(9,73): error TS7006: Parameter 'n' implicitly has an 'any' type.",
+        "example.ts(14,21): error TS2304: Cannot find name 'signal'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0022",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-components/references/lifecycle.md",
+      "line": 112,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,51): error TS2304: Cannot find name 'BrowserDOMAdapter'.",
+        "example.ts(5,10): error TS2551: Property 'onMount' does not exist on type 'StreetRendererImpl'. Did you mean 'mount'?",
+        "example.ts(6,10): error TS2339: Property 'onUnmount' does not exist on type 'StreetRendererImpl'.",
+        "example.ts(8,16): error TS2304: Cannot find name 'compiled'.",
+        "example.ts(8,26): error TS2304: Cannot find name 'container'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0023",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 19,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0024",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 34,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0025",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 64,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,63): error TS2304: Cannot find name 'User'.",
+        "example.ts(11,37): error TS2304: Cannot find name 'User'.",
+        "example.ts(16,14): error TS2339: Property 'run' does not exist on type 'Mutation<number, User>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0026",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 84,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,28): error TS2561: Object literal may only specify known properties, but 'baseURL' does not exist in type 'ClientConfig'. Did you mean to write 'baseUrl'?",
+        "example.ts(8,29): error TS2304: Cannot find name 'User'.",
+        "example.ts(11,32): error TS2304: Cannot find name 'User'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0027",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 98,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,64): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0028",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 120,
+      "kind": "multi-file",
+      "environment": "mixed-server-client",
+      "expectedResult": "check-individually",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "SERVER: fail",
+        "CLIENT: fail"
+      ],
+      "context": "mixed-server-client"
+    },
+    {
+      "id": "ex-0029",
+      "skill": "streetui-data",
+      "sourceFile": ".kilo/skills/streetui-data/SKILL.md",
+      "line": 130,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,22): error TS2304: Cannot find name 'resource'.",
+        "example.ts(1,31): error TS2304: Cannot find name 'User'.",
+        "example.ts(1,37): error TS2304: Cannot find name 'loader'.",
+        "example.ts(1,67): error TS2339: Property '__INITIAL_DATA__' does not exist on type 'Window & typeof globalThis'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0030",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 9,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,10): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(7,4): error TS2304: Cannot find name 'Mutation'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0031",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 21,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,20): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(4,20): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(5,19): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(6,21): error TS2304: Cannot find name 'ReadonlySignal'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0032",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 33,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,58): error TS2304: Cannot find name 'User'.",
+        "example.ts(7,67): error TS2304: Cannot find name 'User'.",
+        "example.ts(23,33): error TS2339: Property 'run' does not exist on type 'Mutation<{ id: number; patch: User; }, User>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0033",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 57,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,21): error TS2304: Cannot find name 'mutation'.",
+        "example.ts(3,30): error TS2552: Cannot find name 'saveProfileFn'. Did you mean 'saveProfile'?",
+        "example.ts(5,17): error TS2304: Cannot find name 'profileData'.",
+        "example.ts(7,17): error TS2304: Cannot find name 'profileData'.",
+        "example.ts(7,35): error TS2304: Cannot find name 'handleSuccess'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0034",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 74,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,49): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0035",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 102,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,18): error TS2304: Cannot find name 'signal'.",
+        "example.ts(5,20): error TS2304: Cannot find name 'mutation'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0036",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 126,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,20): error TS2304: Cannot find name 'mutation'.",
+        "example.ts(3,36): error TS7006: Parameter 'data' implicitly has an 'any' type.",
+        "example.ts(7,20): error TS2304: Cannot find name 'doUpdate'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0037",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
+      "line": 143,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,28): error TS2561: Object literal may only specify known properties, but 'baseURL' does not exist in type 'ClientConfig'. Did you mean to write 'baseUrl'?",
+        "example.ts(8,29): error TS2304: Cannot find name 'User'.",
+        "example.ts(11,29): error TS2304: Cannot find name 'User'.",
+        "example.ts(14,33): error TS2304: Cannot find name 'User'.",
+        "example.ts(14,49): error TS2304: Cannot find name 'id'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0038",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 9,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,10): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(7,19): error TS2304: Cannot find name 'ResourceState'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0039",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 23,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,18): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(3,21): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(4,19): error TS2304: Cannot find name 'ReadonlySignal'.",
+        "example.ts(6,20): error TS2304: Cannot find name 'ReadonlySignal'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0040",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 35,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0041",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 62,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,18): error TS2304: Cannot find name 'loadUser'.",
+        "example.ts(2,36): error TS7006: Parameter 'u' implicitly has an 'any' type.",
+        "example.ts(2,41): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(5,18): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(5,57): error TS2339: Property '__INITIAL_USER__' does not exist on type 'Window & typeof globalThis'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0042",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 72,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,14): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(9,29): error TS2304: Cannot find name 'compiled'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0043",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 87,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,20): error TS2304: Cannot find name 'signal'.",
+        "example.ts(5,18): error TS2304: Cannot find name 'resource'.",
+        "example.ts(5,27): error TS2304: Cannot find name 'User'.",
+        "example.ts(5,41): error TS2304: Cannot find name 'loadUser'.",
+        "example.ts(8,1): error TS2304: Cannot find name 'effect'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0044",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 103,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,16): error TS2304: Cannot find name 'signal'.",
+        "example.ts(6,23): error TS2304: Cannot find name 'resource'.",
+        "example.ts(6,32): error TS2304: Cannot find name 'User'.",
+        "example.ts(6,46): error TS2304: Cannot find name 'loadUser'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0045",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 124,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,34): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(9,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(9,21): error TS7006: Parameter 'e' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0046",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
+      "line": 136,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,9): error TS2451: Cannot redeclare block-scoped variable 'status'.",
+        "example.ts(5,20): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(6,8): error TS2339: Property 'get' does not exist on type 'string'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0047",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 19,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0048",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 37,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0049",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 47,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,14): error TS2304: Cannot find name 'createForm'.",
+        "example.ts(3,25): error TS2304: Cannot find name 'ContactForm'.",
+        "example.ts(10,12): error TS2304: Cannot find name 'required'.",
+        "example.ts(11,13): error TS2304: Cannot find name 'required'.",
+        "example.ts(11,44): error TS2304: Cannot find name 'email'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0050",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 70,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'app'.",
+        "example.ts(3,22): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(4,25): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(6,22): error TS7006: Parameter 'l' implicitly has an 'any' type.",
+        "example.ts(7,23): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0051",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 105,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,14): error TS2304: Cannot find name 'createForm'.",
+        "example.ts(7,7): error TS2304: Cannot find name 'required'.",
+        "example.ts(8,14): error TS7006: Parameter 'value' implicitly has an 'any' type.",
+        "example.ts(9,30): error TS2304: Cannot find name 'checkUsernameAvailable'.",
+        "example.ts(17,23): error TS2304: Cannot find name 'derived'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0052",
+      "skill": "streetui-forms",
+      "sourceFile": ".kilo/skills/streetui-forms/SKILL.md",
+      "line": 140,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,19): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0053",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 9,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(9,7): error TS2304: Cannot find name 'required'.",
+        "example.ts(10,7): error TS2552: Cannot find name 'minLength'. Did you mean 'length'?",
+        "example.ts(12,33): error TS2304: Cannot find name 'checkUsername'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0054",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 31,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,15): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0055",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 42,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,13): error TS2304: Cannot find name 'form'.",
+        "example.ts(12,1): error TS2304: Cannot find name 'page'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0056",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 56,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 's'.",
+        "example.ts(5,8): error TS2304: Cannot find name 'signal'.",
+        "example.ts(5,19): error TS2304: Cannot find name 'usernameStatus'.",
+        "example.ts(5,35): error TS7006: Parameter 's' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0057",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 62,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,21): error TS2304: Cannot find name 'derived'.",
+        "example.ts(4,13): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0058",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 73,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,17): error TS2304: Cannot find name 'runId'.",
+        "example.ts(2,1): error TS2304: Cannot find name 'pending'.",
+        "example.ts(3,17): error TS2304: Cannot find name 'doAsyncCheck'.",
+        "example.ts(3,30): error TS2304: Cannot find name 'value'.",
+        "example.ts(5,4): error TS7006: Parameter 'verdict' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0059",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 92,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,16): error TS1375: 'await' expressions are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module.",
+        "example.ts(3,22): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0060",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 100,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,34): error TS2304: Cannot find name 'form'.",
+        "example.ts(6,5): error TS2304: Cannot find name 'form'.",
+        "example.ts(6,35): error TS2304: Cannot find name 'form'.",
+        "example.ts(9,9): error TS2304: Cannot find name 'form'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0061",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 117,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(12,9): error TS18046: 'e' is of type 'unknown'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0062",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/async-validation.md",
+      "line": 139,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,8): error TS7006: Parameter 'value' implicitly has an 'any' type.",
+        "example.ts(14,8): error TS7006: Parameter 'value' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0063",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 11,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'validate'.",
+        "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'validate'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0064",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 26,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'validate'.",
+        "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'validate'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0065",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 41,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0066",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 54,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0067",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 67,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0068",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 80,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,11): error TS2304: Cannot find name 'required'.",
+        "example.ts(2,42): error TS2304: Cannot find name 'email'.",
+        "example.ts(4,5): error TS2304: Cannot find name 'required'.",
+        "example.ts(5,5): error TS2552: Cannot find name 'minLength'. Did you mean 'length'?",
+        "example.ts(6,5): error TS2552: Cannot find name 'maxLength'. Did you mean 'length'?"
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0069",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 97,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0070",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 112,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0071",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 130,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,22): error TS2304: Cannot find name 'SyncValidator'.",
+        "example.ts(2,48): error TS7006: Parameter 'value' implicitly has an 'any' type.",
+        "example.ts(6,20): error TS2304: Cannot find name 'SyncValidator'.",
+        "example.ts(6,45): error TS7006: Parameter 'value' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0072",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-forms/references/validators.md",
+      "line": 142,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,31): error TS2307: Cannot find module 'streetui/forms' or its corresponding type declarations.",
+        "example.ts(3,21): error TS2304: Cannot find name 'required'.",
+        "example.ts(3,33): error TS2304: Cannot find name 'email'.",
+        "example.ts(3,42): error TS2552: Cannot find name 'minLength'. Did you mean 'length'?"
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0073",
+      "skill": "streetui-getting-started",
+      "sourceFile": ".kilo/skills/streetui-getting-started/SKILL.md",
+      "line": 57,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0074",
+      "skill": "streetui-getting-started",
+      "sourceFile": ".kilo/skills/streetui-getting-started/SKILL.md",
+      "line": 70,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0075",
+      "skill": "streetui-getting-started",
+      "sourceFile": ".kilo/skills/streetui-getting-started/SKILL.md",
+      "line": 80,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0076",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/cli-commands.md",
+      "line": 29,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,3): error TS2353: Object literal may only specify known properties, and 'name' does not exist in type 'StreetUIConfig'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0077",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/project-structure.md",
+      "line": 14,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0078",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/project-structure.md",
+      "line": 35,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0079",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/project-structure.md",
+      "line": 46,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0080",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/project-structure.md",
+      "line": 60,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,13): error TS2304: Cannot find name 'streetui'.",
+        "example.ts(5,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(6,24): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(7,23): error TS18004: No value exists in scope for the shorthand property 'router'. Either declare one or provide an initializer."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0081",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-getting-started/references/project-structure.md",
+      "line": 85,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,26): error TS2307: Cannot find module './components/UserCard' or its corresponding type declarations.",
+        "example.ts(7,1): error TS2304: Cannot find name 'app'.",
+        "example.ts(7,19): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(8,26): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(9,48): error TS2304: Cannot find name 'userName'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0082",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 21,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0083",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 38,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0084",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 49,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0085",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 63,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0086",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 76,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0087",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 92,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,6): error TS2339: Property 'name' does not exist on type 'Store<{ name: string; age: number; }>'.",
+        "example.ts(7,6): error TS2339: Property 'name' does not exist on type 'Store<{ name: string; age: number; }>'.",
+        "example.ts(8,6): error TS2339: Property 'age' does not exist on type 'Store<{ name: string; age: number; }>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0088",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 105,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(8,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(8,21): error TS2339: Property 'map' does not exist on type '<T>(initial: T) => Signal<T>'.",
+        "example.ts(8,31): error TS7006: Parameter 'n' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0089",
+      "skill": "streetui-reactivity",
+      "sourceFile": ".kilo/skills/streetui-reactivity/SKILL.md",
+      "line": 114,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(5,20): error TS2304: Cannot find name 'mySignal'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0090",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 16,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,27): error TS2307: Cannot find module '@streetui/scheduler' or its corresponding type declarations.",
+        "example.ts(5,1): error TS2304: Cannot find name 'count'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'expect'.",
+        "example.ts(7,8): error TS2304: Cannot find name 'dom'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0091",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 28,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'count'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'expect'.",
+        "example.ts(7,8): error TS2304: Cannot find name 'dom'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0092",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 38,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0093",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 49,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,51): error TS2304: Cannot find name 'BrowserDOMAdapter'.",
+        "example.ts(4,31): error TS2304: Cannot find name 'compiled'.",
+        "example.ts(4,41): error TS2304: Cannot find name 'container'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0094",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 66,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,17): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(4,17): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(5,17): error TS2391: Function implementation is missing or not immediately following the declaration."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0095",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 73,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,27): error TS2307: Cannot find module '@streetui/scheduler' or its corresponding type declarations."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0096",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 78,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0097",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 84,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'batch'.",
+        "example.ts(5,3): error TS2304: Cannot find name 'x'.",
+        "example.ts(6,3): error TS2304: Cannot find name 'y'.",
+        "example.ts(7,3): error TS2304: Cannot find name 'z'.",
+        "example.ts(8,3): error TS2304: Cannot find name 'flushSync'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0098",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/scheduling.md",
+      "line": 98,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'effect'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'count'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0099",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 5,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,3): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(3,3): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(4,3): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(5,3): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(6,3): error TS2391: Function implementation is missing or not immediately following the declaration."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0100",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 17,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0101",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 29,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,21): error TS2304: Cannot find name 'User'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0102",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 40,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,15): error TS2304: Cannot find name 'signal'.",
+        "example.ts(4,14): error TS2304: Cannot find name 'signal'.",
+        "example.ts(6,18): error TS2304: Cannot find name 'derived'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0103",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 50,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,11): error TS2304: Cannot find name 'signal'.",
+        "example.ts(4,11): error TS2304: Cannot find name 'derived'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0104",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 65,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,15): error TS2304: Cannot find name 'signal'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0105",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 89,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'effect'.",
+        "example.ts(5,3): error TS18047: 'btn' is possibly 'null'.",
+        "example.ts(5,33): error TS2304: Cannot find name 'handleClick'.",
+        "example.ts(6,16): error TS18047: 'btn' is possibly 'null'.",
+        "example.ts(6,49): error TS2304: Cannot find name 'handleClick'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0106",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 101,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,11): error TS2304: Cannot find name 'signal'.",
+        "example.ts(6,11): error TS2304: Cannot find name 'signal'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0107",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 116,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,1): error TS2304: Cannot find name 'x'.",
+        "example.ts(2,1): error TS2304: Cannot find name 'y'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0108",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 122,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'batch'.",
+        "example.ts(4,3): error TS2304: Cannot find name 'x'.",
+        "example.ts(5,3): error TS2304: Cannot find name 'y'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0109",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 131,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(8,6): error TS2339: Property 'name' does not exist on type 'Store<{ name: string; age: number; }>'.",
+        "example.ts(9,6): error TS2339: Property 'age' does not exist on type 'Store<{ name: string; age: number; }>'.",
+        "example.ts(12,6): error TS2339: Property 'name' does not exist on type 'Store<{ name: string; age: number; }>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0110",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 149,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,7): error TS7022: 'derived' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.",
+        "example.ts(3,17): error TS2448: Block-scoped variable 'derived' used before its declaration.",
+        "example.ts(3,31): error TS2304: Cannot find name 'expensiveComputation'.",
+        "example.ts(3,52): error TS2552: Cannot find name 'input'. Did you mean 'oninput'?"
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0111",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 161,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,43): error TS2307: Cannot find module 'streetui/state' or its corresponding type declarations.",
+        "example.ts(5,15): error TS2304: Cannot find name 'signal'.",
+        "example.ts(6,7): error TS7022: 'derived' implicitly has type 'any' because it does not have a type annotation and is referenced directly or indirectly in its own initializer.",
+        "example.ts(6,17): error TS2448: Block-scoped variable 'derived' used before its declaration."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0112",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
+      "line": 174,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,15): error TS2304: Cannot find name 'signal'.",
+        "example.ts(8,30): error TS7006: Parameter 'items' implicitly has an 'any' type.",
+        "example.ts(8,49): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(11,25): error TS7006: Parameter 'items' implicitly has an 'any' type.",
+        "example.ts(11,47): error TS7006: Parameter 's' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0113",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 19,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0114",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 35,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0115",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 49,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,13): error TS2304: Cannot find name 'streetui'.",
+        "example.ts(6,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(7,24): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(11,23): error TS18004: No value exists in scope for the shorthand property 'router'. Either declare one or provide an initializer."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0116",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 64,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,26): error TS2307: Cannot find module './app' or its corresponding type declarations.",
+        "example.ts(6,51): error TS2304: Cannot find name 'BrowserDOMAdapter'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'mountRouter'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0117",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 74,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(4,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(5,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(6,1): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0118",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 83,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,18): error TS2304: Cannot find name 'router'.",
+        "example.ts(6,1): error TS2304: Cannot find name 's'.",
+        "example.ts(8,10): error TS2304: Cannot find name 'cx'.",
+        "example.ts(8,13): error TS2304: Cannot find name 'linkStyle'.",
+        "example.ts(8,37): error TS7006: Parameter 'a' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0119",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 95,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'app'.",
+        "example.ts(5,19): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(7,18): error TS2304: Cannot find name 'derived'.",
+        "example.ts(7,32): error TS2304: Cannot find name 'router'.",
+        "example.ts(8,16): error TS2304: Cannot find name 'signal'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0120",
+      "skill": "streetui-routing",
+      "sourceFile": ".kilo/skills/streetui-routing/SKILL.md",
+      "line": 105,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,15): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0121",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 9,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0122",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 20,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,37): error TS2345: Argument of type '{ initialEntries: string[]; }' is not assignable to parameter of type 'string'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0123",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 34,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0124",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 48,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,15): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0125",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 68,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,45): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0126",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 88,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,16): error TS2304: Cannot find name 'createRouter'.",
+        "example.ts(7,31): error TS2552: Cannot find name 'routes'. Did you mean 'router'?"
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0127",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 100,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(4,1): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0128",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/history-sources.md",
+      "line": 109,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,16): error TS2304: Cannot find name 'router'.",
+        "example.ts(4,21): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0129",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 7,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0130",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 26,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(2,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(3,1): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0131",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 34,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0132",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 54,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0133",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 70,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,1): error TS2304: Cannot find name 'router'.",
+        "example.ts(2,1): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0134",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 79,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,16): error TS2304: Cannot find name 'createRouter'.",
+        "example.ts(7,17): error TS7006: Parameter 'page' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0135",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 92,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,24): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0136",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 105,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,15): error TS1109: Expression expected."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0137",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-routing/references/route-matching.md",
+      "line": 124,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,19): error TS2304: Cannot find name 'derived'.",
+        "example.ts(4,17): error TS2304: Cannot find name 'router'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0138",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 19,
+      "kind": "multi-file",
+      "environment": "mixed-server-client",
+      "expectedResult": "check-individually",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "SERVER: fail",
+        "CLIENT: fail"
+      ],
+      "context": "mixed-server-client"
+    },
+    {
+      "id": "ex-0139",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 37,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,26): error TS2307: Cannot find module './app' or its corresponding type declarations.",
+        "example.ts(10,15): error TS2554: Expected 1 arguments, but got 0."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0140",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 66,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,26): error TS2307: Cannot find module './app' or its corresponding type declarations.",
+        "example.ts(8,1): error TS2554: Expected 2-3 arguments, but got 1.",
+        "example.ts(11,22): error TS2554: Expected 2 arguments, but got 0.",
+        "example.ts(14,39): error TS2554: Expected 2 arguments, but got 3."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0141",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 85,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0142",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 96,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,1): error TS2554: Expected 2-3 arguments, but got 1.",
+        "example.ts(4,19): error TS2304: Cannot find name 'container'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0143",
+      "skill": "streetui-ssr-hydration",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/SKILL.md",
+      "line": 107,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,15): error TS2304: Cannot find name 'serializeState'.",
+        "example.ts(8,21): error TS2304: Cannot find name 'readState'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0144",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 5,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,33): error TS2304: Cannot find name 'compiled'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0145",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 16,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,1): error TS2554: Expected 2-3 arguments, but got 1.",
+        "example.ts(9,18): error TS2304: Cannot find name 'createRenderer'.",
+        "example.ts(9,51): error TS2304: Cannot find name 'BrowserDOMAdapter'.",
+        "example.ts(10,18): error TS2304: Cannot find name 'compiled'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0146",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 33,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,21): error TS2554: Expected 2 arguments, but got 0.",
+        "example.ts(8,22): error TS2304: Cannot find name 'resource'.",
+        "example.ts(8,31): error TS2304: Cannot find name 'User'.",
+        "example.ts(8,45): error TS2304: Cannot find name 'loadUser'.",
+        "example.ts(9,39): error TS2304: Cannot find name 'User'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0147",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 50,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,46): error TS2304: Cannot find name 'buildApp'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0148",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 69,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,52): error TS2307: Cannot find module 'streetui/renderer' or its corresponding type declarations.",
+        "example.ts(4,18): error TS2304: Cannot find name 'createRenderer'.",
+        "example.ts(5,19): error TS2304: Cannot find name 'BrowserDOMAdapter'.",
+        "example.ts(8,18): error TS2304: Cannot find name 'compiled'.",
+        "example.ts(8,28): error TS2304: Cannot find name 'container'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0149",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/hydration.md",
+      "line": 87,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,10): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(2,8): error TS2304: Cannot find name 'DOMAdapter'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0150",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 5,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0151",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 17,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(9,26): error TS2307: Cannot find module './app' or its corresponding type declarations.",
+        "example.ts(10,31): error TS2307: Cannot find module 'streetui/core' or its corresponding type declarations.",
+        "example.ts(14,15): error TS2554: Expected 1 arguments, but got 0."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0152",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 47,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,18): error TS2304: Cannot find name 'loadUser'.",
+        "example.ts(5,14): error TS1375: 'await' expressions are only allowed at the top level of a file when that file is a module, but this file has no imports or exports. Consider adding an empty 'export {}' to make this file a module.",
+        "example.ts(8,34): error TS2304: Cannot find name 'userResource'.",
+        "example.ts(11,14): error TS2304: Cannot find name 'renderToString'.",
+        "example.ts(11,29): error TS2304: Cannot find name 'compiled'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0153",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 61,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,10): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(4,13): error TS2304: Cannot find name 'CompiledApplication'.",
+        "example.ts(6,18): error TS2304: Cannot find name 'ServerDOMAdapter'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0154",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 75,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,10): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(5,16): error TS2304: Cannot find name 'StyleRegistry'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0155",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 87,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,15): error TS2554: Expected 1 arguments, but got 0."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0156",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 99,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,14): error TS2304: Cannot find name 'renderToString'.",
+        "example.ts(6,29): error TS2304: Cannot find name 'compiled'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0157",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 110,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,30): error TS2307: Cannot find module 'node:http' or its corresponding type declarations.",
+        "example.ts(5,26): error TS2307: Cannot find module './app/server.js' or its corresponding type declarations.",
+        "example.ts(7,36): error TS7006: Parameter 'req' implicitly has an 'any' type.",
+        "example.ts(7,41): error TS7006: Parameter 'res' implicitly has an 'any' type.",
+        "example.ts(11,19): error TS2554: Expected 1 arguments, but got 0."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0158",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-ssr-hydration/references/server-entry.md",
+      "line": 140,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0159",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 19,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0160",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 34,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(5,23): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(11,14): error TS2304: Cannot find name 'tokens'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0161",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 51,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(9,10): error TS2304: Cannot find name 'style'.",
+        "example.ts(10,19): error TS2339: Property 'map' does not exist on type 'Signal<boolean>'.",
+        "example.ts(10,23): error TS7006: Parameter 'd' implicitly has an 'any' type.",
+        "example.ts(11,29): error TS2339: Property 'map' does not exist on type 'Signal<boolean>'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0162",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 67,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,3): error TS2353: Object literal may only specify known properties, and 'primary' does not exist in type 'ThemeTokenDef<TokenShape<unknown>>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0163",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 85,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(8,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(8,22): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(10,21): error TS2304: Cannot find name 'isActive'.",
+        "example.ts(10,34): error TS7006: Parameter 'a' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0164",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 101,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,3): error TS2353: Object literal may only specify known properties, and 'primary' does not exist in type 'VariantConfig<VariantGroups>'.",
+        "example.ts(6,31): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(7,69): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(11,1): error TS2304: Cannot find name 'page'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0165",
+      "skill": "streetui-styling",
+      "sourceFile": ".kilo/skills/streetui-styling/SKILL.md",
+      "line": 119,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2304: Cannot find name 's'.",
+        "example.ts(4,10): error TS2304: Cannot find name 'style'.",
+        "example.ts(6,6): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(7,6): error TS2304: Cannot find name 'tokens'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0166",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 9,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,10): error TS2300: Duplicate identifier 'styleRegistry'.",
+        "example.ts(3,10): error TS2300: Duplicate identifier 'styleRegistry'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0167",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 17,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(2,13): error TS2304: Cannot find name 'styleRegistry'.",
+        "example.ts(6,14): error TS2304: Cannot find name 'styleRegistry'.",
+        "example.ts(10,1): error TS2304: Cannot find name 'styleRegistry'.",
+        "example.ts(13,1): error TS2304: Cannot find name 'styleRegistry'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0168",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 37,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,21): error TS2559: Type 'HTMLHeadElement' has no properties in common with type 'InstallClientStylesOptions'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0169",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 48,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0170",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 59,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,1): error TS2554: Expected 2-3 arguments, but got 1."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0171",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/css-registry.md",
+      "line": 78,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(4,28): error TS2304: Cannot find name 'style'.",
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(5,32): error TS2304: Cannot find name 'style'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0172",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/tokens.md",
+      "line": 5,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(7,3): error TS2353: Object literal may only specify known properties, and 'primary' does not exist in type 'ThemeTokenDef<TokenShape<unknown>>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0173",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/tokens.md",
+      "line": 58,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2304: Cannot find name 'page'.",
+        "example.ts(5,23): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(8,23): error TS2339: Property 'spacing' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'.",
+        "example.ts(9,28): error TS2339: Property 'borderRadiusLg' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'.",
+        "example.ts(11,25): error TS2339: Property 'shadow' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0174",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/tokens.md",
+      "line": 78,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,3): error TS2353: Object literal may only specify known properties, and 'primary' does not exist in type 'ThemeTokenDef<TokenShape<unknown>>'.",
+        "example.ts(11,13): error TS2339: Property 'primary' does not exist on type 'ThemeTokens<TokenShape<unknown>>'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0175",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/tokens.md",
+      "line": 92,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,28): error TS2304: Cannot find name 'createThemeTokens'.",
+        "example.ts(19,1): error TS2304: Cannot find name 'style'.",
+        "example.ts(20,1): error TS2304: Cannot find name 'style'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0176",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-styling/references/tokens.md",
+      "line": 115,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(4,1): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(5,1): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(6,1): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(7,1): error TS2304: Cannot find name 'tokens'.",
+        "example.ts(10,1): error TS2304: Cannot find name 'style'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0177",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 19,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0178",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 35,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(12,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(15,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0179",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 56,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,20): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,28): error TS2304: Cannot find name 'app'.",
+        "example.ts(9,11): error TS2304: Cannot find name 'waitFor'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0180",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 70,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'formApp'.",
+        "example.ts(9,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0181",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 85,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'userApp'.",
+        "example.ts(10,5): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0182",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 102,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,48): error TS2304: Cannot find name 'buildApp'.",
+        "example.ts(8,3): error TS2304: Cannot find name 'expect'.",
+        "example.ts(9,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0183",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 117,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'app'.",
+        "example.ts(8,3): error TS2304: Cannot find name 'countSignal'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0184",
+      "skill": "streetui-testing",
+      "sourceFile": ".kilo/skills/streetui-testing/SKILL.md",
+      "line": 133,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2552: Cannot find name 'dialogApp'. Did you mean 'dialog'?",
+        "example.ts(8,18): error TS2304: Cannot find name 'findByRole'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0185",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 5,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'app'.",
+        "example.ts(8,3): error TS2304: Cannot find name 'countSignal'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0186",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 23,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'app'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0187",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 39,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0188",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 48,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'modalApp'.",
+        "example.ts(7,17): error TS2304: Cannot find name 'findByRole'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0189",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 71,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,10): error TS2391: Function implementation is missing or not immediately following the declaration."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0190",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 81,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,7): error TS2552: Cannot find name 'element'. Did you mean 'Element'?",
+        "example.ts(4,6): error TS2552: Cannot find name 'element'. Did you mean 'Element'?"
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0191",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 90,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2552: Cannot find name 'dropdownApp'. Did you mean 'dropdown'?",
+        "example.ts(7,20): error TS2304: Cannot find name 'findByRole'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0192",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 107,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'modalApp'.",
+        "example.ts(9,35): error TS2304: Cannot find name 'modalOpen'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0193",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 125,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0194",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 133,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'animatedApp'.",
+        "example.ts(9,3): error TS2304: Cannot find name 'hideSignal'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0195",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 157,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(4,3): error TS2304: Cannot find name 'fetchMock'.",
+        "example.ts(6,9): error TS2304: Cannot find name 'renderOnce'.",
+        "example.ts(6,20): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,28): error TS2304: Cannot find name 'formApp'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0196",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/interaction-helpers.md",
+      "line": 177,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(4,9): error TS2304: Cannot find name 'renderOnce'.",
+        "example.ts(4,20): error TS2304: Cannot find name 'compile'.",
+        "example.ts(4,28): error TS2304: Cannot find name 'listApp'.",
+        "example.ts(4,45): error TS7006: Parameter 'result' implicitly has an 'any' type."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0197",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 5,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(6,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(12,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(13,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0198",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 23,
+      "kind": "signature",
+      "environment": "n/a",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "context": "n/a",
+      "notes": "API signature reference block, not executable code"
+    },
+    {
+      "id": "ex-0199",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 41,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,20): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,28): error TS2304: Cannot find name 'app'.",
+        "example.ts(7,5): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0200",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 56,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'app'.",
+        "example.ts(9,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0201",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 76,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,18): error TS2304: Cannot find name 'render'.",
+        "example.ts(6,25): error TS2304: Cannot find name 'compile'.",
+        "example.ts(6,33): error TS2304: Cannot find name 'app'.",
+        "example.ts(9,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0202",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 93,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,1): error TS2304: Cannot find name 'result'.",
+        "example.ts(2,1): error TS2304: Cannot find name 'result'.",
+        "example.ts(4,1): error TS2304: Cannot find name 'result'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0203",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 102,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(5,1): error TS2582: Cannot find name 'test'. Do you need to install type definitions for a test runner? Try `npm i --save-dev @types/jest` or `npm i --save-dev @types/mocha`.",
+        "example.ts(6,48): error TS2304: Cannot find name 'buildApp'.",
+        "example.ts(11,3): error TS2304: Cannot find name 'expect'.",
+        "example.ts(14,3): error TS2304: Cannot find name 'expect'."
+      ],
+      "context": "standalone"
+    },
+    {
+      "id": "ex-0204",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 122,
+      "kind": "contextual",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(3,16): error TS2304: Cannot find name 'render'.",
+        "example.ts(3,23): error TS2304: Cannot find name 'compile'.",
+        "example.ts(3,31): error TS2304: Cannot find name 'app'."
+      ],
+      "context": "contextual"
+    },
+    {
+      "id": "ex-0205",
+      "skill": "references",
+      "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
+      "line": 132,
+      "kind": "standalone",
+      "environment": "standalone",
+      "expectedResult": "compile",
+      "actualResult": "fail",
+      "compileStatus": "fail",
+      "diagnostics": [
+        "example.ts(1,23): error TS2307: Cannot find module 'jsdom' or its corresponding type declarations.",
+        "example.ts(2,10): error TS2305: Module '\"streetui/testing\"' has no exported member 'createRenderer'.",
+        "example.ts(5,51): error TS2304: Cannot find name 'JSDOMAdapter'."
+      ],
+      "context": "standalone"
+    }
+  ]
+}
