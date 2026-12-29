@@ -1,8 +1,8 @@
 {
   "schema": "streetui-ai-examples-validate/v1",
-  "baselineCommit": "dea4272a1d6e16d947bdc9169f4ee7537e96cdcf",
+  "baselineCommit": "eac805a3f190430d45a9419b1c587afa25c6a361",
   "baselineBranch": "m31-3-contextual-example-validation",
-  "generated": "2026-12-29T02:00:21.333Z",
+  "generated": "2026-12-29T05:09:19.448Z",
   "notes": "Built against packages/streetui/dist real declarations; no any/@ts-ignore/permissive ambients.",
   "summary": {
     "total": 206,
