@@ -323,6 +323,6 @@ accepts legitimate current patterns.
 multi-file cross-file resolution incomplete; vitest-global examples need
 `@types/vitest`; signature blocks skipped by design.
 
-**Commit:** `f6ea0a3c`
+**Commit:** `a66fe679`
 
 Do not proceed to M31.4 until the evidence report is complete.
