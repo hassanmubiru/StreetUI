@@ -433,8 +433,8 @@ function classifyFailure(ex, diagnostics) {
     return { finalClassification: 'MISSING_DEPENDENCY', explanation: 'Requires vitest test-runner types (vitest/globals) or jsdom, which are not part of this compile environment.' };
   }
   // ENVIRONMENT_LIMITATION: node builtins without types / real-browser needs
-  if (c("Cannot find module 'node:") || c("Cannot find module 'http') || c("Cannot find module 'fs') ||
-      c("DOMAdapter") && c('Cannot find name')) {
+  if (c("Cannot find module 'node:") || c("Cannot find module 'http'") || c("Cannot find module 'fs'") ||
+      (c("DOMAdapter") && c("Cannot find name"))) {
     return { finalClassification: 'ENVIRONMENT_LIMITATION', explanation: 'Depends on Node builtin types or real-browser/DOM behavior not available in this compile environment.' };
   }
 
