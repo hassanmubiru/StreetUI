@@ -353,8 +353,35 @@ app.page('home', (page) => {
 export const compiled = compile(app);
 `;
   const entryTs = code.replace(/from\s+['"]\.\/app['"]/g, `from './app'`);
-  const tsconfig = baseTsconfig();
-  writeExampleDir(exDir, { 'app.ts': appTs, 'entry.ts': entryTs }, tsconfig);
+
+  const srvTsconfig = {
+    compilerOptions: {
+      strict: true, noEmit: true, target: 'ES2022', module: 'ESNext',
+      moduleResolution: 'bundler', skipLibCheck: true,
+      lib: ['ES2022'], types: [], baseUrl: root, paths: TS_PATHS,
+    },
+    include: ['*.ts', '*.d.ts'],
+  };
+
+  const clientTsconfig = {
+    compilerOptions: {
+      strict: true, noEmit: true, target: 'ES2022', module: 'ESNext',
+      moduleResolution: 'bundler', skipLibCheck: true,
+      lib: ['ES2022', 'DOM', 'DOM.Iterable'],
+      types: [], baseUrl: root, paths: TS_PATHS,
+    },
+    include: ['*.ts', '*.d.ts'],
+  };
+
+  fs.mkdirSync(exDir, { recursive: true });
+  fs.writeFileSync(path.join(exDir, 'app.ts'), appTs);
+  fs.writeFileSync(path.join(exDir, 'entry.ts'), entryTs);
+  fs.writeFileSync(path.join(exDir, 'tsconfig.server.json'), JSON.stringify(srvTsconfig, null, 2));
+  fs.writeFileSync(path.join(exDir, 'tsconfig.client.json'), JSON.stringify(clientTsconfig, null, 2));
+
+  const tsconfig = envKind === 'server' ? srvTsconfig : clientTsconfig;
+  fs.writeFileSync(path.join(exDir, 'tsconfig.json'), JSON.stringify(tsconfig, null, 2));
+
   const result = runTsc(['-p', path.join(exDir, 'tsconfig.json')], exDir);
   const allOutput = result.stdout + '\n' + result.stderr;
   const diagnostics = allOutput.split('\n').filter(l => l.trim());
