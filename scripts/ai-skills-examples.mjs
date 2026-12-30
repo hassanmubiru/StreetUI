@@ -436,7 +436,20 @@ function runControls() {
     const code = isNeg
       ? (f.hasOwnImports === false ? f.code : CONTROL_IMPORTS + f.code)
       : f.code;
-    const { status, diagnostics } = compileOneControl(`ctrl-${f.id}`, code);
+    let status, diagnostics;
+    if (f.id === 'pos-multifile-server') {
+      const r = compileMultiFileEnv(`ctrl-${f.id}`, 'server', code);
+      status = r.status;
+      diagnostics = r.diagnostics;
+    } else if (f.id === 'pos-multifile-client') {
+      const r = compileMultiFileEnv(`ctrl-${f.id}`, 'client', code);
+      status = r.status;
+      diagnostics = r.diagnostics;
+    } else {
+      const r = compileOneControl(`ctrl-${f.id}`, code);
+      status = r.status;
+      diagnostics = r.diagnostics;
+    }
     const ok = isNeg ? status === 'fail' : status === 'pass';
     results.push({ id: f.id, label: f.label, expected: isNeg ? 'fail' : 'pass', actual: status, ok, reason: f.reason ?? f.label, diagnostics: diagnostics.slice(0, 3) });
     if (ok) pass++; else fail++;
