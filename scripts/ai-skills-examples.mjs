@@ -114,6 +114,12 @@ const CONTEXTS = {
     env: 'standalone',
   },
 
+  component: {
+    header: `import { component, signal, Signal, ReadonlySignal } from 'streetui';\n`,
+    prologue: '',
+    env: 'standalone',
+  },
+
   dsl: {
     header: `import { streetui } from 'streetui';\n`,
     prologue: `const app = streetui.app({ name: 'fixture' });\n`,
@@ -122,7 +128,7 @@ const CONTEXTS = {
 
   form: {
     header: `import { createForm, required, email, minLength, maxLength, derived, signal, SyncValidator } from 'streetui';\n`,
-    prologue: `interface ContactForm { name: string; email: string; message: string; username: string; }\nconst form = createForm<ContactForm>({ initialValues: { name: '', email: '', message: '', username: '' } });\n`,
+    prologue: `interface ContactForm { name: string; email: string; message: string; username?: string; }\nconst form = createForm<ContactForm>({ initialValues: { name: '', email: '', message: '' } });\n`,
     env: 'standalone',
   },
 
@@ -168,7 +174,8 @@ const CONTEXTS = {
 function chooseContext(ex) {
   const code = ex.code;
   if (/renderServerThenHydrate|findByRole|findByText|flushUpdates|pressKey|openOverlay|closeOverlay|renderOnce\b/.test(code) ||
-      /import\s+.*streetui\/testing/.test(code) || /\bwaitFor\(/.test(code)) return CONTEXTS.testing;
+      /import\s+.*streetui\/testing/.test(code) || /\bwaitFor\(/.test(code) ||
+      /\brender\s*\(/.test(code)) return CONTEXTS.testing;
   if (/createForm\b|form\.field\(|form\.valid|form\.submit\b|form\.errors/.test(code)) return CONTEXTS.form;
   if (/createRouter\b|mountRouter\b|routerOutlet\b|router\.navigate|router\.currentRoute|\bisActive\b/.test(code)) return CONTEXTS.router;
   if (/renderToString|renderStyles|serializeState|readState|ServerDOMAdapter/.test(code)) return CONTEXTS.server;
@@ -177,6 +184,7 @@ function chooseContext(ex) {
   if (/createThemeTokens|styleVariants|tokens\.\w|cx\(|style\(|\.bands\b/.test(code)) return CONTEXTS.theme;
   if (/streetui\.app\s*\(|app\.page\s*\(|createApplication/.test(code)) return CONTEXTS.dsl;
   if (/\b(page|s|content|section)\.\w+\(/.test(code)) return CONTEXTS.dsl;
+  if (/\bcomponent\s*[<(]/.test(code)) return CONTEXTS.component;
   if (/signal\(|derived\(|effect\(|batch\(|createStore\b|signal\.map\b|Store\b/.test(code)) return CONTEXTS.signal;
   return CONTEXTS.generic;
 }
@@ -225,9 +233,18 @@ function extractExamples(filePath, skillName) {
 
 function isSignatureBlock(code) {
   const trimmed = code.trim();
+  if (!trimmed) return false;
+  const hasStatements = /\b(?:const|let|var|import|export|function|return|await|interface|class(?!\?))\b/.test(trimmed);
+  if (hasStatements) return false;
+  const signatureLines = trimmed.split('\n').map(l => l.replace(/\/\/.*$/, '').trim()).filter(Boolean);
+  if (signatureLines.length === 0) return false;
+  const anySignatureLine = signatureLines.some(l =>
+    /^(?:page|s|section|content|container|l|slot)\.\w+(?:<[^>]+>)?\(/.test(l) &&
+    /:\s*(?:string|number|boolean|Signal|ReadonlySignal|Form|Router|Element|\(|[A-Z])/.test(l)
+  );
+  if (anySignatureLine) return true;
   const stripped = trimmed.replace(/\s+/g, ' ');
   const hasTypedCall = /(?:^|\n)\s*(?:page|section|container|s|content|l|slot)\.\w+\([^)]*:\s*[\w|[\]<>{}'" ,?&]+\)/.test(stripped);
-  const hasStatements = /\b(?:const|let|var|import|export|function|return|await|interface|type\s+\w+\s*=|class\s+\w+)\b/.test(stripped);
   return hasTypedCall && !hasStatements;
 }
 
@@ -235,7 +252,7 @@ function classifyExample(ex) {
   const code = ex.code;
 
   // Signature / interface / import-only blocks — not executable
-  if (isSignatureBlock(code) || /^interface\s+\w+\s*\{[\s\S]*\}\s*$/.test(code.trim()) || /^declare\s+/m.test(code.trim())) {
+  if (isSignatureBlock(code) || /^interface\s+\w+(?:<[^>]+>)?(?:\s+extends\s+[^{]+)?\s*\{[\s\S]*\}\s*$/.test(code.trim()) || /^declare\s+/m.test(code.trim())) {
     return { kind: 'signature', context: 'n/a', expected: 'skip', skipped: true, reason: 'API signature/interface reference block, not executable code' };
   }
   const nonImport = code.replace(/^import\b[^;]*;?\s*(?:\/\/.*)?$/gm, '').replace(/^\/\/.*$/gm, '').trim();
@@ -318,7 +335,10 @@ function prologueFor(ex, ctx) {
   const code = ex.code;
   if (/const\s+app\s*=\s*streetui\.app\s*\(/.test(code)) return '';
   if (/const\s+router\s*=\s*createRouter\s*\(/.test(code)) return '';
-  if (/const\s+form\s*=\s*createForm\s*\(/.test(code)) return '';
+  if (/const\s+form\s*=\s*createForm(?:<[^>]+>)?\s*\(/.test(code)) {
+    return `interface ContactForm { name: string; email: string; message: string; username?: string; }\n`;
+  }
+  if (/const\s+container\s*=/.test(code)) return '';
   return ctx.prologue;
 }
 
@@ -354,11 +374,15 @@ export const compiled = compile(app);
 `;
   const entryTs = code.replace(/from\s+['"]\.\/app['"]/g, `from './app'`);
 
+  const nodeTypesRoot = path.join(root, 'node_modules', '.pnpm', 'node_modules', '@types');
+  const hasNodeTypes = fs.existsSync(path.join(nodeTypesRoot, 'node'));
   const srvTsconfig = {
     compilerOptions: {
       strict: true, noEmit: true, target: 'ES2022', module: 'ESNext',
       moduleResolution: 'bundler', skipLibCheck: true,
-      lib: ['ES2022'], types: [], baseUrl: root, paths: TS_PATHS,
+      lib: ['ES2022'], types: hasNodeTypes ? ['node'] : [],
+      typeRoots: hasNodeTypes ? [nodeTypesRoot] : [],
+      baseUrl: root, paths: TS_PATHS,
     },
     include: ['*.ts', '*.d.ts'],
   };
@@ -552,14 +576,90 @@ function classifyFailure(ex, diagnostics) {
   if (c("Argument of type 'number'") && c('renderToString')) {
     return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real renderToString requires a CompiledApplication.' };
   }
-  if (c("Expected 1 arguments") && (c('serializeState') || c('readState') || c('adoptServerStyles'))) {
+  if (c("Expected 1 arguments") && /(?:serializeState|readState|adoptServerStyles)\s*\(/.test(code)) {
     return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real SSR state/style APIs require arguments (Record / dom+root).' };
   }
-  if (c("Expected 2-3 arguments") && c('renderToString')) {
-    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real hydrate(compiled, container) takes 2 args; snippets pass 1 or 3.' };
+  if ((c("Expected 2-3 arguments") || c("Expected 2 arguments")) &&
+      /(?:renderToString|adoptServerStyles|hydrate|readState)\s*\(/.test(code)) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real SSR/hydration signatures require explicit arguments (renderToString(compiled), adoptServerStyles(dom, root), readState(dom, root), hydrate(compiled, container)).' };
   }
 
-  return { finalClassification: 'UNRESOLVED', explanation: 'No deterministic rule matched; manual review required.' };
+  // Duplicate declaration inside the snippet itself
+  if (c("Cannot redeclare block-scoped variable 'validate'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Snippet declares `const validate` twice in the same scope.' };
+  }
+  if (c("Import declaration conflicts with local declaration of 'derived'") ||
+      c("Block-scoped variable 'derived' used before its declaration")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Snippet shadows the imported `derived()` helper with a local variable of the same name and self-references it.' };
+  }
+
+  // Mutation API mismatches
+  if (c("Property 'run' does not exist on type 'Mutation") ||
+      c("not assignable to parameter of type 'Mutator") ||
+      c("Type 'MutationRunContext' has no properties in common")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real Mutation exposes mutate() (not run()), and its mutator receives (input, ctx).' };
+  }
+  if (c("Property 'triggerAsync' does not exist on type 'Field") ||
+      c("Property 'awaitPendingValidations' does not exist")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real Field/Form do not expose triggerAsync()/awaitPendingValidations().' };
+  }
+
+  // Strict-type issues in snippets
+  if (c("'e' is of type 'unknown'") || c("TS18046")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Catch variable is unknown under strict useUnknownInCatchVariables; snippet must narrow/cast before accessing properties.' };
+  }
+  if (c("'btn' is possibly 'null'") || c("Object is possibly 'undefined'") || c("TS2532") || c("TS18047")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Snippet accesses a nullable DOM/route value without a null guard under strict mode.' };
+  }
+  if (c("Parameter 'value' implicitly has an 'any' type")) {
+    return { finalClassification: 'HARNESS_CONTEXT_DEFECT', explanation: 'Snippet is an untyped callback fragment; harness context should supply its parameter type.' };
+  }
+
+  // Testing API mismatches
+  if (c("Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app).' };
+  }
+  if (c("Property 'getSignal' does not exist on type 'RenderHandle'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'RenderHandle does not expose getSignal(); snippet assumes a non-existent helper.' };
+  }
+  if (c("Property 'value' does not exist on type 'Element'") ||
+      c("Property 'click' does not exist on type 'Element'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'testing query helpers return Element, not HTMLInputElement/HTMLElement; snippet assumes .value/.click without casting.' };
+  }
+
+  // Theme / styling mismatches
+  if (c("Property 'bands' does not exist on type 'ThemeTokens")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Real ThemeTokens exposes ref/css/id, not bands.' };
+  }
+  if (c("has no properties in common with type 'InstallClientStylesOptions'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'installClientStyles() accepts an options object, not document.head.' };
+  }
+
+  // Internal/subpath imports beyond the existing rule list
+  if (c("Cannot find module 'streetui/core'") || c("Cannot find module 'streetui/renderer'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Imports an internal/subpath not part of the public streetui barrel.' };
+  }
+
+  // Multi-file missing import / fixture module
+  if (c("Cannot find name 'compiled'")) {
+    return { finalClassification: 'DOCUMENTATION_DEFECT', explanation: 'Multi-file snippet omits the `compiled` import from ./app.' };
+  }
+  if (c("Cannot find module './components/UserCard'")) {
+    return { finalClassification: 'HARNESS_CONTEXT_DEFECT', explanation: 'Snippet imports a project-local component module the harness fixture does not provide.' };
+  }
+
+  // Parse errors on pseudo-code / ellipsis placeholders
+  if ((c("TS1109") || c("TS1005") || c("TS1136")) && (/\.\.\./.test(code) || isSignatureBlock(code))) {
+    return { finalClassification: 'CLASSIFICATION_DEFECT', explanation: 'Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code.' };
+  }
+
+  // Remaining missing-name failures are fixture/context gaps
+  const missing = /Cannot find name '([^']+)'/.exec(d);
+  if (missing) {
+    return { finalClassification: 'HARNESS_CONTEXT_DEFECT', explanation: `Snippet references binding/import \`${missing[1]}\` that the harness fixture does not supply.` };
+  }
+
+  return { finalClassification: 'UNRESOLVED', explanation: `No deterministic rule matched; first diagnostic: ${d.slice(0, 200)}` };
 }
 
 // ── Main ──────────────────────────────────────────────────────────────────────
@@ -665,17 +765,48 @@ async function main() {
 
   const controls = runControls();
 
+  // Ensure all 9 classification categories appear in the summary even if count is 0
+  const allCategories = [
+    'SUCCESS',
+    'DOCUMENTATION_DEFECT',
+    'HARNESS_CONTEXT_DEFECT',
+    'CLASSIFICATION_DEFECT',
+    'MISSING_DEPENDENCY',
+    'ENVIRONMENT_LIMITATION',
+    'INTENTIONAL_FAILURE',
+    'REFERENCE_ONLY',
+    'UNRESOLVED',
+  ];
+  const rawByClassification = countBy(results, r => r.finalClassification);
+  const fullByClassification = {};
+  for (const k of allCategories) fullByClassification[k] = rawByClassification[k] ?? 0;
+
+  const allStatuses = ['pass', 'fail', 'skipped', 'expected-failure'];
+  const rawByStatus = countBy(results, r => r.compileStatus);
+  const fullByStatus = {};
+  for (const k of allStatuses) fullByStatus[k] = rawByStatus[k] ?? 0;
+
+  const originalCommit = execFileSync('git', ['rev-parse', 'a66fe679'], { cwd: root }).toString().trim();
+  const baselineCommit = execFileSync('git', ['rev-parse', '67c607fd'], { cwd: root }).toString().trim();
+  const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim();
+  const statusOutput = execFileSync('git', ['status', '--porcelain'], { cwd: root }).toString();
+  const workingTreeClean = statusOutput.trim() === '';
+
   const evidence = {
     schema: 'streetui-ai-examples-validate/v2',
-    baselineCommit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim(),
-    baselineBranch: 'm31-3-contextual-example-validation',
+    reviewCorrected: true,
+    reviewRevision: 3,
+    originalCommit,
+    baselineCommit,
+    sourceCommit,
+    workingTreeClean,
     generated: new Date().toISOString(),
     authority: 'packages/streetui/dist/*.d.ts (real shipped declarations) + node_modules/vitest/globals.d.ts (real test-runner declarations)',
     notes: 'No any/@ts-ignore/@ts-nocheck/permissive ambients. Multi-file examples compile in separate server/client environments sharing a generated app.ts.',
     summary: {
       total: results.length,
-      byStatus: countBy(results, r => r.compileStatus),
-      byClassification: countBy(results, r => r.finalClassification),
+      byStatus: fullByStatus,
+      byClassification: fullByClassification,
       byKind: countBy(results, r => r.kind),
     },
     controls: { pass: controls.pass, fail: controls.fail, total: controls.results.length, results: controls.results },

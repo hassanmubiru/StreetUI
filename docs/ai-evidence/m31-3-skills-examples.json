@@ -1,40 +1,44 @@
 {
   "schema": "streetui-ai-examples-validate/v2",
-  "baselineCommit": "1592acb228dee55d7500e246e29346baa45b7788",
-  "baselineBranch": "m31-3-contextual-example-validation",
-  "generated": "2026-12-30T04:22:14.311Z",
+  "reviewCorrected": true,
+  "reviewRevision": 3,
+  "originalCommit": "a66fe679d17ff7ad26392d11dbfff578e0c7203d",
+  "baselineCommit": "67c607fd22fe173c36eecce6c028089c8b5319bf",
+  "sourceCommit": "09a141b2adf7440563a03c7b3a63d913de42c4e4",
+  "workingTreeClean": false,
+  "generated": "2026-12-30T06:26:25.133Z",
   "authority": "packages/streetui/dist/*.d.ts (real shipped declarations) + node_modules/vitest/globals.d.ts (real test-runner declarations)",
   "notes": "No any/@ts-ignore/@ts-nocheck/permissive ambients. Multi-file examples compile in separate server/client environments sharing a generated app.ts.",
   "summary": {
     "total": 206,
     "byStatus": {
-      "fail": 152,
-      "pass": 32,
-      "skipped": 21,
+      "pass": 39,
+      "fail": 137,
+      "skipped": 29,
       "expected-failure": 1
     },
     "byClassification": {
-      "UNRESOLVED": 84,
-      "SUCCESS": 32,
-      "HARNESS_CONTEXT_DEFECT": 38,
-      "REFERENCE_ONLY": 21,
+      "SUCCESS": 39,
+      "DOCUMENTATION_DEFECT": 42,
+      "HARNESS_CONTEXT_DEFECT": 74,
+      "CLASSIFICATION_DEFECT": 13,
+      "MISSING_DEPENDENCY": 1,
+      "ENVIRONMENT_LIMITATION": 7,
       "INTENTIONAL_FAILURE": 1,
-      "ENVIRONMENT_LIMITATION": 8,
-      "DOCUMENTATION_DEFECT": 14,
-      "CLASSIFICATION_DEFECT": 7,
-      "MISSING_DEPENDENCY": 1
+      "REFERENCE_ONLY": 29,
+      "UNRESOLVED": 0
     },
     "byKind": {
-      "contextual": 114,
-      "signature": 21,
+      "contextual": 106,
+      "signature": 29,
       "demonstration": 1,
       "multi-file": 19,
       "standalone": 51
     }
   },
   "controls": {
-    "pass": 24,
-    "fail": 3,
+    "pass": 27,
+    "fail": 0,
     "total": 27,
     "results": [
       {
@@ -291,34 +295,28 @@
         "id": "pos-vitest",
         "label": "vitest + testing together",
         "expected": "pass",
-        "actual": "fail",
-        "ok": false,
+        "actual": "pass",
+        "ok": true,
         "reason": "vitest + testing together",
-        "diagnostics": [
-          "example.ts(1,30): error TS2307: Cannot find module 'vitest' or its corresponding type declarations."
-        ]
+        "diagnostics": []
       },
       {
         "id": "pos-multifile-server",
         "label": "multi-file server entry",
         "expected": "pass",
-        "actual": "fail",
-        "ok": false,
+        "actual": "pass",
+        "ok": true,
         "reason": "multi-file server entry",
-        "diagnostics": [
-          "example.ts(2,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
-        ]
+        "diagnostics": []
       },
       {
         "id": "pos-multifile-client",
         "label": "multi-file client entry",
         "expected": "pass",
-        "actual": "fail",
-        "ok": false,
+        "actual": "pass",
+        "ok": true,
         "reason": "multi-file client entry",
-        "diagnostics": [
-          "example.ts(3,26): error TS2307: Cannot find module './app' or its corresponding type declarations."
-        ]
+        "diagnostics": []
       }
     ]
   },
@@ -333,14 +331,11 @@
       "codeHash": "l9OEp4g-wWM6",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'app'.",
-        "example.ts(5,7): error TS2451: Cannot redeclare block-scoped variable 'app'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0001",
@@ -374,8 +369,8 @@
         "example.ts(8,10): error TS2304: Cannot find name 'Signal'.",
         "example.ts(9,13): error TS2304: Cannot find name 'Signal'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `Signal` that the harness fixture does not supply."
     },
     {
       "id": "ex-0003",
@@ -394,8 +389,8 @@
         "example.ts(7,20): error TS2304: Cannot find name 'signal'.",
         "example.ts(10,28): error TS2304: Cannot find name 'Card'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `signal` that the harness fixture does not supply."
     },
     {
       "id": "ex-0004",
@@ -436,110 +431,80 @@
       "skill": "streetui-components",
       "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
       "line": 23,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "tJd5AhQYlhu4",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(5,18): error TS1005: ',' expected.",
-        "example.ts(5,35): error TS1005: ',' expected.",
-        "example.ts(5,61): error TS1109: Expression expected.",
-        "example.ts(5,76): error TS1005: ':' expected.",
-        "example.ts(6,20): error TS1005: ',' expected.",
-        "example.ts(6,37): error TS1005: ',' expected."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0007",
       "skill": "streetui-components",
       "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
       "line": 30,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "e2rLWl_3hqnG",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(5,20): error TS1005: ',' expected.",
-        "example.ts(5,46): error TS1005: ',' expected.",
-        "example.ts(5,74): error TS1109: Expression expected.",
-        "example.ts(6,19): error TS1005: ',' expected.",
-        "example.ts(6,45): error TS1005: ',' expected.",
-        "example.ts(6,87): error TS1109: Expression expected."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0008",
       "skill": "streetui-components",
       "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
       "line": 37,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "U8xYEiYOQ4ac",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(5,15): error TS1005: ',' expected.",
-        "example.ts(5,41): error TS1005: ',' expected.",
-        "example.ts(5,71): error TS1109: Expression expected.",
-        "example.ts(5,86): error TS1005: ':' expected."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0009",
       "skill": "streetui-components",
       "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
       "line": 43,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "eb6R7jB5Sc3F",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(5,73): error TS1109: Expression expected.",
-        "example.ts(5,75): error TS1136: Property assignment expected.",
-        "example.ts(5,88): error TS1005: ':' expected.",
-        "example.ts(5,99): error TS1005: ',' expected.",
-        "example.ts(6,92): error TS1109: Expression expected.",
-        "example.ts(7,67): error TS1136: Property assignment expected."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0010",
       "skill": "streetui-components",
       "sourceFile": ".kilo/skills/streetui-components/references/dsl-builders.md",
       "line": 52,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "o0I1s3_lTICk",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(5,18): error TS1005: ',' expected.",
-        "example.ts(5,41): error TS1109: Expression expected.",
-        "example.ts(6,40): error TS1109: Expression expected."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0011",
@@ -579,8 +544,8 @@
         "example.ts(14,17): error TS2304: Cannot find name 'signal'.",
         "example.ts(22,28): error TS7006: Parameter 'n' implicitly has an 'any' type."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `Signal` that the harness fixture does not supply."
     },
     {
       "id": "ex-0013",
@@ -676,14 +641,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(1,21): error TS2552: Cannot find name 'component'. Did you mean 'MyComponent'?",
-        "example.ts(1,31): error TS2304: Cannot find name 'Props'.",
-        "example.ts(1,39): error TS7006: Parameter 'props' implicitly has an 'any' type.",
-        "example.ts(1,46): error TS7006: Parameter 'ctx' implicitly has an 'any' type.",
-        "example.ts(8,11): error TS7006: Parameter 'content' implicitly has an 'any' type."
+        "example.ts(3,31): error TS2304: Cannot find name 'Props'."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
-      "explanation": "Snippet references a contextual binding `component` the harness fixture should supply from real declarations."
+      "explanation": "Snippet references binding/import `Props` that the harness fixture does not supply."
     },
     {
       "id": "ex-0018",
@@ -701,8 +662,8 @@
         "example.ts(3,1): error TS2304: Cannot find name 'ctx'.",
         "example.ts(4,33): error TS2304: Cannot find name 'props'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `ctx` that the harness fixture does not supply."
     },
     {
       "id": "ex-0019",
@@ -849,8 +810,8 @@
         "    Type 'MutationRunContext' has no properties in common with type 'Partial<User>'.",
         "example.ts(19,14): error TS2339: Property 'run' does not exist on type 'Mutation<number, User>'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real Mutation exposes mutate() (not run()), and its mutator receives (input, ctx)."
     },
     {
       "id": "ex-0026",
@@ -883,10 +844,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,64): error TS1109: Expression expected."
+        "example.ts(5,64): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0028",
@@ -952,21 +913,16 @@
       "skill": "streetui-data",
       "sourceFile": ".kilo/skills/streetui-data/references/mutations.md",
       "line": 21,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "_QV8G7esPXyz",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(3,20): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(4,20): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(5,19): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(6,21): error TS2304: Cannot find name 'ReadonlySignal'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0032",
@@ -985,8 +941,8 @@
         "example.ts(3,67): error TS2304: Cannot find name 'User'.",
         "example.ts(19,33): error TS2339: Property 'run' does not exist on type 'Mutation<{ id: number; patch: User; }, User>'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real Mutation exposes mutate() (not run()), and its mutator receives (input, ctx)."
     },
     {
       "id": "ex-0033",
@@ -1024,10 +980,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,49): error TS1109: Expression expected."
+        "example.ts(5,49): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0035",
@@ -1045,8 +1001,8 @@
         "example.ts(6,18): error TS2304: Cannot find name 'signal'.",
         "example.ts(8,20): error TS2304: Cannot find name 'mutation'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `signal` that the harness fixture does not supply."
     },
     {
       "id": "ex-0036",
@@ -1065,8 +1021,8 @@
         "example.ts(6,36): error TS7006: Parameter 'data' implicitly has an 'any' type.",
         "example.ts(10,20): error TS2304: Cannot find name 'doUpdate'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `mutation` that the harness fixture does not supply."
     },
     {
       "id": "ex-0037",
@@ -1113,21 +1069,16 @@
       "skill": "streetui-data",
       "sourceFile": ".kilo/skills/streetui-data/references/resources.md",
       "line": 23,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "K1dxiKqJ3an-",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(2,18): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(3,21): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(4,19): error TS2304: Cannot find name 'ReadonlySignal'.",
-        "example.ts(6,20): error TS2304: Cannot find name 'ReadonlySignal'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
+      "diagnostics": [],
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0040",
@@ -1213,8 +1164,8 @@
         "example.ts(11,22): error TS2304: Cannot find name 'User'.",
         "example.ts(11,36): error TS2304: Cannot find name 'loadUser'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `resource` that the harness fixture does not supply."
     },
     {
       "id": "ex-0044",
@@ -1233,8 +1184,8 @@
         "example.ts(6,32): error TS2304: Cannot find name 'User'.",
         "example.ts(6,46): error TS2304: Cannot find name 'loadUser'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `resource` that the harness fixture does not supply."
     },
     {
       "id": "ex-0045",
@@ -1318,18 +1269,11 @@
       "codeHash": "ogUlNJ32evA0",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(6,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(7,3): error TS2741: Property 'username' is missing in type '{ name: string; email: string; message: string; }' but required in type 'ContactForm'.",
-        "example.ts(13,12): error TS2304: Cannot find name 'required'.",
-        "example.ts(14,13): error TS2304: Cannot find name 'required'.",
-        "example.ts(14,44): error TS2304: Cannot find name 'email'."
-      ],
-      "finalClassification": "HARNESS_CONTEXT_DEFECT",
-      "explanation": "Snippet references a contextual binding `required` the harness fixture should supply from real declarations."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0050",
@@ -1348,7 +1292,7 @@
         "example.ts(6,22): error TS7006: Parameter 'page' implicitly has an 'any' type.",
         "example.ts(7,25): error TS7006: Parameter 's' implicitly has an 'any' type.",
         "example.ts(9,22): error TS7006: Parameter 'l' implicitly has an 'any' type.",
-        "example.ts(13,12): error TS2304: Cannot find name 'signal'.",
+        "example.ts(13,19): error TS2339: Property 'map' does not exist on type '<T>(initial: T) => Signal<T>'.",
         "example.ts(13,36): error TS7006: Parameter 'e' implicitly has an 'any' type."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
@@ -1367,14 +1311,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(6,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(10,7): error TS2304: Cannot find name 'required'.",
-        "example.ts(12,30): error TS2304: Cannot find name 'checkUsernameAvailable'.",
-        "example.ts(20,23): error TS2304: Cannot find name 'derived'."
+        "example.ts(11,30): error TS2304: Cannot find name 'checkUsernameAvailable'."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
-      "explanation": "Snippet references a contextual binding `required` the harness fixture should supply from real declarations."
+      "explanation": "Snippet references binding/import `checkUsernameAvailable` that the harness fixture does not supply."
     },
     {
       "id": "ex-0052",
@@ -1405,14 +1345,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(2,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(6,7): error TS2451: Cannot redeclare block-scoped variable 'form'.",
-        "example.ts(10,7): error TS2304: Cannot find name 'required'.",
-        "example.ts(11,7): error TS2552: Cannot find name 'minLength'. Did you mean 'length'?",
-        "example.ts(13,33): error TS2304: Cannot find name 'checkUsername'."
+        "example.ts(14,33): error TS2304: Cannot find name 'checkUsername'."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
-      "explanation": "Snippet references a contextual binding `required` the harness fixture should supply from real declarations."
+      "explanation": "Snippet references binding/import `checkUsername` that the harness fixture does not supply."
     },
     {
       "id": "ex-0054",
@@ -1479,13 +1415,11 @@
       "codeHash": "wlq6oT5Xo-jF",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(6,21): error TS2304: Cannot find name 'derived'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0058",
@@ -1507,8 +1441,8 @@
         "example.ts(5,4): error TS7006: Parameter 'verdict' implicitly has an 'any' type.",
         "example.ts(6,9): error TS2304: Cannot find name 'disposed'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `runId` that the harness fixture does not supply."
     },
     {
       "id": "ex-0059",
@@ -1540,12 +1474,12 @@
       "compileStatus": "fail",
       "diagnostics": [
         "example.ts(9,16): error TS2345: Argument of type 'string' is not assignable to parameter of type '\"name\" | \"email\" | \"message\" | \"username\"'.",
-        "example.ts(9,22): error TS2339: Property 'triggerAsync' does not exist on type 'Field<string>'.",
+        "example.ts(9,22): error TS2339: Property 'triggerAsync' does not exist on type 'Field<string | undefined>'.",
         "example.ts(9,46): error TS2345: Argument of type 'string' is not assignable to parameter of type '\"name\" | \"email\" | \"message\" | \"username\"'.",
         "example.ts(12,14): error TS2339: Property 'awaitPendingValidations' does not exist on type 'Form<ContactForm>'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real Field/Form do not expose triggerAsync()/awaitPendingValidations()."
     },
     {
       "id": "ex-0061",
@@ -1562,8 +1496,8 @@
       "diagnostics": [
         "example.ts(12,9): error TS18046: 'e' is of type 'unknown'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Catch variable is unknown under strict useUnknownInCatchVariables; snippet must narrow/cast before accessing properties."
     },
     {
       "id": "ex-0062",
@@ -1581,8 +1515,8 @@
         "example.ts(2,8): error TS7006: Parameter 'value' implicitly has an 'any' type.",
         "example.ts(10,8): error TS7006: Parameter 'value' implicitly has an 'any' type."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet is an untyped callback fragment; harness context should supply its parameter type."
     },
     {
       "id": "ex-0063",
@@ -1600,8 +1534,8 @@
         "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'validate'.",
         "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'validate'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Snippet declares `const validate` twice in the same scope."
     },
     {
       "id": "ex-0064",
@@ -1619,8 +1553,8 @@
         "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'validate'.",
         "example.ts(4,7): error TS2451: Cannot redeclare block-scoped variable 'validate'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Snippet declares `const validate` twice in the same scope."
     },
     {
       "id": "ex-0065",
@@ -1689,8 +1623,8 @@
         "example.ts(5,5): error TS2552: Cannot find name 'minLength'. Did you mean 'length'?",
         "example.ts(6,5): error TS2552: Cannot find name 'maxLength'. Did you mean 'length'?"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `required` that the harness fixture does not supply."
     },
     {
       "id": "ex-0069",
@@ -1742,8 +1676,8 @@
         "example.ts(6,20): error TS2304: Cannot find name 'SyncValidator'.",
         "example.ts(6,45): error TS7006: Parameter 'value' implicitly has an 'any' type."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet is an untyped callback fragment; harness context should supply its parameter type."
     },
     {
       "id": "ex-0072",
@@ -1776,14 +1710,11 @@
       "codeHash": "E4kF7Z45SDt9",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'app'.",
-        "example.ts(5,7): error TS2451: Cannot redeclare block-scoped variable 'app'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0074",
@@ -1845,14 +1776,11 @@
       "codeHash": "06QGKbP4_ctL",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'app'.",
-        "example.ts(6,7): error TS2451: Cannot redeclare block-scoped variable 'app'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0078",
@@ -1899,9 +1827,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(5,13): error TS2304: Cannot find name 'streetui'.",
-        "example.ts(7,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
-        "example.ts(8,24): error TS7006: Parameter 's' implicitly has an 'any' type."
+        "example.ts(3,13): error TS2304: Cannot find name 'streetui'.",
+        "example.ts(5,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(6,24): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(7,23): error TS18004: No value exists in scope for the shorthand property 'router'. Either declare one or provide an initializer."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
       "explanation": "Snippet references a contextual binding `streetui` the harness fixture should supply from real declarations."
@@ -1922,8 +1851,8 @@
         "example.ts(5,26): error TS2307: Cannot find module './components/UserCard' or its corresponding type declarations.",
         "example.ts(9,48): error TS2304: Cannot find name 'userName'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet imports a project-local component module the harness fixture does not provide."
     },
     {
       "id": "ex-0082",
@@ -2094,11 +2023,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(7,1): error TS2304: Cannot find name 'count'.",
-        "example.ts(9,8): error TS2304: Cannot find name 'dom'."
+        "example.ts(8,1): error TS2304: Cannot find name 'count'.",
+        "example.ts(10,8): error TS2304: Cannot find name 'dom'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `count` that the harness fixture does not supply."
     },
     {
       "id": "ex-0092",
@@ -2149,10 +2078,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(1,88): error TS2440: Import declaration conflicts with local declaration of 'flushUpdates'.",
-        "example.ts(5,17): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(2,103): error TS2440: Import declaration conflicts with local declaration of 'flushUpdates'.",
         "example.ts(6,17): error TS2391: Function implementation is missing or not immediately following the declaration.",
-        "example.ts(7,17): error TS2391: Function implementation is missing or not immediately following the declaration."
+        "example.ts(7,17): error TS2391: Function implementation is missing or not immediately following the declaration.",
+        "example.ts(8,17): error TS2391: Function implementation is missing or not immediately following the declaration."
       ],
       "finalClassification": "CLASSIFICATION_DEFECT",
       "explanation": "Classifier treated a type/signature overload block as executable code."
@@ -2207,8 +2136,8 @@
         "example.ts(7,3): error TS2304: Cannot find name 'z'.",
         "example.ts(8,3): error TS2304: Cannot find name 'flushSync'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `x` that the harness fixture does not supply."
     },
     {
       "id": "ex-0098",
@@ -2225,8 +2154,8 @@
       "diagnostics": [
         "example.ts(7,1): error TS2304: Cannot find name 'count'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `count` that the harness fixture does not supply."
     },
     {
       "id": "ex-0099",
@@ -2255,16 +2184,16 @@
       "skill": "streetui-reactivity",
       "sourceFile": ".kilo/skills/streetui-reactivity/references/signals-deep-dive.md",
       "line": 17,
-      "kind": "contextual",
-      "environment": "standalone",
+      "kind": "signature",
+      "environment": "n/a",
       "codeHash": "yGW2Icm18Wxs",
       "harness": "single-file-paths",
-      "expectedResult": "compile",
-      "actualResult": "pass",
-      "compileStatus": "pass",
+      "expectedResult": "skip",
+      "actualResult": "skipped",
+      "compileStatus": "skipped",
       "diagnostics": [],
-      "finalClassification": "SUCCESS",
-      "explanation": "Compiles against real declarations."
+      "finalClassification": "REFERENCE_ONLY",
+      "explanation": "API signature/interface reference block, not executable code"
     },
     {
       "id": "ex-0101",
@@ -2281,8 +2210,8 @@
       "diagnostics": [
         "example.ts(7,21): error TS2304: Cannot find name 'User'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `User` that the harness fixture does not supply."
     },
     {
       "id": "ex-0102",
@@ -2350,8 +2279,8 @@
         "example.ts(6,16): error TS18047: 'btn' is possibly 'null'.",
         "example.ts(6,49): error TS2304: Cannot find name 'handleClick'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Snippet accesses a nullable DOM/route value without a null guard under strict mode."
     },
     {
       "id": "ex-0106",
@@ -2385,8 +2314,8 @@
         "example.ts(1,1): error TS2304: Cannot find name 'x'.",
         "example.ts(2,1): error TS2304: Cannot find name 'y'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `x` that the harness fixture does not supply."
     },
     {
       "id": "ex-0108",
@@ -2404,8 +2333,8 @@
         "example.ts(4,3): error TS2304: Cannot find name 'x'.",
         "example.ts(5,3): error TS2304: Cannot find name 'y'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `x` that the harness fixture does not supply."
     },
     {
       "id": "ex-0109",
@@ -2446,8 +2375,8 @@
         "example.ts(3,31): error TS2304: Cannot find name 'expensiveComputation'.",
         "example.ts(3,52): error TS2552: Cannot find name 'input'. Did you mean 'oninput'?"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Snippet shadows the imported `derived()` helper with a local variable of the same name and self-references it."
     },
     {
       "id": "ex-0111",
@@ -2518,14 +2447,11 @@
       "codeHash": "O5EdhSO2CEqb",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'router'.",
-        "example.ts(5,7): error TS2451: Cannot redeclare block-scoped variable 'router'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0115",
@@ -2540,9 +2466,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(7,13): error TS2304: Cannot find name 'streetui'.",
-        "example.ts(8,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
-        "example.ts(9,24): error TS7006: Parameter 's' implicitly has an 'any' type."
+        "example.ts(5,13): error TS2304: Cannot find name 'streetui'.",
+        "example.ts(6,18): error TS7006: Parameter 'page' implicitly has an 'any' type.",
+        "example.ts(7,24): error TS7006: Parameter 's' implicitly has an 'any' type.",
+        "example.ts(11,23): error TS18004: No value exists in scope for the shorthand property 'router'. Either declare one or provide an initializer."
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
       "explanation": "Snippet references a contextual binding `streetui` the harness fixture should supply from real declarations."
@@ -2640,10 +2567,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,15): error TS1109: Expression expected."
+        "example.ts(4,15): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0121",
@@ -2708,10 +2635,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,15): error TS1109: Expression expected."
+        "example.ts(4,15): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0125",
@@ -2726,10 +2653,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(9,45): error TS1109: Expression expected."
+        "example.ts(7,45): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0126",
@@ -2744,9 +2671,7 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'router'.",
-        "example.ts(9,7): error TS2451: Cannot redeclare block-scoped variable 'router'.",
-        "example.ts(9,31): error TS2552: Cannot find name 'routes'. Did you mean 'router'?"
+        "example.ts(7,31): error TS2552: Cannot find name 'routes'. Did you mean 'router'?"
       ],
       "finalClassification": "HARNESS_CONTEXT_DEFECT",
       "explanation": "Snippet references a contextual binding `routes` the harness fixture should supply from real declarations."
@@ -2793,14 +2718,11 @@
       "codeHash": "_wBP4SG5dhr5",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(1,7): error TS2451: Cannot redeclare block-scoped variable 'router'.",
-        "example.ts(5,7): error TS2451: Cannot redeclare block-scoped variable 'router'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0130",
@@ -2876,14 +2798,11 @@
       "codeHash": "Fv4yQgGqcbxE",
       "harness": "single-file-paths",
       "expectedResult": "compile",
-      "actualResult": "fail",
-      "compileStatus": "fail",
-      "diagnostics": [
-        "example.ts(3,7): error TS2451: Cannot redeclare block-scoped variable 'router'.",
-        "example.ts(5,7): error TS2451: Cannot redeclare block-scoped variable 'router'."
-      ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "actualResult": "pass",
+      "compileStatus": "pass",
+      "diagnostics": [],
+      "finalClassification": "SUCCESS",
+      "explanation": "Compiles against real declarations."
     },
     {
       "id": "ex-0135",
@@ -2900,8 +2819,8 @@
       "diagnostics": [
         "example.ts(5,24): error TS2532: Object is possibly 'undefined'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Snippet accesses a nullable DOM/route value without a null guard under strict mode."
     },
     {
       "id": "ex-0136",
@@ -2916,10 +2835,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,15): error TS1109: Expression expected."
+        "example.ts(4,15): error TS1109: Expression expected."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "CLASSIFICATION_DEFECT",
+      "explanation": "Snippet is abbreviated pseudo-code (ellipsis or signature placeholder) and is not standalone executable code."
     },
     {
       "id": "ex-0137",
@@ -2936,8 +2855,8 @@
       "diagnostics": [
         "example.ts(5,19): error TS2304: Cannot find name 'derived'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `derived` that the harness fixture does not supply."
     },
     {
       "id": "ex-0138",
@@ -2970,8 +2889,8 @@
       "diagnostics": [
         "entry.ts(8,15): error TS2554: Expected 1 arguments, but got 0."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR state/style APIs require arguments (Record / dom+root)."
     },
     {
       "id": "ex-0140",
@@ -2990,8 +2909,8 @@
         "entry.ts(11,22): error TS2554: Expected 2 arguments, but got 0.",
         "entry.ts(14,39): error TS2554: Expected 2 arguments, but got 3."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR/hydration signatures require explicit arguments (renderToString(compiled), adoptServerStyles(dom, root), readState(dom, root), hydrate(compiled, container))."
     },
     {
       "id": "ex-0141",
@@ -3024,8 +2943,8 @@
       "diagnostics": [
         "example.ts(9,1): error TS2554: Expected 2-3 arguments, but got 1."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR/hydration signatures require explicit arguments (renderToString(compiled), adoptServerStyles(dom, root), readState(dom, root), hydrate(compiled, container))."
     },
     {
       "id": "ex-0143",
@@ -3043,8 +2962,8 @@
         "example.ts(6,15): error TS2554: Expected 1 arguments, but got 0.",
         "example.ts(10,21): error TS2554: Expected 2 arguments, but got 0."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR state/style APIs require arguments (Record / dom+root)."
     },
     {
       "id": "ex-0144",
@@ -3061,8 +2980,8 @@
       "diagnostics": [
         "entry.ts(4,33): error TS2304: Cannot find name 'compiled'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Multi-file snippet omits the `compiled` import from ./app."
     },
     {
       "id": "ex-0145",
@@ -3121,10 +3040,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(7,46): error TS2304: Cannot find name 'buildApp'."
+        "example.ts(8,46): error TS2304: Cannot find name 'buildApp'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `buildApp` that the harness fixture does not supply."
     },
     {
       "id": "ex-0148",
@@ -3200,8 +3119,8 @@
         "entry.ts(8,31): error TS2307: Cannot find module 'streetui/core' or its corresponding type declarations.",
         "entry.ts(12,15): error TS2554: Expected 1 arguments, but got 0."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR state/style APIs require arguments (Record / dom+root)."
     },
     {
       "id": "ex-0152",
@@ -3277,8 +3196,8 @@
       "diagnostics": [
         "example.ts(8,15): error TS2554: Expected 1 arguments, but got 0."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR state/style APIs require arguments (Record / dom+root)."
     },
     {
       "id": "ex-0156",
@@ -3296,8 +3215,8 @@
         "entry.ts(4,14): error TS2304: Cannot find name 'renderToString'.",
         "entry.ts(4,29): error TS2304: Cannot find name 'compiled'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Multi-file snippet omits the `compiled` import from ./app."
     },
     {
       "id": "ex-0157",
@@ -3312,14 +3231,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "entry.ts(1,30): error TS2307: Cannot find module 'node:http' or its corresponding type declarations.",
         "entry.ts(3,26): error TS2307: Cannot find module './app/server.js' or its corresponding type declarations.",
-        "entry.ts(5,36): error TS7006: Parameter 'req' implicitly has an 'any' type.",
-        "entry.ts(5,41): error TS7006: Parameter 'res' implicitly has an 'any' type.",
         "entry.ts(9,19): error TS2554: Expected 1 arguments, but got 0."
       ],
-      "finalClassification": "ENVIRONMENT_LIMITATION",
-      "explanation": "Depends on Node builtin types or real-browser/DOM behavior not available in this compile environment."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Cross-file ./app import not resolved by harness multi-file fixture."
     },
     {
       "id": "ex-0158",
@@ -3509,8 +3425,8 @@
         "example.ts(10,1): error TS2304: Cannot find name 'styleRegistry'.",
         "example.ts(13,1): error TS2304: Cannot find name 'styleRegistry'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `styleRegistry` that the harness fixture does not supply."
     },
     {
       "id": "ex-0168",
@@ -3527,8 +3443,8 @@
       "diagnostics": [
         "entry.ts(4,21): error TS2559: Type 'HTMLHeadElement' has no properties in common with type 'InstallClientStylesOptions'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "installClientStyles() accepts an options object, not document.head."
     },
     {
       "id": "ex-0169",
@@ -3559,12 +3475,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(4,15): error TS2451: Cannot redeclare block-scoped variable 'container'.",
-        "example.ts(9,7): error TS2451: Cannot redeclare block-scoped variable 'container'.",
-        "example.ts(10,1): error TS2554: Expected 2-3 arguments, but got 1."
+        "example.ts(8,1): error TS2554: Expected 2-3 arguments, but got 1."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real SSR/hydration signatures require explicit arguments (renderToString(compiled), adoptServerStyles(dom, root), readState(dom, root), hydrate(compiled, container))."
     },
     {
       "id": "ex-0171",
@@ -3688,8 +3602,8 @@
         "example.ts(12,11): error TS2339: Property 'bands' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'.",
         "example.ts(13,11): error TS2339: Property 'bands' does not exist on type 'ThemeTokens<{ readonly surface: { readonly background: \"#ffffff\"; readonly raised: \"#f7f7f8\"; readonly sunken: \"#eeeef1\"; readonly overlay: \"rgba(17,17,20,0.55)\"; }; readonly content: { readonly primary: \"#17171a\"; readonly secondary: \"#55555f\"; readonly muted: \"#666672\"; readonly inverse: \"#ffffff\"; }; ... 14 more ...'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "Real ThemeTokens exposes ref/css/id, not bands."
     },
     {
       "id": "ex-0177",
@@ -3720,11 +3634,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(14,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "example.ts(13,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
         "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0179",
@@ -3739,10 +3653,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,20): error TS2304: Cannot find name 'compile'."
+        "example.ts(9,20): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0180",
@@ -3757,11 +3672,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2304: Cannot find name 'formApp'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2304: Cannot find name 'formApp'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `formApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0181",
@@ -3776,11 +3692,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2304: Cannot find name 'userApp'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2304: Cannot find name 'userApp'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `userApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0182",
@@ -3795,10 +3712,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,48): error TS2304: Cannot find name 'buildApp'."
+        "example.ts(9,48): error TS2304: Cannot find name 'buildApp'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `buildApp` that the harness fixture does not supply."
     },
     {
       "id": "ex-0183",
@@ -3813,11 +3730,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(10,3): error TS2304: Cannot find name 'countSignal'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(11,3): error TS2304: Cannot find name 'countSignal'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `countSignal` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0184",
@@ -3832,11 +3750,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2552: Cannot find name 'dialogApp'. Did you mean 'dialog'?"
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2552: Cannot find name 'dialogApp'. Did you mean 'dialog'?"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `dialogApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0185",
@@ -3851,11 +3770,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(10,3): error TS2304: Cannot find name 'countSignal'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(11,3): error TS2304: Cannot find name 'countSignal'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `countSignal` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0186",
@@ -3870,10 +3790,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0187",
@@ -3904,13 +3825,13 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2304: Cannot find name 'modalApp'.",
-        "example.ts(12,9): error TS2554: Expected 0 arguments, but got 1.",
-        "example.ts(22,21): error TS2304: Cannot find name 'submitBtn'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2304: Cannot find name 'modalApp'.",
+        "example.ts(23,21): error TS2304: Cannot find name 'submitBtn'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `modalApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0189",
@@ -3925,7 +3846,8 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(5,10): error TS2391: Function implementation is missing or not immediately following the declaration."
+        "example.ts(2,130): error TS2440: Import declaration conflicts with local declaration of 'pressKey'.",
+        "example.ts(6,10): error TS2391: Function implementation is missing or not immediately following the declaration."
       ],
       "finalClassification": "CLASSIFICATION_DEFECT",
       "explanation": "Classifier treated a type/signature overload block as executable code."
@@ -3943,11 +3865,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(7,7): error TS2552: Cannot find name 'element'. Did you mean 'Element'?",
-        "example.ts(8,6): error TS2552: Cannot find name 'element'. Did you mean 'Element'?"
+        "example.ts(8,7): error TS2552: Cannot find name 'element'. Did you mean 'Element'?",
+        "example.ts(9,6): error TS2552: Cannot find name 'element'. Did you mean 'Element'?"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `element` that the harness fixture does not supply."
     },
     {
       "id": "ex-0191",
@@ -3962,11 +3884,12 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2552: Cannot find name 'dropdownApp'. Did you mean 'dropdown'?"
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2552: Cannot find name 'dropdownApp'. Did you mean 'dropdown'?"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `dropdownApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0192",
@@ -3981,13 +3904,14 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2304: Cannot find name 'modalApp'.",
-        "example.ts(9,36): error TS2339: Property 'getSignal' does not exist on type 'RenderHandle'.",
-        "example.ts(11,35): error TS2304: Cannot find name 'modalOpen'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2304: Cannot find name 'modalApp'.",
+        "example.ts(10,36): error TS2339: Property 'getSignal' does not exist on type 'RenderHandle'.",
+        "example.ts(12,35): error TS2304: Cannot find name 'modalOpen'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `modalApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0193",
@@ -4018,12 +3942,13 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,33): error TS2304: Cannot find name 'animatedApp'.",
-        "example.ts(11,3): error TS2304: Cannot find name 'hideSignal'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,33): error TS2304: Cannot find name 'animatedApp'.",
+        "example.ts(12,3): error TS2304: Cannot find name 'hideSignal'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `animatedApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0195",
@@ -4038,15 +3963,15 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,3): error TS2304: Cannot find name 'fetchMock'.",
-        "example.ts(8,20): error TS2304: Cannot find name 'compile'.",
-        "example.ts(8,28): error TS2304: Cannot find name 'formApp'.",
-        "example.ts(10,5): error TS18047: 'emailInput' is possibly 'null'.",
-        "example.ts(10,16): error TS2339: Property 'value' does not exist on type 'Element'.",
-        "example.ts(13,15): error TS2339: Property 'click' does not exist on type 'Element'."
+        "example.ts(7,3): error TS2304: Cannot find name 'fetchMock'.",
+        "example.ts(9,20): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(9,28): error TS2304: Cannot find name 'formApp'.",
+        "example.ts(11,5): error TS18047: 'emailInput' is possibly 'null'.",
+        "example.ts(11,16): error TS2339: Property 'value' does not exist on type 'Element'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `fetchMock` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0196",
@@ -4061,12 +3986,13 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(6,20): error TS2304: Cannot find name 'compile'.",
-        "example.ts(6,28): error TS2304: Cannot find name 'listApp'.",
-        "example.ts(10,14): error TS2339: Property 'click' does not exist on type 'Element'."
+        "example.ts(7,20): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(7,28): error TS2304: Cannot find name 'listApp'.",
+        "example.ts(11,14): error TS2339: Property 'click' does not exist on type 'Element'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references a contextual binding `listApp` the harness fixture should supply from real declarations."
     },
     {
       "id": "ex-0197",
@@ -4081,11 +4007,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(14,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "example.ts(13,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
         "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0198",
@@ -4116,10 +4042,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,20): error TS2304: Cannot find name 'compile'."
+        "example.ts(9,20): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0200",
@@ -4134,10 +4061,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0201",
@@ -4152,10 +4080,11 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,25): error TS2304: Cannot find name 'compile'."
+        "example.ts(9,25): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build"
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0202",
@@ -4174,8 +4103,8 @@
         "example.ts(2,1): error TS2304: Cannot find name 'result'.",
         "example.ts(4,1): error TS2304: Cannot find name 'result'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `result` that the harness fixture does not supply."
     },
     {
       "id": "ex-0203",
@@ -4190,10 +4119,10 @@
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(8,48): error TS2304: Cannot find name 'buildApp'."
+        "example.ts(9,48): error TS2304: Cannot find name 'buildApp'."
       ],
-      "finalClassification": "UNRESOLVED",
-      "explanation": "No deterministic rule matched; manual review required."
+      "finalClassification": "HARNESS_CONTEXT_DEFECT",
+      "explanation": "Snippet references binding/import `buildApp` that the harness fixture does not supply."
     },
     {
       "id": "ex-0204",
@@ -4201,19 +4130,19 @@
       "sourceFile": ".kilo/skills/streetui-testing/references/render-api.md",
       "line": 122,
       "kind": "contextual",
-      "environment": "standalone",
+      "environment": "testing",
       "codeHash": "XAcTz4sLlMAi",
       "harness": "single-file-paths",
       "expectedResult": "compile",
       "actualResult": "fail",
       "compileStatus": "fail",
       "diagnostics": [
-        "example.ts(1,16): error TS2304: Cannot find name 'render'.",
-        "example.ts(1,23): error TS2304: Cannot find name 'compile'.",
-        "example.ts(1,31): error TS2304: Cannot find name 'app'."
+        "example.ts(6,23): error TS2345: Argument of type 'CompiledApplication' is not assignable to parameter of type 'StreetApp'.",
+        "  Type 'CompiledApplication' is missing the following properties from type 'StreetApp': _graph, _builder, page, build",
+        "example.ts(10,15): error TS2551: Property 'mount' does not exist on type 'RenderHandle'. Did you mean 'unmount'?"
       ],
-      "finalClassification": "HARNESS_CONTEXT_DEFECT",
-      "explanation": "Snippet references a contextual binding `render` the harness fixture should supply from real declarations."
+      "finalClassification": "DOCUMENTATION_DEFECT",
+      "explanation": "testing render()/renderOnce() take a StreetApp, not a CompiledApplication; snippet passes compile(app)."
     },
     {
       "id": "ex-0205",
