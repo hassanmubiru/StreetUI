@@ -1,13 +1,13 @@
 {
   "schema": "streetui-ai-examples-validate/v2",
   "reviewCorrected": true,
-  "reviewRevision": 3,
+  "reviewRevision": 4,
   "originalCommit": "a66fe679d17ff7ad26392d11dbfff578e0c7203d",
   "baselineCommit": "67c607fd22fe173c36eecce6c028089c8b5319bf",
-  "sourceCommit": "2d468b916948940de5e653639aaacfa63c3d789e",
+  "sourceCommit": "9384c58a8f93411c2b7c2f9a3117fe7420c397a1",
   "workingTreeClean": false,
   "resultsDigest": "bd73a667cd4ad7e12a96057adfbf68a0300487ce1aa43d87129ebc2a19999932",
-  "generated": "2026-12-30T09:06:32.343Z",
+  "generated": "2026-12-30T17:23:48.746Z",
   "authority": "packages/streetui/dist/*.d.ts (real shipped declarations) + node_modules/vitest/globals.d.ts (real test-runner declarations)",
   "notes": "No any/@ts-ignore/@ts-nocheck/permissive ambients. Multi-file examples compile in separate server/client environments sharing a generated app.ts.",
   "summary": {

@@ -827,7 +827,7 @@ async function main() {
   const evidence = {
     schema: 'streetui-ai-examples-validate/v2',
     reviewCorrected: true,
-    reviewRevision: 3,
+    reviewRevision: 4,
     originalCommit,
     baselineCommit,
     sourceCommit,
