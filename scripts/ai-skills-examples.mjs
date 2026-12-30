@@ -432,6 +432,8 @@ const NEGATIVE_FIXTURES = [
   { id: 'neg-missing-import', label: 'missing import signal', code: `const q = signal(0);`, reason: 'signal not imported', hasOwnImports: false },
   { id: 'neg-internal-import', label: 'internal @streetui import', code: `import { flushSync } from '@streetui/scheduler'; void flushSync;`, reason: 'app code must use the streetui barrel, not internal packages' },
   { id: 'neg-ssr-undefined-app', label: 'serializeState/readState/adoptServerStyles wrong args', code: `serializeState(); readState(); adoptServerStyles(container);`, reason: 'SSR state/style APIs require arguments (Record/dom+root)', hasOwnImports: true },
+  { id: 'neg-multifile-missing-export', label: 'multi-file missing export', code: `import { notExported } from './app';\nvoid notExported;\n`, reason: 'importing a missing export from generated ./app must fail', hasOwnImports: false },
+  { id: 'neg-server-config-client-only', label: 'server config rejects browser-only types', code: `const el: HTMLElement = document.body;\nvoid el;\n`, reason: 'server tsconfig omits DOM lib; browser-only declarations must fail', hasOwnImports: false },
 ];
 
 const POSITIVE_FIXTURES = [
@@ -451,6 +453,26 @@ const POSITIVE_FIXTURES = [
 
 const CONTROL_IMPORTS = `import { signal, resource, createRouter, createForm, renderToString, createThemeTokens, streetui, createStore, createMemoryHistory } from 'streetui';\n`;
 
+const META_CONTROLS = [
+  {
+    id: 'meta-intentional-failure-pair',
+    label: 'WRONG/CORRECT pair classification',
+    check: () => {
+      const wrong = classifyExample({ code: '// WRONG\nname.set(1);' });
+      const correct = classifyExample({ code: '// CORRECT\nconst x = 1;' });
+      return wrong.kind === 'demonstration' && wrong.expected === 'expected-failure' && wrong.isWrong === true &&
+             correct.kind === 'demonstration' && correct.expected === 'expected-pass' && correct.isCorrected === true;
+    },
+    reason: 'WRONG half must be expected-failure; CORRECT half must be expected-pass',
+  },
+  {
+    id: 'meta-normal-defect-not-intentional',
+    label: 'normal API defect is not INTENTIONAL_FAILURE',
+    check: () => classifyExample({ code: `import { signal } from 'streetui';\nconst x = signal(0);\nx.map(n => n);\n` }).kind !== 'demonstration',
+    reason: 'an API misuse snippet without WRONG/CORRECT markers must not be classified as demonstration/INTENTIONAL_FAILURE',
+  },
+];
+
 function isNegative(f) { return NEGATIVE_FIXTURES.some(fx => fx.id === f.id); }
 function runControls() {
   const results = [];
@@ -461,7 +483,11 @@ function runControls() {
       ? (f.hasOwnImports === false ? f.code : CONTROL_IMPORTS + f.code)
       : f.code;
     let status, diagnostics;
-    if (f.id === 'pos-multifile-server') {
+    if (f.id === 'neg-multifile-missing-export' || f.id === 'neg-server-config-client-only') {
+      const r = compileMultiFileEnv(`ctrl-${f.id}`, 'server', code);
+      status = r.status;
+      diagnostics = r.diagnostics;
+    } else if (f.id === 'pos-multifile-server') {
       const r = compileMultiFileEnv(`ctrl-${f.id}`, 'server', code);
       status = r.status;
       diagnostics = r.diagnostics;
@@ -476,6 +502,11 @@ function runControls() {
     }
     const ok = isNeg ? status === 'fail' : status === 'pass';
     results.push({ id: f.id, label: f.label, expected: isNeg ? 'fail' : 'pass', actual: status, ok, reason: f.reason ?? f.label, diagnostics: diagnostics.slice(0, 3) });
+    if (ok) pass++; else fail++;
+  }
+  for (const m of META_CONTROLS) {
+    const ok = m.check();
+    results.push({ id: m.id, label: m.label, expected: 'pass', actual: ok ? 'pass' : 'fail', ok, reason: m.reason, diagnostics: [] });
     if (ok) pass++; else fail++;
   }
   return { results, pass, fail };
