@@ -69,10 +69,11 @@ function runTsc(args, cwd) {
 }
 
 const TS_PATHS = {
-  'streetui': [path.join(distDir, 'index.d.ts')],
+  'streetui':        [path.join(distDir, 'index.d.ts')],
   'streetui/server': [path.join(distDir, 'server.d.ts')],
-  'streetui/testing': [path.join(distDir, 'testing.d.ts')],
+  'streetui/testing':[path.join(distDir, 'testing.d.ts')],
   'streetui/diagnostics': [path.join(distDir, 'diagnostics.d.ts')],
+  'vitest':          [path.join(root, 'node_modules', 'vitest', 'dist', 'index.d.ts')],
   'vitest/globals': [vitestGlobals],
 };
 
@@ -313,14 +314,23 @@ function stripDuplicateImports(header, code) {
   return cleanLines.join('\n');
 }
 
+function prologueFor(ex, ctx) {
+  const code = ex.code;
+  if (/const\s+app\s*=\s*streetui\.app\s*\(/.test(code)) return '';
+  if (/const\s+router\s*=\s*createRouter\s*\(/.test(code)) return '';
+  if (/const\s+form\s*=\s*createForm\s*\(/.test(code)) return '';
+  return ctx.prologue;
+}
+
 function compileSingle(id, ctx, ex) {
   const exDir = path.join(tmpBase, `ex-${id}`);
   const tsconfig = baseTsconfig();
   const needsVitest = /\b(?:test|expect|describe|it|vi|beforeEach|afterEach)\s*\(/.test(ex.code);
   if (needsVitest) tsconfig.include.push('vitest/globals');
   const header = stripDuplicateImports(ctx.header, ex.code);
+  const prologue = prologueFor(ex, ctx);
   const files = {
-    'example.ts': [header, ctx.prologue, ex.code].filter(Boolean).join('\n'),
+    'example.ts': [header, prologue, ex.code].filter(Boolean).join('\n'),
     ...(needsVitest ? { 'vitest-shim.d.ts': `import 'vitest';\nimport 'vitest/globals';\n` } : {}),
   };
   writeExampleDir(exDir, files, tsconfig);
