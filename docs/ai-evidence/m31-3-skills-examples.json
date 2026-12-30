@@ -4,9 +4,10 @@
   "reviewRevision": 3,
   "originalCommit": "a66fe679d17ff7ad26392d11dbfff578e0c7203d",
   "baselineCommit": "67c607fd22fe173c36eecce6c028089c8b5319bf",
-  "sourceCommit": "09a141b2adf7440563a03c7b3a63d913de42c4e4",
+  "sourceCommit": "2d468b916948940de5e653639aaacfa63c3d789e",
   "workingTreeClean": false,
-  "generated": "2026-12-30T06:26:25.133Z",
+  "resultsDigest": "bd73a667cd4ad7e12a96057adfbf68a0300487ce1aa43d87129ebc2a19999932",
+  "generated": "2026-12-30T09:06:32.343Z",
   "authority": "packages/streetui/dist/*.d.ts (real shipped declarations) + node_modules/vitest/globals.d.ts (real test-runner declarations)",
   "notes": "No any/@ts-ignore/@ts-nocheck/permissive ambients. Multi-file examples compile in separate server/client environments sharing a generated app.ts.",
   "summary": {
@@ -37,9 +38,9 @@
     }
   },
   "controls": {
-    "pass": 27,
+    "pass": 31,
     "fail": 0,
-    "total": 27,
+    "total": 31,
     "results": [
       {
         "id": "neg-signal-map",
@@ -211,6 +212,29 @@
         ]
       },
       {
+        "id": "neg-multifile-missing-export",
+        "label": "multi-file missing export",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "importing a missing export from generated ./app must fail",
+        "diagnostics": [
+          "entry.ts(1,10): error TS2305: Module '\"./app\"' has no exported member 'notExported'."
+        ]
+      },
+      {
+        "id": "neg-server-config-client-only",
+        "label": "server config rejects browser-only types",
+        "expected": "fail",
+        "actual": "fail",
+        "ok": true,
+        "reason": "server tsconfig omits DOM lib; browser-only declarations must fail",
+        "diagnostics": [
+          "entry.ts(1,11): error TS2304: Cannot find name 'HTMLElement'.",
+          "entry.ts(1,25): error TS2584: Cannot find name 'document'. Do you need to change your target library? Try changing the 'lib' compiler option to include 'dom'."
+        ]
+      },
+      {
         "id": "pos-signal",
         "label": "signal core",
         "expected": "pass",
@@ -316,6 +340,24 @@
         "actual": "pass",
         "ok": true,
         "reason": "multi-file client entry",
+        "diagnostics": []
+      },
+      {
+        "id": "meta-intentional-failure-pair",
+        "label": "WRONG/CORRECT pair classification",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "WRONG half must be expected-failure; CORRECT half must be expected-pass",
+        "diagnostics": []
+      },
+      {
+        "id": "meta-normal-defect-not-intentional",
+        "label": "normal API defect is not INTENTIONAL_FAILURE",
+        "expected": "pass",
+        "actual": "pass",
+        "ok": true,
+        "reason": "an API misuse snippet without WRONG/CORRECT markers must not be classified as demonstration/INTENTIONAL_FAILURE",
         "diagnostics": []
       }
     ]

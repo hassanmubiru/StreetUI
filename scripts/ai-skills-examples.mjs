@@ -822,6 +822,7 @@ async function main() {
   const sourceCommit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root }).toString().trim();
   const statusOutput = execFileSync('git', ['status', '--porcelain'], { cwd: root }).toString();
   const workingTreeClean = statusOutput.trim() === '';
+  const resultsDigest = createHash('sha256').update(JSON.stringify(results)).digest('hex');
 
   const evidence = {
     schema: 'streetui-ai-examples-validate/v2',
@@ -831,6 +832,7 @@ async function main() {
     baselineCommit,
     sourceCommit,
     workingTreeClean,
+    resultsDigest,
     generated: new Date().toISOString(),
     authority: 'packages/streetui/dist/*.d.ts (real shipped declarations) + node_modules/vitest/globals.d.ts (real test-runner declarations)',
     notes: 'No any/@ts-ignore/@ts-nocheck/permissive ambients. Multi-file examples compile in separate server/client environments sharing a generated app.ts.',
