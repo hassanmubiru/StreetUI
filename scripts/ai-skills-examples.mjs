@@ -121,7 +121,7 @@ const CONTEXTS = {
   },
 
   form: {
-    header: `import { createForm } from 'streetui';\n`,
+    header: `import { createForm, required, email, minLength, maxLength, derived, signal, SyncValidator } from 'streetui';\n`,
     prologue: `interface ContactForm { name: string; email: string; message: string; username: string; }\nconst form = createForm<ContactForm>({ initialValues: { name: '', email: '', message: '', username: '' } });\n`,
     env: 'standalone',
   },
@@ -145,7 +145,7 @@ const CONTEXTS = {
   },
 
   testing: {
-    header: `import { render, findByRole, findByText, waitFor, renderOnce, renderServerThenHydrate, flushUpdates } from 'streetui/testing';\n`,
+    header: `import { compile, signal, derived, streetui } from 'streetui';\nimport { render, renderOnce, renderServerThenHydrate, findByRole, findAllByRole, findByText, waitFor, flushUpdates, focus, blur, pressKey, clickOutside, openOverlay, closeOverlay, waitForTransition, trigger } from 'streetui/testing';\n`,
     prologue: `declare const app: import('streetui').StreetApp;\n`,
     env: 'testing',
   },
