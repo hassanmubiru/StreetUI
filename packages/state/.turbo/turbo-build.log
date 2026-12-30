@@ -1,22 +1,22 @@
 
-> @streetui/state@3.3.1 build /home/error51/Downloads/StreetUI/packages/state
+> @streetui/state@3.4.0 build /home/error51/Downloads/street-framework/StreetUI/packages/state
 > tsup
 
 CLI Building entry: src/index.ts
 CLI Using tsconfig: tsconfig.json
 CLI tsup v8.3.5
-CLI Using tsup config: /home/error51/Downloads/StreetUI/packages/state/tsup.config.ts
+CLI Using tsup config: /home/error51/Downloads/street-framework/StreetUI/packages/state/tsup.config.ts
 CLI Target: es2022
 CLI Cleaning output folder
 ESM Build start
 CJS Build start
-ESM dist/index.js     16.88 KB
-ESM dist/index.js.map 55.15 KB
-ESM ⚡️ Build success in 45ms
-CJS dist/index.cjs     18.36 KB
-CJS dist/index.cjs.map 55.47 KB
-CJS ⚡️ Build success in 47ms
+ESM dist/index.js     18.33 KB
+ESM dist/index.js.map 60.02 KB
+ESM ⚡️ Build success in 35ms
+CJS dist/index.cjs     19.82 KB
+CJS dist/index.cjs.map 60.34 KB
+CJS ⚡️ Build success in 35ms
 DTS Build start
-DTS ⚡️ Build success in 1670ms
-DTS dist/index.d.ts  21.44 KB
-DTS dist/index.d.cts 21.44 KB
+DTS ⚡️ Build success in 1638ms
+DTS dist/index.d.ts  22.83 KB
+DTS dist/index.d.cts 22.83 KB
